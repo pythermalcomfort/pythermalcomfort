@@ -6,7 +6,10 @@ from enum import Enum
 from typing import TYPE_CHECKING, Any
 
 if TYPE_CHECKING:
-    from pythermalcomfort.models.sports_heat_stress_risk import _SportsValues
+    from pythermalcomfort.models.sports_heat_stress_risk import (
+        _ProfileSportValues,
+        _SportsValues,
+    )
 
 import numpy as np
 
@@ -1193,11 +1196,17 @@ class SportsHeatStressInputs(BaseInputs):
     sport : _SportsValues
         Sport-specific parameters. Use one of the entries from
         :class:`pythermalcomfort.models.sports_heat_stress_risk.Sports` (e.g. ``Sports.RUNNING``).
+    profile : _ProfileSportValues, optional
+        Body size and physiological limits for the population being assessed. Use one
+        of the entries from
+        :class:`pythermalcomfort.models.sports_heat_stress_risk.ProfileSport`
+        (e.g. ``ProfileSport.AGE_10_TO_13``). Defaults to ``ProfileSport.ADULT``.
 
     Raises
     ------
     TypeError
-        If ``sport`` is not a ``_SportsValues`` instance.
+        If ``sport`` is not a ``_SportsValues`` instance, or ``profile`` is not a
+        ``_ProfileSportValues`` instance.
     ValueError
         If ``rh`` contains values outside [0, 100], ``vr`` contains negative values,
         or the input arrays are not broadcastable to a common shape.
@@ -1216,9 +1225,13 @@ class SportsHeatStressInputs(BaseInputs):
         rh: NumericInput,
         vr: NumericInput,
         sport: _SportsValues,
+        profile: _ProfileSportValues | None = None,
     ):
-        # Store sport before calling super().__init__() as it's not a BaseInputs field
+        # Store these before calling super().__init__(); they are not BaseInputs fields
+        from pythermalcomfort.models.sports_heat_stress_risk import ProfileSport
+
         self.sport = sport
+        self.profile = ProfileSport.ADULT if profile is None else profile
 
         super().__init__(
             tdb=tdb,
@@ -1229,11 +1242,20 @@ class SportsHeatStressInputs(BaseInputs):
 
     def __post_init__(self):
         # Validate sport is a _SportsValues instance before calling super().__post_init__()
-        from pythermalcomfort.models.sports_heat_stress_risk import _SportsValues
+        from pythermalcomfort.models.sports_heat_stress_risk import (
+            _ProfileSportValues,
+            _SportsValues,
+        )
 
         if not isinstance(self.sport, _SportsValues):
             raise TypeError(
                 "sport must be a _SportsValues instance from the Sports dataclass."
+            )
+
+        if not isinstance(self.profile, _ProfileSportValues):
+            raise TypeError(
+                "profile must be a _ProfileSportValues instance from the "
+                "ProfileSport dataclass."
             )
 
         super().__post_init__()

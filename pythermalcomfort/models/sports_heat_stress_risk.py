@@ -17,6 +17,10 @@ from pythermalcomfort.models.phs import (
 )
 from pythermalcomfort.utilities import met_to_w_m2
 
+# Reference adult used to anchor the body-size-dependent limits below.
+_REFERENCE_ADULT_HEIGHT = 1.8
+_REFERENCE_ADULT_WEIGHT = 75.0
+
 # Fixed PHS inputs used by the threshold solvers. These mirror the values that
 # ``phs()`` would use when called with ``posture="standing"``, ``acclimatized=100``,
 # ``i_mst=0.4`` and the default ISO 7933:2023 model, so the private scalar kernel can be
@@ -25,10 +29,8 @@ from pythermalcomfort.utilities import met_to_w_m2
 _PHS_FIXED_INPUTS = {
     "drink": 1,
     "acclimatized": 100,
-    "weight": 75,
     "i_mst": 0.4,
     "a_p": 0.54,
-    "height": 1.8,
     "walk_sp": 0,
     "theta": 0,
     "f_r": 0.42,
@@ -46,7 +48,13 @@ _PHS_IDX_SWEAT_LOSS_G = 7
 
 
 def _phs_scalar(
-    tdb: float, tr: float, rh: float, vr: float, sport: _SportsValues
+    tdb: float,
+    tr: float,
+    rh: float,
+    vr: float,
+    sport: _SportsValues,
+    height: float = _REFERENCE_ADULT_HEIGHT,
+    weight: float = _REFERENCE_ADULT_WEIGHT,
 ) -> tuple[float, ...]:
     """Run the PHS scalar kernel for a single condition.
 
@@ -68,6 +76,10 @@ def _phs_scalar(
         Relative air speed, [m/s].
     sport : _SportsValues
         Sport-specific parameters; ``met``, ``clo`` and ``duration`` are used.
+    height : float, optional
+        Body height, [m]. Defaults to the reference adult, 1.8.
+    weight : float, optional
+        Body weight, [kg]. Defaults to the reference adult, 75.
 
     Returns
     -------
@@ -86,7 +98,133 @@ def _phs_scalar(
         posture_code=_POSTURE_STANDING,
         wme=0.0,
         duration=sport.duration,
+        height=height,
+        weight=weight,
         **_PHS_FIXED_INPUTS,
+    )
+
+
+# Sweat loss an adult may accumulate over ``SWEAT_LOSS_WINDOW_MINUTES``. This is the
+# value the model has always used for adults. The per-area form below is derived from
+# it so that a smaller body is held to the same limit expressed in the same units,
+# rather than to a separate rule.
+ADULT_SWEAT_LOSS_LIMIT_G = 850
+SWEAT_LOSS_WINDOW_MINUTES = 45.0
+
+# Dry-bulb air temperature at or above which the risk is forced to extreme, before the
+# age adjustment in ``_ProfileSportValues.t_max_threshold_reduction`` is subtracted.
+T_ABSOLUTE_EXTREME = 43.5
+
+
+def _body_surface_area(height: float, weight: float) -> float:
+    """Return the DuBois body surface area [m2], as PHS computes it internally."""
+    return 0.202 * weight**0.425 * height**0.725
+
+
+SWEAT_LOSS_LIMIT_G_PER_M2 = ADULT_SWEAT_LOSS_LIMIT_G / _body_surface_area(
+    _REFERENCE_ADULT_HEIGHT, _REFERENCE_ADULT_WEIGHT
+)
+
+
+@dataclass
+class _ProfileSportValues:
+    """Body size and physiological limits for one population.
+
+    Attributes
+    ----------
+    height : float
+        Stature, [m].
+    weight : float
+        Body mass, [kg].
+    t_cr_extreme : float
+        Core temperature marking the transition from high to extreme risk, [°C].
+    t_max_threshold_reduction : float
+        Amount subtracted from each upper dry-bulb cap, [°C]. Larger values make the
+        profile more protective by moving every risk boundary to a cooler temperature.
+    sweat_loss_g_threshold : float
+        Sweat loss allowed over ``SWEAT_LOSS_WINDOW_MINUTES``, [g]. When left at 0 it
+        is derived from the body surface area so that every profile is held to the
+        same limit per square metre of skin as the reference adult.
+    """
+
+    height: float
+    weight: float
+    t_cr_extreme: float
+    t_max_threshold_reduction: float = 0.0
+    sweat_loss_g_threshold: float = 0.0
+
+    def __post_init__(self):
+        validate_type(self.height, "height", (int, float))
+        validate_type(self.weight, "weight", (int, float))
+        validate_type(self.t_cr_extreme, "t_cr_extreme", (int, float))
+        validate_type(
+            self.t_max_threshold_reduction,
+            "t_max_threshold_reduction",
+            (int, float),
+        )
+        validate_type(
+            self.sweat_loss_g_threshold, "sweat_loss_g_threshold", (int, float)
+        )
+
+        if self.height <= 0:
+            msg = f"height must be a positive number > 0, got {self.height}"
+            raise ValueError(msg)
+        if self.weight <= 0:
+            msg = f"weight must be a positive number > 0, got {self.weight}"
+            raise ValueError(msg)
+        if self.t_cr_extreme <= 0:
+            msg = f"t_cr_extreme must be a positive number > 0, got {self.t_cr_extreme}"
+            raise ValueError(msg)
+        if self.t_max_threshold_reduction < 0:
+            msg = (
+                "t_max_threshold_reduction must be >= 0, got "
+                f"{self.t_max_threshold_reduction}"
+            )
+            raise ValueError(msg)
+        if self.sweat_loss_g_threshold < 0:
+            msg = (
+                "sweat_loss_g_threshold must be >= 0, got "
+                f"{self.sweat_loss_g_threshold}"
+            )
+            raise ValueError(msg)
+
+        if not self.sweat_loss_g_threshold:
+            object.__setattr__(
+                self,
+                "sweat_loss_g_threshold",
+                SWEAT_LOSS_LIMIT_G_PER_M2
+                * _body_surface_area(self.height, self.weight),
+            )
+
+
+@dataclass(frozen=True)
+class ProfileSport:
+    """Namespace of predefined population profiles.
+
+    Use attributes like ``ProfileSport.ADULT`` to obtain a ``_ProfileSportValues``
+    instance. This class uses a frozen dataclass decorator to prevent modification of
+    the namespace. Attributes are class-level constants, not instance fields.
+
+    The paediatric profiles use 50th-percentile stature and body mass from the US
+    Centers for Disease Control and Prevention growth charts, averaged over each age
+    band, and a lower core temperature limit agreed by the Sports Medicine Australia
+    expert working group on youth sport.
+    """
+
+    AGE_7_TO_9 = _ProfileSportValues(
+        height=1.272, weight=25.4, t_cr_extreme=39.6, t_max_threshold_reduction=2.0
+    )
+    AGE_10_TO_13 = _ProfileSportValues(
+        height=1.505, weight=41.2, t_cr_extreme=39.7, t_max_threshold_reduction=1.5
+    )
+    AGE_14_TO_17 = _ProfileSportValues(
+        height=1.667, weight=56.5, t_cr_extreme=39.8, t_max_threshold_reduction=1.0
+    )
+    ADULT = _ProfileSportValues(
+        height=_REFERENCE_ADULT_HEIGHT,
+        weight=_REFERENCE_ADULT_WEIGHT,
+        t_cr_extreme=40,
+        sweat_loss_g_threshold=ADULT_SWEAT_LOSS_LIMIT_G,
     )
 
 
@@ -170,6 +308,7 @@ def sports_heat_stress_risk(
     rh: NumericInput | np.ndarray,
     vr: NumericInput | np.ndarray,
     sport: _SportsValues,
+    profile: _ProfileSportValues = ProfileSport.ADULT,
 ) -> SportsHeatStressRisk:
     """Calculate sports heat stress risk levels based on environmental conditions and
     sport-specific parameters.
@@ -200,6 +339,18 @@ def sports_heat_stress_risk(
         and ``duration`` (activity duration). Use one of the predefined entries from
         the :py:class:`Sports` class, e.g., ``Sports.RUNNING``, ``Sports.SOCCER``,
         ``Sports.TENNIS``, etc.
+    profile : _ProfileSportValues, optional
+        Body size and physiological limits of the population being assessed, with
+        fields ``height``, ``weight``, ``t_cr_extreme``, ``t_max_threshold_reduction``
+        and ``sweat_loss_g_threshold``. Use one of the predefined entries from the
+        :py:class:`ProfileSport` class, e.g. ``ProfileSport.AGE_7_TO_9``,
+        ``ProfileSport.AGE_10_TO_13``, ``ProfileSport.AGE_14_TO_17`` or
+        ``ProfileSport.ADULT``. Defaults to ``ProfileSport.ADULT``.
+
+        .. note::
+            The paediatric profiles move every risk boundary to a cooler temperature.
+            They are intended for organised youth sport and were agreed by the Sports
+            Medicine Australia expert working group.
 
     Returns
     -------
@@ -267,7 +418,9 @@ def sports_heat_stress_risk(
     """
 
     # Validate inputs using the input dataclass
-    inputs = SportsHeatStressInputs(tdb=tdb, tr=tr, rh=rh, vr=vr, sport=sport)
+    inputs = SportsHeatStressInputs(
+        tdb=tdb, tr=tr, rh=rh, vr=vr, sport=sport, profile=profile
+    )
 
     # Convert to numpy arrays for vectorized calculation
     tdb = np.asarray(inputs.tdb, dtype=float)
@@ -282,7 +435,7 @@ def sports_heat_stress_risk(
         _calc_risk_single_value, otypes=[float, float, float, float, str]
     )
     risk_levels, t_mediums, t_highs, t_extremes, recommendations = vectorized_calc(
-        tdb=tdb, tr=tr, rh=rh, vr=vr_effective, sport=sport
+        tdb=tdb, tr=tr, rh=rh, vr=vr_effective, sport=sport, profile=profile
     )
 
     return SportsHeatStressRisk(
@@ -295,7 +448,12 @@ def sports_heat_stress_risk(
 
 
 def _calc_risk_single_value(
-    tdb: float, tr: float, rh: float, vr: float, sport: _SportsValues
+    tdb: float,
+    tr: float,
+    rh: float,
+    vr: float,
+    sport: _SportsValues,
+    profile: _ProfileSportValues = ProfileSport.ADULT,
 ) -> tuple[float, float, float, float, str]:
     """Calculate the risk level and threshold temperatures for a single set of inputs.
 
@@ -318,11 +476,14 @@ def _calc_risk_single_value(
         Tuple containing (risk_level_interpolated, t_medium, t_high, t_extreme, recommendation).
     """
     # set the max and min thresholds for the risk levels
-    sweat_loss_g = 850  # 850 g per hour
+    sweat_loss_g = profile.sweat_loss_g_threshold
 
-    max_t_low = 34.5  # maximum tdb for low risk
-    max_t_medium = 39  # maximum tdb for medium risk
-    max_t_high = 43.5  # maximum tdb for high risk
+    # the upper caps move to cooler temperatures for the more protective profiles
+    max_t_low = 34.5 - profile.t_max_threshold_reduction  # maximum tdb for low risk
+    max_t_medium = 39 - profile.t_max_threshold_reduction  # maximum tdb for medium risk
+    max_t_high = (
+        T_ABSOLUTE_EXTREME - profile.t_max_threshold_reduction
+    )  # maximum tdb for high risk
     # risk 4.9 is reached exactly 5°C above the humidity-dependent extreme threshold
     t_upper_extreme_delta = 5.0
     min_t_low = 21  # minimum tdb for low risk
@@ -330,7 +491,7 @@ def _calc_risk_single_value(
     min_t_high = 25  # minimum tdb for high risk
     min_t_extreme = 26  # minimum tdb for extreme risk
 
-    t_cr_extreme = 40  # core temperature for extreme risk
+    t_cr_extreme = profile.t_cr_extreme  # core temperature for extreme risk
 
     if tdb < min_t_medium:
         # Low risk - use default thresholds and risk level 1
@@ -343,8 +504,16 @@ def _calc_risk_single_value(
         )
 
     def calculate_threshold_water_loss(x):
-        sl = _phs_scalar(tdb=x, tr=tr, rh=rh, vr=vr, sport=sport)[_PHS_IDX_SWEAT_LOSS_G]
-        return sl / sport.duration * 45.0 - sweat_loss_g
+        sl = _phs_scalar(
+            tdb=x,
+            tr=tr,
+            rh=rh,
+            vr=vr,
+            sport=sport,
+            height=profile.height,
+            weight=profile.weight,
+        )[_PHS_IDX_SWEAT_LOSS_G]
+        return sl / sport.duration * SWEAT_LOSS_WINDOW_MINUTES - sweat_loss_g
 
     for min_t, max_t in [(0, 36), (20, 50)]:
         try:
@@ -361,6 +530,16 @@ def _calc_risk_single_value(
         t_medium = max_t_low
 
     def calculate_threshold_core(x):
+        # The core-temperature solve deliberately uses the reference adult body
+        # (the _phs_scalar default) rather than the profile's own. PHS takes ``met``
+        # per square metre of skin, so a small body is assigned the same heat
+        # production per unit area and therefore far more per kilogram (16.3 W/kg for
+        # a 25 kg child against 11.3 W/kg for a 75 kg adult). Combined with a child's
+        # lower mass per unit of skin, PHS then predicts a core temperature near 39.5
+        # degC for a 7-year-old playing soccer at 20 degC, which is not credible and
+        # drives the extreme boundary below the sweat boundary. Until PHS carries a
+        # paediatric workload correction, age protection on this boundary comes from
+        # ``t_cr_extreme`` instead. See the project memo.
         tcr = _phs_scalar(tdb=x, tr=tr, rh=rh, vr=vr, sport=sport)[_PHS_IDX_T_CR]
         return tcr - t_cr_extreme
 

@@ -4,14 +4,21 @@ import numpy as np
 import pytest
 from scipy.optimize import brentq
 
+from pythermalcomfort.classes_input import SportsHeatStressInputs
 from pythermalcomfort.classes_return import SportsHeatStressRisk
 from pythermalcomfort.models import phs
 from pythermalcomfort.models.sports_heat_stress_risk import (
     _PHS_IDX_SWEAT_LOSS_G,
     _PHS_IDX_T_CR,
+    ADULT_SWEAT_LOSS_LIMIT_G,
+    SWEAT_LOSS_LIMIT_G_PER_M2,
+    T_ABSOLUTE_EXTREME,
+    ProfileSport,
     Sports,
+    _body_surface_area,
     _calc_risk_single_value,
     _phs_scalar,
+    _ProfileSportValues,
     sports_heat_stress_risk,
 )
 
@@ -919,3 +926,237 @@ def test_risk_thresholds_match_public_phs_solver(tdb, tr, rh, vr, sport):
 
     assert t_medium == pytest.approx(round(expected_medium, 1), abs=1e-9)
     assert t_extreme == pytest.approx(round(expected_extreme, 1), abs=1e-9)
+
+
+# ---------------------------------------------------------------------------
+# Population profiles
+# ---------------------------------------------------------------------------
+
+PAEDIATRIC_PROFILES = [
+    ProfileSport.AGE_7_TO_9,
+    ProfileSport.AGE_10_TO_13,
+    ProfileSport.AGE_14_TO_17,
+]
+
+
+def test_default_profile_is_adult():
+    """Omitting profile must reproduce the historical adult-only behaviour."""
+    without = sports_heat_stress_risk(tdb=33, tr=35, rh=50, vr=1.0, sport=Sports.SOCCER)
+    with_adult = sports_heat_stress_risk(
+        tdb=33, tr=35, rh=50, vr=1.0, sport=Sports.SOCCER, profile=ProfileSport.ADULT
+    )
+    assert without.risk_level_interpolated == with_adult.risk_level_interpolated
+    assert without.t_medium == with_adult.t_medium
+    assert without.t_high == with_adult.t_high
+    assert without.t_extreme == with_adult.t_extreme
+
+
+def test_adult_sweat_limit_matches_published_value():
+    """The adult limit is the 850 g the model has always used, not a derived value."""
+    assert ProfileSport.ADULT.sweat_loss_g_threshold == ADULT_SWEAT_LOSS_LIMIT_G
+
+
+def test_paediatric_sweat_limits_are_derived_per_unit_skin_area():
+    """Every profile is held to the same grams per square metre as the adult."""
+    for profile in PAEDIATRIC_PROFILES:
+        area = _body_surface_area(profile.height, profile.weight)
+        assert profile.sweat_loss_g_threshold == pytest.approx(
+            SWEAT_LOSS_LIMIT_G_PER_M2 * area
+        )
+        # a smaller body must get a smaller absolute allowance than an adult
+        assert profile.sweat_loss_g_threshold < ADULT_SWEAT_LOSS_LIMIT_G
+
+
+@pytest.mark.parametrize("profile", PAEDIATRIC_PROFILES)
+def test_paediatric_profiles_are_more_protective_than_adult(profile):
+    """Children must reach each risk band at a cooler temperature than adults."""
+    child = sports_heat_stress_risk(
+        tdb=30, tr=35, rh=50, vr=1.0, sport=Sports.SOCCER, profile=profile
+    )
+    adult = sports_heat_stress_risk(
+        tdb=30, tr=35, rh=50, vr=1.0, sport=Sports.SOCCER, profile=ProfileSport.ADULT
+    )
+    assert child.t_medium < adult.t_medium
+    assert child.t_high < adult.t_high
+    assert child.t_extreme < adult.t_extreme
+    assert child.risk_level_interpolated >= adult.risk_level_interpolated
+
+
+def test_thresholds_increase_monotonically_with_age():
+    """Younger groups must never be assigned a warmer threshold than older ones."""
+    ordered = [*PAEDIATRIC_PROFILES, ProfileSport.ADULT]
+    for key in ("t_medium", "t_high", "t_extreme"):
+        values = [
+            float(
+                getattr(
+                    sports_heat_stress_risk(
+                        tdb=30, tr=35, rh=50, vr=1.0, sport=Sports.SOCCER, profile=p
+                    ),
+                    key,
+                )
+            )
+            for p in ordered
+        ]
+        assert values == sorted(values), f"{key} not monotonic with age: {values}"
+
+
+def test_sweat_boundary_follows_body_size():
+    """Body size must change the dehydration boundary."""
+    small = _ProfileSportValues(height=1.272, weight=25.4, t_cr_extreme=40)
+    large = _ProfileSportValues(height=1.8, weight=75.0, t_cr_extreme=40)
+    small_result = sports_heat_stress_risk(
+        tdb=30, tr=58, rh=50, vr=1.0, sport=Sports.SOCCER, profile=small
+    )
+    large_result = sports_heat_stress_risk(
+        tdb=30, tr=58, rh=50, vr=1.0, sport=Sports.SOCCER, profile=large
+    )
+    assert float(small_result.t_medium) < float(large_result.t_medium)
+
+
+def test_core_boundary_uses_the_reference_adult_body():
+    """The core-temperature boundary must depend on the ceiling, not on body size.
+
+    PHS takes metabolic rate per square metre of skin, so it loads a small body with
+    far more heat per kilogram than an adult and predicts implausible core
+    temperatures for children. Until it carries a paediatric workload correction the
+    core solve runs on the reference adult, and age protection comes from
+    ``t_cr_extreme``. Two profiles sharing a ceiling must therefore agree here.
+    """
+    small = _ProfileSportValues(height=1.272, weight=25.4, t_cr_extreme=40)
+    large = _ProfileSportValues(height=1.8, weight=75.0, t_cr_extreme=40)
+    small_result = sports_heat_stress_risk(
+        tdb=30, tr=58, rh=50, vr=1.0, sport=Sports.SOCCER, profile=small
+    )
+    large_result = sports_heat_stress_risk(
+        tdb=30, tr=58, rh=50, vr=1.0, sport=Sports.SOCCER, profile=large
+    )
+    assert float(small_result.t_extreme) == pytest.approx(float(large_result.t_extreme))
+
+
+def test_lower_core_ceiling_lowers_the_extreme_boundary():
+    """A lower t_cr_extreme is what makes a profile more protective at the top end."""
+    strict = _ProfileSportValues(height=1.8, weight=75.0, t_cr_extreme=39.6)
+    lenient = _ProfileSportValues(height=1.8, weight=75.0, t_cr_extreme=40.0)
+    strict_result = sports_heat_stress_risk(
+        tdb=30, tr=58, rh=50, vr=1.0, sport=Sports.SOCCER, profile=strict
+    )
+    lenient_result = sports_heat_stress_risk(
+        tdb=30, tr=58, rh=50, vr=1.0, sport=Sports.SOCCER, profile=lenient
+    )
+    assert float(strict_result.t_extreme) < float(lenient_result.t_extreme)
+
+
+def test_risk_bands_stay_ordered_and_usably_wide():
+    """The dehydration boundary must stay below the core one at every humidity.
+
+    When the core solve ran on the child's own body the two boundaries crossed below
+    about 27% relative humidity for the youngest group, which inverts the scale.
+    """
+    for profile in [*PAEDIATRIC_PROFILES, ProfileSport.ADULT]:
+        for rh in range(0, 101, 10):
+            result = sports_heat_stress_risk(
+                tdb=30, tr=58, rh=rh, vr=1.0, sport=Sports.SOCCER, profile=profile
+            )
+            t_medium = float(result.t_medium)
+            t_high = float(result.t_high)
+            t_extreme = float(result.t_extreme)
+            assert t_medium <= t_high <= t_extreme, (
+                f"boundaries out of order at {rh}% RH: "
+                f"{t_medium} / {t_high} / {t_extreme}"
+            )
+            assert t_extreme - t_medium >= 1.0, (
+                f"risk bands too narrow to act on at {rh}% RH: "
+                f"{t_extreme - t_medium:.2f} degC between first and last boundary"
+            )
+
+
+def test_threshold_reduction_shifts_the_caps():
+    """t_max_threshold_reduction must lower the upper caps by exactly its value."""
+    hot, dry = 60, 5  # well above every cap, so the capped values are returned
+    base = sports_heat_stress_risk(
+        tdb=hot,
+        tr=hot,
+        rh=dry,
+        vr=1.0,
+        sport=Sports.SOCCER,
+        profile=_ProfileSportValues(height=1.8, weight=75, t_cr_extreme=40),
+    )
+    shifted = sports_heat_stress_risk(
+        tdb=hot,
+        tr=hot,
+        rh=dry,
+        vr=1.0,
+        sport=Sports.SOCCER,
+        profile=_ProfileSportValues(
+            height=1.8, weight=75, t_cr_extreme=40, t_max_threshold_reduction=2.0
+        ),
+    )
+    assert float(base.t_extreme) - float(shifted.t_extreme) == pytest.approx(2.0)
+
+
+def test_extreme_threshold_never_exceeds_the_absolute_cap():
+    """t_extreme must be capped at T_ABSOLUTE_EXTREME minus the age adjustment."""
+    for profile in [*PAEDIATRIC_PROFILES, ProfileSport.ADULT]:
+        result = sports_heat_stress_risk(
+            tdb=55, tr=55, rh=5, vr=1.0, sport=Sports.SOCCER, profile=profile
+        )
+        cap = T_ABSOLUTE_EXTREME - profile.t_max_threshold_reduction
+        assert float(result.t_extreme) <= cap + 1e-9
+
+
+@pytest.mark.parametrize(
+    ("kwargs", "exc"),
+    [
+        ({"height": 0, "weight": 70, "t_cr_extreme": 40}, ValueError),
+        ({"height": -1.8, "weight": 70, "t_cr_extreme": 40}, ValueError),
+        ({"height": 1.8, "weight": 0, "t_cr_extreme": 40}, ValueError),
+        ({"height": 1.8, "weight": 70, "t_cr_extreme": 0}, ValueError),
+        (
+            {
+                "height": 1.8,
+                "weight": 70,
+                "t_cr_extreme": 40,
+                "t_max_threshold_reduction": -1,
+            },
+            ValueError,
+        ),
+        (
+            {
+                "height": 1.8,
+                "weight": 70,
+                "t_cr_extreme": 40,
+                "sweat_loss_g_threshold": -5,
+            },
+            ValueError,
+        ),
+        ({"height": "tall", "weight": 70, "t_cr_extreme": 40}, TypeError),
+    ],
+)
+def test_profile_validation_rejects_bad_values(kwargs, exc):
+    with pytest.raises(exc):
+        _ProfileSportValues(**kwargs)
+
+
+def test_inputs_rejects_a_non_profile():
+    with pytest.raises(TypeError, match="profile must be"):
+        SportsHeatStressInputs(
+            tdb=30, tr=30, rh=50, vr=1.0, sport=Sports.SOCCER, profile="child"
+        )
+
+
+def test_inputs_defaults_profile_to_adult():
+    inputs = SportsHeatStressInputs(tdb=30, tr=30, rh=50, vr=1.0, sport=Sports.SOCCER)
+    assert inputs.profile is ProfileSport.ADULT
+
+
+def test_profile_accepts_array_inputs():
+    result = sports_heat_stress_risk(
+        tdb=[28, 32, 36],
+        tr=[30, 34, 38],
+        rh=[50, 50, 50],
+        vr=[1.0, 1.0, 1.0],
+        sport=Sports.SOCCER,
+        profile=ProfileSport.AGE_10_TO_13,
+    )
+    assert len(result.risk_level_interpolated) == 3
+    assert np.all(np.diff(result.risk_level_interpolated) >= 0)
