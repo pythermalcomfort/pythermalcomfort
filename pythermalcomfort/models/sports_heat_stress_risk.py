@@ -104,11 +104,13 @@ def _phs_scalar(
     )
 
 
-# Sweat loss an adult may accumulate over ``SWEAT_LOSS_WINDOW_MINUTES``. This is the
-# value the model has always used for adults. The per-area form below is derived from
-# it so that a smaller body is held to the same limit expressed in the same units,
-# rather than to a separate rule.
-ADULT_SWEAT_LOSS_LIMIT_G = 850
+# Sweat loss allowed per square metre of skin, averaged over
+# ``SWEAT_LOSS_WINDOW_MINUTES``, for every profile including adults. Expressing the
+# limit per unit of skin area holds a smaller body to the same limit in the same
+# units, because PHS produces sweat in proportion to skin area. The previous
+# adult-only value of 850 g per 45 min corresponds to 438.6 g/m2 for the reference
+# adult; it is rounded down to 430 g/m2 here.
+SWEAT_LOSS_LIMIT_G_PER_M2 = 430.0
 SWEAT_LOSS_WINDOW_MINUTES = 45.0
 
 # Dry-bulb air temperature at or above which the risk is forced to extreme, before the
@@ -121,9 +123,36 @@ def _body_surface_area(height: float, weight: float) -> float:
     return 0.202 * weight**0.425 * height**0.725
 
 
-SWEAT_LOSS_LIMIT_G_PER_M2 = ADULT_SWEAT_LOSS_LIMIT_G / _body_surface_area(
+# Sweat loss the reference adult may accumulate over ``SWEAT_LOSS_WINDOW_MINUTES``.
+ADULT_SWEAT_LOSS_LIMIT_G = SWEAT_LOSS_LIMIT_G_PER_M2 * _body_surface_area(
     _REFERENCE_ADULT_HEIGHT, _REFERENCE_ADULT_WEIGHT
 )
+
+
+def _solve_threshold(func, label: str, upper: float, lower: float, tdb, rh) -> float:
+    """Return the air temperature at which ``func`` changes sign.
+
+    ``func`` increases with air temperature, from below its limit to above it. When
+    no bracket contains a sign change, the limit is either never reached, so the
+    threshold is ``upper``, or already exceeded at the coolest temperature tried, so
+    the threshold is ``lower``. Returning ``upper`` in the second case would classify
+    the condition as the least protective category instead of the most protective.
+    """
+    brackets = [(0, 36), (20, 50)]
+    for min_t, max_t in brackets:
+        try:
+            return brentq(func, min_t, max_t)
+        except ValueError:
+            continue
+    exceeded = func(brackets[0][0]) > 0
+    fallback = lower if exceeded else upper
+    msg = (
+        f"Solver did not find a solution for {label} threshold for {tdb=} and {rh=}: "
+        f"the limit is {'exceeded at every' if exceeded else 'not reached at any'} "
+        f"air temperature tried. Setting it to {fallback}°C."
+    )
+    warnings.warn(msg, stacklevel=3)
+    return fallback
 
 
 @dataclass
@@ -224,7 +253,6 @@ class ProfileSport:
         height=_REFERENCE_ADULT_HEIGHT,
         weight=_REFERENCE_ADULT_WEIGHT,
         t_cr_extreme=40,
-        sweat_loss_g_threshold=ADULT_SWEAT_LOSS_LIMIT_G,
     )
 
 
@@ -515,19 +543,14 @@ def _calc_risk_single_value(
         )[_PHS_IDX_SWEAT_LOSS_G]
         return sl / sport.duration * SWEAT_LOSS_WINDOW_MINUTES - sweat_loss_g
 
-    for min_t, max_t in [(0, 36), (20, 50)]:
-        try:
-            t_medium = brentq(calculate_threshold_water_loss, min_t, max_t)
-            break
-        except ValueError:
-            continue
-    else:
-        msg = (
-            f"Solver did not find a solution for low-medium threshold for {tdb=} and {rh=}: "
-            f"all bracket ranges failed. Setting t_medium to max threshold of {max_t_low}°C."
-        )
-        warnings.warn(msg, stacklevel=2)
-        t_medium = max_t_low
+    t_medium = _solve_threshold(
+        calculate_threshold_water_loss,
+        "low-medium",
+        upper=max_t_low,
+        lower=min_t_medium,
+        tdb=tdb,
+        rh=rh,
+    )
 
     def calculate_threshold_core(x):
         # The core-temperature solve deliberately uses the reference adult body
@@ -543,19 +566,14 @@ def _calc_risk_single_value(
         tcr = _phs_scalar(tdb=x, tr=tr, rh=rh, vr=vr, sport=sport)[_PHS_IDX_T_CR]
         return tcr - t_cr_extreme
 
-    for min_t, max_t in [(0, 36), (20, 50)]:
-        try:
-            t_extreme = brentq(calculate_threshold_core, min_t, max_t)
-            break
-        except ValueError:
-            continue
-    else:
-        msg = (
-            f"Solver did not find a solution for high-extreme threshold for {tdb=} and {rh=}: "
-            f"all bracket ranges failed. Setting t_extreme to max threshold of {max_t_high}°C."
-        )
-        warnings.warn(msg, stacklevel=2)
-        t_extreme = max_t_high
+    t_extreme = _solve_threshold(
+        calculate_threshold_core,
+        "high-extreme",
+        upper=max_t_high,
+        lower=min_t_extreme,
+        tdb=tdb,
+        rh=rh,
+    )
 
     # calculate t_high as the average of t_medium and t_extreme
     t_high = (

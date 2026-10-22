@@ -902,18 +902,18 @@ def test_risk_thresholds_match_public_phs_solver(tdb, tr, rh, vr, sport):
 
     def water_loss(x):
         sl = float(_public_phs(x, tr, vr, rh, sport).sweat_loss_g)
-        return sl / sport.duration * 45.0 - 850
+        return sl / sport.duration * 45.0 - ADULT_SWEAT_LOSS_LIMIT_G
 
     def core(x):
         return float(_public_phs(x, tr, vr, rh, sport).t_cr) - 40
 
-    def solve(func, fallback):
+    def solve(func, upper, lower):
         for lo, hi in [(0, 36), (20, 50)]:
             try:
                 return brentq(func, lo, hi)
             except ValueError:
                 continue
-        return fallback
+        return lower if func(0) > 0 else upper
 
     with warnings.catch_warnings():
         warnings.simplefilter("ignore", UserWarning)
@@ -921,8 +921,8 @@ def test_risk_thresholds_match_public_phs_solver(tdb, tr, rh, vr, sport):
             tdb=tdb, tr=tr, rh=rh, vr=vr, sport=sport
         )
 
-    expected_medium = min(max(solve(water_loss, 34.5), 23), 34.5)
-    expected_extreme = min(max(solve(core, 43.5), 26), 43.5)
+    expected_medium = min(max(solve(water_loss, 34.5, 23), 23), 34.5)
+    expected_extreme = min(max(solve(core, 43.5, 26), 26), 43.5)
 
     assert t_medium == pytest.approx(round(expected_medium, 1), abs=1e-9)
     assert t_extreme == pytest.approx(round(expected_extreme, 1), abs=1e-9)
@@ -951,9 +951,39 @@ def test_default_profile_is_adult():
     assert without.t_extreme == with_adult.t_extreme
 
 
-def test_adult_sweat_limit_matches_published_value():
-    """The adult limit is the 850 g the model has always used, not a derived value."""
-    assert ProfileSport.ADULT.sweat_loss_g_threshold == ADULT_SWEAT_LOSS_LIMIT_G
+def test_adult_sweat_limit_is_derived_per_unit_skin_area():
+    """Adults are held to the same grams per square metre as every other profile."""
+    adult = ProfileSport.ADULT
+    area = _body_surface_area(adult.height, adult.weight)
+    assert adult.sweat_loss_g_threshold == pytest.approx(
+        SWEAT_LOSS_LIMIT_G_PER_M2 * area
+    )
+    assert adult.sweat_loss_g_threshold == pytest.approx(ADULT_SWEAT_LOSS_LIMIT_G)
+
+
+def test_sweat_limit_exceeded_everywhere_gives_most_protective_threshold():
+    """A limit exceeded at every air temperature must not be read as never reached."""
+    tiny_limit = _ProfileSportValues(
+        height=1.8, weight=75.0, t_cr_extreme=40, sweat_loss_g_threshold=1
+    )
+    with pytest.warns(UserWarning, match="exceeded at every"):
+        risk, t_medium, *_ = _calc_risk_single_value(
+            tdb=24, tr=24, rh=50, vr=1.0, sport=Sports.SOCCER, profile=tiny_limit
+        )
+    assert t_medium == 23
+    assert risk >= 2.0
+
+
+def test_sweat_limit_never_reached_gives_least_protective_threshold():
+    """A limit that is never reached leaves the low band at its upper bound."""
+    huge_limit = _ProfileSportValues(
+        height=1.8, weight=75.0, t_cr_extreme=40, sweat_loss_g_threshold=1e6
+    )
+    with pytest.warns(UserWarning, match="not reached at any"):
+        _, t_medium, *_ = _calc_risk_single_value(
+            tdb=24, tr=24, rh=50, vr=1.0, sport=Sports.SOCCER, profile=huge_limit
+        )
+    assert t_medium == 34.5
 
 
 def test_paediatric_sweat_limits_are_derived_per_unit_skin_area():
