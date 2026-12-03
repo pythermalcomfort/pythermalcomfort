@@ -4,6 +4,11 @@ Changelog
 Unreleased
 ----------
 
+* Avoid division by zero in the PHS radiative heat transfer coefficient when
+  clothing and radiant temperatures are equal. This also fixes threshold searches
+  in ``sports_heat_stress_risk``
+  (`#563 <https://github.com/pythermalcomfort/pythermalcomfort/issues/563>`_).
+
 * Tests for ``at``, ``esi``, ``pmv_ppd_iso`` and ``vertical_tmp_grad_ppd`` now assert
   their comparisons. Before, six checks discarded the result and passed whatever the
   model returned. Corrected the expected values of ``test_at_q`` and
