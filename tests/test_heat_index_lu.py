@@ -101,6 +101,22 @@ def test_heat_index_lu_regression_values() -> None:
         assert np.isclose(hi, expected, atol=1e-6), (tdb, rh, hi, expected)
 
 
+def test_heat_index_lu_just_above_region_i_boundary() -> None:
+    """Inputs a few 1e-8 K above the region I/II boundary do not raise.
+
+    There the region II/III root is within the solver tolerance of tdb.
+    """
+    cases = [
+        (-34.629204236194255, 50),
+        (-34.600979795914256, 5),
+        (-34.61040694794664, 20),
+        (-34.66036563427375, 100),
+    ]
+    for tdb, rh in cases:
+        hi = heat_index_lu(tdb=tdb, rh=rh, round_output=False).hi
+        assert np.isclose(hi, -34.6603654831182, atol=1e-6), (tdb, rh, hi)
+
+
 def test_heat_index_lu_root_solver_evaluations(monkeypatch) -> None:
     """The root solver needs far fewer residual evaluations than bisection.
 

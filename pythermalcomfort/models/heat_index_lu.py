@@ -239,6 +239,9 @@ def _find_eq_var(ta, rh):
             x2=ts_bar,
             tol=_TOL,
         )
+        # just above the region I boundary the root is within _TOL of ta, and the
+        # solver can return ta itself, which makes rf infinite
+        tf = max(tf, ta + _TOL / 2)
         rf = _ra_bar(tf, ta) * (ts_bar - tf) / (tf - ta)
     else:  # region IV,V,VI
         rf = 0.0
@@ -369,7 +372,7 @@ def _brentq(kind, p0, p1, p2, p3, x1, x2, tol):
             return xcur
 
         if abs(spre) > delta and abs(fcur) < abs(fpre):
-            if xpre == xblk:
+            if xpre == xblk or fpre == fblk:
                 # secant
                 stry = -fcur * (xcur - xpre) / (fcur - fpre)
             else:
