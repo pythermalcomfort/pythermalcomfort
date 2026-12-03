@@ -184,15 +184,14 @@ def _set_for_cooling_effect(tdb, tr, v, rh, met, clo, wme):
 
 @np.vectorize
 def _cooling_effect_vectorised(tdb, tr, still_air_threshold, rh, met, clo, wme, vr):
+    if not all(math.isfinite(x) for x in (tdb, tr, vr, rh, met, clo, wme)):
+        return math.nan
     if vr <= 0.1:
         return 0.0
 
     initial_set_tmp = _set_for_cooling_effect(
         tdb=tdb, tr=tr, v=vr, rh=rh, met=met, clo=clo, wme=wme
     )
-    # A non-finite input gives a NaN SET, and brentq would then fall back to 0
-    if not math.isfinite(initial_set_tmp):
-        return math.nan
 
     def function(x):
         return (
