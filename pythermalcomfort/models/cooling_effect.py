@@ -184,6 +184,8 @@ def _set_for_cooling_effect(tdb, tr, v, rh, met, clo, wme):
 
 @np.vectorize
 def _cooling_effect_vectorised(tdb, tr, still_air_threshold, rh, met, clo, wme, vr):
+    if not all(math.isfinite(x) for x in (tdb, tr, vr, rh, met, clo, wme)):
+        return math.nan
     if vr <= 0.1:
         return 0.0
 
