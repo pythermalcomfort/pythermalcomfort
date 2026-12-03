@@ -92,9 +92,9 @@ workload on one core (same machine as above).
      - ~15 h
      - ``np.vectorize`` around the kernel (#496)
    * - ``heat_index_lu``
-     - 53,000
-     - ~5 days
-     - nested bisection, tolerance 1e-8 (#497); now Brent's method, ~13× faster
+     - 4,000
+     - ~10 h
+     - nested root solves (Brent's method), tolerance 1e-8 (#497)
    * - ``pet_steady``
      - 630,000
      - ~2 months
