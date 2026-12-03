@@ -12,6 +12,10 @@ Unreleased
 * Added tests of ``use_fans_heatwaves`` with ``limit_inputs=False``, for scalar and
   array inputs inside and outside the applicability limits
   (`#526 <https://github.com/pythermalcomfort/pythermalcomfort/issues/526>`_).
+* ``ridge_regression_predict_t_re_t_sk`` with scalar inputs and ``duration=1`` now
+  returns ``t_re`` and ``t_sk`` of shape ``(1,)``, as documented. Before, they were
+  0-d arrays
+  (`#521 <https://github.com/pythermalcomfort/pythermalcomfort/issues/521>`_).
 * ``clo_tout`` now returns NaN for a NaN ``tout``, and ``humidex`` returns a NaN
   ``discomfort`` where ``humidex`` is NaN. Before, a NaN input fell through to the
   last branch and gave a plausible result: ``clo_tout`` returned 0.46 and ``humidex``
