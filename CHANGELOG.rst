@@ -4,6 +4,23 @@ Changelog
 Unreleased
 ----------
 
+* Tests for ``at``, ``esi``, ``pmv_ppd_iso`` and ``vertical_tmp_grad_ppd`` now assert
+  their comparisons. Before, six checks discarded the result and passed whatever the
+  model returned. Corrected the expected values of ``test_at_q`` and
+  ``test_esi_boundary_conditions``, which were wrong
+  (`#527 <https://github.com/pythermalcomfort/pythermalcomfort/issues/527>`_).
+* Added tests of ``use_fans_heatwaves`` with ``limit_inputs=False``, for scalar and
+  array inputs inside and outside the applicability limits
+  (`#526 <https://github.com/pythermalcomfort/pythermalcomfort/issues/526>`_).
+* ``ridge_regression_predict_t_re_t_sk`` with scalar inputs and ``duration=1`` now
+  returns ``t_re`` and ``t_sk`` of shape ``(1,)``, as documented. Before, they were
+  0-d arrays
+  (`#521 <https://github.com/pythermalcomfort/pythermalcomfort/issues/521>`_).
+* ``clo_tout`` now returns NaN for a NaN ``tout``, and ``humidex`` returns a NaN
+  ``discomfort`` where ``humidex`` is NaN. Before, a NaN input fell through to the
+  last branch and gave a plausible result: ``clo_tout`` returned 0.46 and ``humidex``
+  returned "Heat stroke probable"
+  (`#522 <https://github.com/pythermalcomfort/pythermalcomfort/issues/522>`_).
 * Added ``clo_individual_garment_groups``, which lists the keys of
   ``clo_individual_garments`` under the headings of the ASHRAE 55 garment table, in
   table order, with the chairs as a last group. Added the five rows the dictionary
