@@ -53,6 +53,7 @@ def cooling_effect(
 
         .. note::
             The cooling effect is calculated only for air speed higher than 0.1 m/s. If the air speed is lower than 0.1 m/s the function will return 0.
+            It also returns 0 where the air speed warms the body instead of cooling it; :py:meth:`pythermalcomfort.models.pmv_ppd_ashrae` uses a negative value there.
 
         .. note::
             vr is the relative air speed caused by body movement and not the air
@@ -214,9 +215,9 @@ def _cooling_effect_vectorised(
         try:
             ce = optimize.brentq(function, ce_min, 0.0) if ce_min < 0 else 0.0
         except ValueError:
-            ce = 0.0
+            ce = np.nan  # no root in either range, the caller handles it
 
-    if ce == 0.0:
+    if ce == 0.0 or np.isnan(ce):
         warnings.warn(
             "Cooling effect could not be calculated. Returning 0.",
             UserWarning,

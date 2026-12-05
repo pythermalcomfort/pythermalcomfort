@@ -206,10 +206,13 @@ def pmv_ppd_ashrae(
         ),
         0.0,
     )
+    # no cooling effect found in either direction: keep the actual air speed
+    no_root = np.isnan(ce)
+    ce = np.where(no_root, 0.0, ce)
 
     tdb_ce = tdb - ce
     tr_ce = tr - ce
-    vr_ce = np.where(vr > 0.1, 0.1, vr)
+    vr_ce = np.where((vr > 0.1) & ~no_root, 0.1, vr)
 
     pmv_array = _pmv_ppd_optimized(tdb_ce, tr_ce, vr_ce, rh, met, clo, wme)
 

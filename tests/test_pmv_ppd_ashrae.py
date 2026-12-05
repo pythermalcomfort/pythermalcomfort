@@ -298,8 +298,8 @@ def test_pmv_does_not_increase_with_air_speed() -> None:
     assert (np.diff(pmv[vr >= 0.138]) < 0).all()
 
 
-def test_pmv_rises_with_air_speed_when_the_air_warms_the_body() -> None:
-    """Test that air much hotter than the surfaces still raises PMV above 0.1 m/s."""
+def test_pmv_uses_a_negative_cooling_effect_when_the_air_warms_the_body() -> None:
+    """Test PMV for air much hotter than the surfaces, at 0.1 and 1.99 m/s."""
     pmv = pmv_ppd_ashrae(
         tdb=39.9,
         tr=10.5,
@@ -309,4 +309,19 @@ def test_pmv_rises_with_air_speed_when_the_air_warms_the_body() -> None:
         clo=0.05,
         model=Models.ashrae_55_2023.value,
     ).pmv
-    assert pmv[1] > pmv[0]
+    assert pmv == pytest.approx([-0.27, 2.17], abs=0.01)
+
+
+def test_pmv_keeps_the_air_speed_when_no_cooling_effect_is_found() -> None:
+    """Test that a cooling effect outside -40 to 40 does not hide the air speed."""
+    pmv = pmv_ppd_ashrae(
+        tdb=-5,
+        tr=-5,
+        vr=[6, 8],
+        rh=50,
+        met=2,
+        clo=0.1,
+        model=Models.ashrae_55_2023.value,
+        limit_inputs=False,
+    ).pmv
+    assert pmv[1] < pmv[0]
