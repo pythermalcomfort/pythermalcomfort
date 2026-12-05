@@ -278,3 +278,19 @@ class TestPmvPpd:
                 model=Models.ashrae_55_2023.value,
                 airspeed_control=False,
             )
+
+
+def test_pmv_does_not_increase_with_air_speed() -> None:
+    """Test that PMV has no jump where the cooling effect starts, near 0.137 m/s."""
+    vr = np.round(np.arange(0.10, 0.30, 0.001), 3)
+    pmv = pmv_ppd_ashrae(
+        tdb=27,
+        tr=27,
+        vr=vr,
+        rh=50,
+        met=1.2,
+        clo=0.5,
+        model=Models.ashrae_55_2023.value,
+        round_output=False,
+    ).pmv
+    assert np.diff(pmv).max() <= 0

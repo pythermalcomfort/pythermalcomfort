@@ -28,6 +28,12 @@ Unreleased
   ``"Sandals/thongs"`` 0.02, ``"Net chair"`` 0.0 and ``"Wooden side arm chair"`` 0.0.
   Existing keys and values are unchanged
   (`#478 <https://github.com/pythermalcomfort/pythermalcomfort/issues/478>`_).
+* ``pmv_ppd_ashrae`` now calculates PMV at 0.1 m/s whenever ``vr`` is above 0.1 m/s,
+  and no longer rounds the cooling effect to two decimals first. Before, it used the
+  actual air speed while the cooling effect was 0, so at 27 °C, 50% RH, 1.2 met and
+  0.5 clo PMV was 0.60 at 0.137 m/s and 0.68 at 0.138 m/s. It is now 0.69 from 0.1 to
+  0.137 m/s and 0.68 at 0.138 m/s
+  (`#566 <https://github.com/pythermalcomfort/pythermalcomfort/issues/566>`_).
 
 4.8.1 (2026-11-05)
 ------------------
