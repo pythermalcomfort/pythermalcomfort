@@ -183,7 +183,9 @@ def _set_for_cooling_effect(tdb, tr, v, rh, met, clo, wme):
 
 
 @np.vectorize
-def _cooling_effect_vectorised(tdb, tr, still_air_threshold, rh, met, clo, wme, vr):
+def _cooling_effect_vectorised(
+    tdb, tr, still_air_threshold, rh, met, clo, wme, vr, ce_min=0.0
+):
     if vr <= 0.1:
         return 0.0
 
@@ -208,7 +210,11 @@ def _cooling_effect_vectorised(tdb, tr, still_air_threshold, rh, met, clo, wme, 
     try:
         ce = optimize.brentq(function, 0.0, 40)
     except ValueError:
-        ce = 0.0
+        # the air speed does not cool: look for the negative value, if allowed
+        try:
+            ce = optimize.brentq(function, ce_min, 0.0) if ce_min < 0 else 0.0
+        except ValueError:
+            ce = 0.0
 
     if ce == 0.0:
         warnings.warn(

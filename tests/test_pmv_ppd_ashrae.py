@@ -294,3 +294,19 @@ def test_pmv_does_not_increase_with_air_speed() -> None:
         round_output=False,
     ).pmv
     assert np.diff(pmv).max() <= 0
+    # a cooling effect rounded to two decimals repeats values here
+    assert (np.diff(pmv[vr >= 0.138]) < 0).all()
+
+
+def test_pmv_rises_with_air_speed_when_the_air_warms_the_body() -> None:
+    """Test that air much hotter than the surfaces still raises PMV above 0.1 m/s."""
+    pmv = pmv_ppd_ashrae(
+        tdb=39.9,
+        tr=10.5,
+        vr=[0.1, 1.99],
+        rh=90,
+        met=1.05,
+        clo=0.05,
+        model=Models.ashrae_55_2023.value,
+    ).pmv
+    assert pmv[1] > pmv[0]

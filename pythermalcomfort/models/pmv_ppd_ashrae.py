@@ -49,6 +49,8 @@ def pmv_ppd_ashrae(
     ASHRAE 55 PMV equation, the SET is used to calculate the cooling effect first,
     this is then subtracted from both the air and mean radiant temperatures, and the
     differences are used as input to the PMV model, while the airspeed is set to 0.1m/s.
+    Where the air speed warms the body instead of cooling it, the cooling effect is
+    negative.
 
     Parameters
     ----------
@@ -187,7 +189,7 @@ def pmv_ppd_ashrae(
         )
         raise ValueError(error_msg)
 
-    # if v_r is higher than 0.1 follow methodology ASHRAE Appendix H, H3
+    # if v_r is higher than 0.1 follow ASHRAE 55-2023 Normative Appendix D
     ce = np.where(
         vr > 0.1,
         # not cooling_effect(), which rounds to two decimals
@@ -200,6 +202,7 @@ def pmv_ppd_ashrae(
             clo=clo,
             wme=wme,
             vr=vr,
+            ce_min=-40.0,
         ),
         0.0,
     )

@@ -32,7 +32,11 @@ Unreleased
   and no longer rounds the cooling effect to two decimals first. Before, it used the
   actual air speed while the cooling effect was 0, so at 27 °C, 50% RH, 1.2 met and
   0.5 clo PMV was 0.60 at 0.137 m/s and 0.68 at 0.138 m/s. It is now 0.69 from 0.1 to
-  0.137 m/s and 0.68 at 0.138 m/s
+  0.137 m/s and 0.68 at 0.138 m/s. Where the air speed warms the body instead of
+  cooling it, the function now subtracts a negative cooling effect: at 39.9 °C,
+  ``tr`` 10.5 °C, 1.99 m/s, 90% RH, 1.05 met and 0.05 clo PMV goes from 4.27 to
+  2.17. ``ankle_draft`` and ``vertical_tmp_grad_ppd`` use this PMV, so their results
+  change for the same inputs. ``cooling_effect`` is unchanged
   (`#566 <https://github.com/pythermalcomfort/pythermalcomfort/issues/566>`_).
 
 4.8.1 (2026-11-05)
