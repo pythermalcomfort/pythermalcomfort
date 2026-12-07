@@ -919,3 +919,59 @@ def test_risk_thresholds_match_public_phs_solver(tdb, tr, rh, vr, sport):
 
     assert t_medium == pytest.approx(round(expected_medium, 1), abs=1e-9)
     assert t_extreme == pytest.approx(round(expected_extreme, 1), abs=1e-9)
+
+
+def test_round_output_default_preserves_behaviour() -> None:
+    kwargs = dict(tdb=35, tr=35, rh=40, vr=2.0, sport=Sports.RUNNING)
+    for result in (
+        sports_heat_stress_risk(**kwargs),
+        sports_heat_stress_risk(**kwargs, round_output=True),
+    ):
+        assert result.risk_level_interpolated == 2.1
+        assert result.t_medium == 34.5
+        assert result.t_high == 39.0
+        assert result.t_extreme == 41.6
+
+
+def test_round_output_false_with_array() -> None:
+    kwargs = dict(tr=35, rh=70, vr=2.0, sport=Sports.RUNNING, round_output=False)
+    tdb = [20, 30, 45]  # below 23 °C, between the thresholds, above t_extreme
+    result = sports_heat_stress_risk(tdb=tdb, **kwargs)
+    for i, t in enumerate(tdb):
+        single = sports_heat_stress_risk(tdb=t, **kwargs)
+        for name in (
+            "risk_level_interpolated",
+            "t_medium",
+            "t_high",
+            "t_extreme",
+            "recommendation",
+        ):
+            assert getattr(result, name)[i] == getattr(single, name)
+
+
+def test_round_output_false_returns_unrounded() -> None:
+    kwargs = dict(tr=35, rh=70, vr=2.0, sport=Sports.RUNNING)
+    rounded = sports_heat_stress_risk(tdb=35, **kwargs)
+    unrounded = sports_heat_stress_risk(tdb=35, **kwargs, round_output=False)
+    for name in ("t_medium", "t_high", "t_extreme"):
+        assert getattr(unrounded, name) != getattr(rounded, name)
+        assert round(float(getattr(unrounded, name)), 1) == getattr(rounded, name)
+
+    # level 4 starts at the unrounded t_extreme (#568)
+    t_extreme = float(unrounded.t_extreme)
+    below = sports_heat_stress_risk(tdb=t_extreme - 1e-6, **kwargs, round_output=False)
+    at = sports_heat_stress_risk(tdb=t_extreme, **kwargs, round_output=False)
+    assert below.risk_level_interpolated < 4.0
+    assert at.risk_level_interpolated == 4.0
+    assert str(at.recommendation) == "Consider suspending play"
+
+    # the 4.9 cap is not a rounding
+    hot = sports_heat_stress_risk(tdb=60, **kwargs, round_output=False)
+    assert hot.risk_level_interpolated == 4.9
+
+
+def test_round_output_invalid_type_raises() -> None:
+    with pytest.raises(TypeError):
+        sports_heat_stress_risk(
+            tdb=35, tr=35, rh=40, vr=2.0, sport=Sports.RUNNING, round_output="yes"
+        )

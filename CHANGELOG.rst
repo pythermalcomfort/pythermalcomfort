@@ -4,6 +4,10 @@ Changelog
 Unreleased
 ----------
 
+* Added a ``round_output`` argument to ``sports_heat_stress_risk``. It defaults to
+  ``True``, which leaves results unchanged. With ``False`` the thresholds, the risk
+  level and the temperature where the extreme level starts are not rounded
+  (`#568 <https://github.com/pythermalcomfort/pythermalcomfort/issues/568>`_).
 * Tests for ``at``, ``esi``, ``pmv_ppd_iso`` and ``vertical_tmp_grad_ppd`` now assert
   their comparisons. Before, six checks discarded the result and passed whatever the
   model returned. Corrected the expected values of ``test_at_q`` and

@@ -170,6 +170,7 @@ def sports_heat_stress_risk(
     rh: NumericInput | np.ndarray,
     vr: NumericInput | np.ndarray,
     sport: _SportsValues,
+    round_output: bool = True,
 ) -> SportsHeatStressRisk:
     """Calculate sports heat stress risk levels based on environmental conditions and
     sport-specific parameters.
@@ -200,6 +201,12 @@ def sports_heat_stress_risk(
         and ``duration`` (activity duration). Use one of the predefined entries from
         the :py:class:`Sports` class, e.g., ``Sports.RUNNING``, ``Sports.SOCCER``,
         ``Sports.TENNIS``, etc.
+    round_output : bool, optional
+        If True, the temperature where the extreme risk level starts and the three
+        returned thresholds are rounded to one decimal place, and the risk level is
+        rounded down to one decimal place. If False, none of them is rounded, so
+        ``recommendation`` can differ from the rounded call where ``tdb`` lies between
+        the unrounded and the rounded ``t_extreme``. Defaults to True.
 
     Returns
     -------
@@ -215,7 +222,8 @@ def sports_heat_stress_risk(
         If the risk level could not be determined due to NaN thresholds or if the internal
         solver fails to produce thresholds that allow a risk determination.
     TypeError
-        If sport is not a valid _SportsValues instance.
+        If sport is not a valid _SportsValues instance, or round_output is not a
+        boolean.
 
     Examples
     --------
@@ -264,10 +272,17 @@ def sports_heat_stress_risk(
         result_cycling = sports_heat_stress_risk(
             tdb=33, tr=70, rh=60, vr=3.0, sport=Sports.CYCLING
         )
+
+        # Example 5: unrounded outputs, e.g. to draw the risk levels on a chart
+        result_unrounded = sports_heat_stress_risk(
+            tdb=35, tr=35, rh=40, vr=2.0, sport=Sports.RUNNING, round_output=False
+        )
     """
 
     # Validate inputs using the input dataclass
-    inputs = SportsHeatStressInputs(tdb=tdb, tr=tr, rh=rh, vr=vr, sport=sport)
+    inputs = SportsHeatStressInputs(
+        tdb=tdb, tr=tr, rh=rh, vr=vr, sport=sport, round_output=round_output
+    )
 
     # Convert to numpy arrays for vectorized calculation
     tdb = np.asarray(inputs.tdb, dtype=float)
@@ -282,7 +297,7 @@ def sports_heat_stress_risk(
         _calc_risk_single_value, otypes=[float, float, float, float, str]
     )
     risk_levels, t_mediums, t_highs, t_extremes, recommendations = vectorized_calc(
-        tdb=tdb, tr=tr, rh=rh, vr=vr_effective, sport=sport
+        tdb=tdb, tr=tr, rh=rh, vr=vr_effective, sport=sport, round_output=round_output
     )
 
     return SportsHeatStressRisk(
@@ -295,7 +310,12 @@ def sports_heat_stress_risk(
 
 
 def _calc_risk_single_value(
-    tdb: float, tr: float, rh: float, vr: float, sport: _SportsValues
+    tdb: float,
+    tr: float,
+    rh: float,
+    vr: float,
+    sport: _SportsValues,
+    round_output: bool = True,
 ) -> tuple[float, float, float, float, str]:
     """Calculate the risk level and threshold temperatures for a single set of inputs.
 
@@ -311,6 +331,8 @@ def _calc_risk_single_value(
         Relative air speed, [m/s].
     sport : _SportsValues
         Sport-specific parameters (clo, met, vr, duration).
+    round_output : bool, optional
+        If False, no value is rounded. Defaults to True.
 
     Returns
     -------
@@ -401,9 +423,12 @@ def _calc_risk_single_value(
     if t_medium < min_t_medium:
         t_medium = min_t_medium
 
-    extreme_entry_t = min(round(t_extreme, 1), max_t_high)
+    # Rounded, level 4 starts at the rounded t_extreme that is returned.
+    extreme_entry_t = (
+        min(round(t_extreme, 1), max_t_high) if round_output else t_extreme
+    )
     risk_level_interpolated = np.nan
-    # calculate the risk level with one decimal place
+    # interpolate the risk level
     if min_t_low <= tdb < t_medium:
         risk_level_interpolated = 1.0 + (tdb - min_t_medium) / (t_medium - min_t_medium)
     elif t_medium <= tdb < t_high:
@@ -419,6 +444,16 @@ def _calc_risk_single_value(
 
     if np.isnan(risk_level_interpolated):
         raise ValueError("Risk level could not be determined due to NaN thresholds.")
+
+    if not round_output:
+        risk_level = min(risk_level_interpolated, 4.9)
+        return (
+            risk_level,
+            t_medium,
+            t_high,
+            t_extreme,
+            _get_recommendation(risk_level),
+        )
 
     # Truncate to one decimal place toward negative infinity.
     # The 1e-9 epsilon guards against float representation of 4.9 (e.g. 4.8999…) flooring to 4.8.
