@@ -919,3 +919,34 @@ def test_risk_thresholds_match_public_phs_solver(tdb, tr, rh, vr, sport):
 
     assert t_medium == pytest.approx(round(expected_medium, 1), abs=1e-9)
     assert t_extreme == pytest.approx(round(expected_extreme, 1), abs=1e-9)
+
+
+def test_phs_scalar_equal_clothing_and_radiant_temperatures():
+    """The clothing iteration must remain finite at its removable singularity."""
+    result = _phs_scalar(
+        tdb=42.250970966305076,
+        tr=39.107154846191406,
+        rh=28.9486083984375,
+        vr=4.38,
+        sport=Sports.WALKING,
+    )
+    assert np.isfinite(result).all()
+
+
+def test_sports_heat_stress_risk_equal_clothing_and_radiant_temperatures():
+    """The threshold solver can evaluate a point with t_cl equal to tr."""
+    result = sports_heat_stress_risk(
+        tdb=30.507156372070312,
+        tr=39.107154846191406,
+        rh=28.9486083984375,
+        vr=4.38,
+        sport=Sports.WALKING,
+    )
+    assert np.isfinite(
+        [
+            result.t_medium,
+            result.t_high,
+            result.t_extreme,
+            result.risk_level_interpolated,
+        ]
+    ).all()

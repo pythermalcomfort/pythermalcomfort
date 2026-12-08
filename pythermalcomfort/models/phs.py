@@ -723,7 +723,10 @@ def _phs_optimized_scalar(
         t_cl = tr + 0.1  # clothing surface temperature
         while True:
             # radiative heat transfer coefficient
-            h_r = f_cl_r * aux_r * ((t_cl + 273) ** 4 - (tr + 273) ** 4) / (t_cl - tr)
+            # Factor the difference of fourth powers to handle t_cl == tr.
+            t_cl_k = t_cl + 273
+            tr_k = tr + 273
+            h_r = f_cl_r * aux_r * (t_cl_k**2 + tr_k**2) * (t_cl_k + tr_k)
             t_cl_new = (fcl * (hc_dyn * tdb + h_r * tr) + t_sk / i_cl_dyn) / (
                 fcl * (hc_dyn + h_r) + 1 / i_cl_dyn
             )
