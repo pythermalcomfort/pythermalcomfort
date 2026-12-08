@@ -766,7 +766,10 @@ def _phs_optimized_scalar(
         n_iterations = 0
         while True:
             # radiative heat transfer coefficient
-            h_r = f_cl_r * aux_r * ((t_cl + 273) ** 4 - (tr + 273) ** 4) / (t_cl - tr)
+            # Factor the difference of fourth powers to handle t_cl == tr.
+            t_cl_k = t_cl + 273
+            tr_k = tr + 273
+            h_r = f_cl_r * aux_r * (t_cl_k**2 + tr_k**2) * (t_cl_k + tr_k)
             if i_cl_dyn == 0:
                 t_cl_new = t_sk
             else:
