@@ -360,7 +360,6 @@ PHS_OUTPUTS = [
 PHS_BASE = dict(tdb=40, tr=40, rh=33.85, v=0.3, met=2.5, clo=0.5, posture="standing")
 
 
-# Before #524 was fixed, each of these calls never returned.
 @pytest.mark.parametrize(
     ("name", "bad"),
     [
@@ -422,8 +421,7 @@ def test_phs_returns_nan_for_non_finite_scalar_inputs(name) -> None:
 
 
 def test_phs_returns_nan_when_the_temperature_loop_does_not_converge() -> None:
-    """A tiny weight makes the core temperature diverge, so the iteration cap returns
-    NaN instead of looping forever (#524)."""
+    """The iteration cap returns NaN for inputs that never converge (#524)."""
     result = phs(**PHS_BASE, weight=1e-300, limit_inputs=False)
     assert np.isnan(result.t_re)
 
@@ -431,18 +429,14 @@ def test_phs_returns_nan_when_the_temperature_loop_does_not_converge() -> None:
 @pytest.mark.parametrize("name", ["height", "i_mst"])
 @pytest.mark.parametrize("value", [0, -1])
 def test_phs_rejects_zero_height_and_i_mst(name, value) -> None:
-    """The kernel divides by the body surface area and by i_mst (#523)."""
+    """height and i_mst must be above 0 (#523)."""
     with pytest.raises(ValueError, match=name):
         phs(**PHS_BASE, **{name: value}, limit_inputs=False)
 
 
 @pytest.mark.parametrize("model", ["7933-2004", "7933-2023"])
 def test_phs_zero_clo_returns_the_skin_temperature_limit(model) -> None:
-    """At clo=0 and v=0.3 the dynamic clothing insulation is exactly 0, which raised a
-    ZeroDivisionError that the parallel kernel lost, leaving uninitialised memory in
-    the output (#523). The clothing surface is then the skin, so the result is the
-    limit of a vanishingly small clo.
-    """
+    """clo=0 returns the limit of a vanishingly small clo (#523)."""
     kwargs = dict(PHS_BASE, model=model, limit_inputs=False, round_output=False)
     scalar = phs(**{**kwargs, "clo": 0})
     thin = phs(**{**kwargs, "clo": 1e-9})

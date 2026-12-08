@@ -310,8 +310,6 @@ def phs(
             "The weight of the person should be in kg and it cannot exceed 1000",
         )
 
-    # The kernel divides by the body surface area and by the moisture permeability,
-    # so a zero height or i_mst has no defined result.
     if height <= 0:
         raise ValueError("The height of the person should be in m and above 0")
 
@@ -474,8 +472,6 @@ _MODEL_2023 = 1
 _POSTURE_STANDING = 0
 _POSTURE_SITTING = 1
 _POSTURE_CROUCHING = 2
-# Upper bound on the iterations of the clothing and core temperature loops. Valid
-# inputs converge in far fewer, so hitting it means the inputs have no solution.
 _MAX_ITERATIONS = 1000
 
 
@@ -572,8 +568,6 @@ def _phs_optimized_scalar(
     sweat_rate_watt,
     model_code,
 ):
-    # A missing or infinite input never converges in the temperature loops below,
-    # so return NaN for every output instead.
     if not (
         math.isfinite(tdb)
         and math.isfinite(tr)
@@ -771,8 +765,6 @@ def _phs_optimized_scalar(
             # radiative heat transfer coefficient
             h_r = f_cl_r * aux_r * ((t_cl + 273) ** 4 - (tr + 273) ** 4) / (t_cl - tr)
             if i_cl_dyn == 0:
-                # with no clothing insulation the clothing surface is the skin, the
-                # limit of the expression below as i_cl_dyn tends to 0
                 t_cl_new = t_sk
             else:
                 t_cl_new = (fcl * (hc_dyn * tdb + h_r * tr) + t_sk / i_cl_dyn) / (
