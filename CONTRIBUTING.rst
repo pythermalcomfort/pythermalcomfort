@@ -410,8 +410,9 @@ applies only to ``js-sync.yml`` and allows ``pull_request_target``, ``push`` and
 must also be added to the policy, or its runs will be blocked. A blocked run ends in
 "Startup failure" with no jobs and no logs, and the Policy insights page under
 Settings, Actions lists it. GitHub cannot re-run a startup failure, so after fixing
-the policy, add each missed PR with a manual run. That run also picks up every other
-PR merged since the tracking issue opened:
+the policy, add each missed PR with a manual run. That run also adds other missed
+PRs, but it only looks at the 50 most recently updated closed PRs on ``development``,
+so after a long outage run it once for each older missed PR:
 
 .. code-block:: bash
 
