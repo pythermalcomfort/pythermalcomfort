@@ -790,32 +790,49 @@ def test_sports_heat_stress_risk_single_element_array():
     assert risk_array == pytest.approx(risk_scalar, rel=1e-5)
 
 
-def test_sports_heat_stress_risk_inf_values():
-    """Test that infinite values are handled or rejected appropriately."""
-    # Positive infinity should likely cause issues in the model
-    # This tests robustness - behavior may vary depending on implementation
-    try:
-        result = sports_heat_stress_risk(
-            tdb=np.inf, tr=30, rh=50, vr=0.5, sport=Sports.RUNNING
-        )
-        # If it doesn't raise an error, ensure result is still valid
-        assert isinstance(result, SportsHeatStressRisk)
-    except (ValueError, RuntimeError, Warning):
-        # It's acceptable to raise an error for infinity
-        pass
+_SPORTS_OUTPUTS = [
+    "risk_level_interpolated",
+    "t_medium",
+    "t_high",
+    "t_extreme",
+    "recommendation",
+]
+_VALID_POINT = dict(tdb=30.5, tr=30.5, rh=28.9, vr=4.38)
 
-    # Negative infinity
-    try:
+
+@pytest.mark.parametrize(
+    ("name", "bad"),
+    [(name, np.nan) for name in ["tdb", "tr", "rh", "vr"]]
+    + [("tdb", np.inf), ("tdb", -np.inf), ("tr", np.inf), ("tr", -np.inf)]
+    + [("vr", np.inf)],
+)
+def test_sports_heat_stress_risk_returns_nan_for_non_finite_input(name, bad):
+    """A NaN or infinite input returns NaN for every output (#524)."""
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")
         result = sports_heat_stress_risk(
-            tdb=-np.inf, tr=30, rh=50, vr=0.5, sport=Sports.WALKING
+            **{**_VALID_POINT, name: bad}, sport=Sports.WALKING
         )
-        # Should treat as extreme cold (risk = 1)
-        if isinstance(result, SportsHeatStressRisk):
-            risk_value = float(np.asarray(result.risk_level_interpolated).item())
-            assert risk_value == pytest.approx(1.0, abs=0.01)
-    except (ValueError, RuntimeError, Warning):
-        # It's acceptable to raise an error for infinity
-        pass
+
+    for output in _SPORTS_OUTPUTS:
+        assert np.isnan(np.asarray(getattr(result, output)).item())
+
+
+@pytest.mark.parametrize("name", ["tdb", "tr", "rh", "vr"])
+def test_sports_heat_stress_risk_nan_in_array_keeps_valid_points(name):
+    """A NaN point does not change the valid points of the array (#524)."""
+    expected = sports_heat_stress_risk(**_VALID_POINT, sport=Sports.WALKING)
+    inputs = {key: [value, value, value] for key, value in _VALID_POINT.items()}
+    inputs[name][1] = np.nan
+
+    result = sports_heat_stress_risk(**inputs, sport=Sports.WALKING)
+
+    for output in _SPORTS_OUTPUTS:
+        values = getattr(result, output)
+        assert len(values) == 3
+        assert values[0] == getattr(expected, output)
+        assert np.isnan(values[1])
+        assert values[2] == getattr(expected, output)
 
 
 def test_sports_heat_stress_risk_stress_gradient():

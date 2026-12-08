@@ -208,6 +208,9 @@ def sports_heat_stress_risk(
         See :py:class:`~pythermalcomfort.classes_return.SportsHeatStressRisk` for
         more details. To access individual values, use the corresponding attributes
         of the returned instance, e.g., ``result.risk_level_interpolated``.
+        A point where ``tdb``, ``tr``, ``rh`` or ``vr`` is NaN returns NaN for every
+        output, including ``recommendation``, and the other points of an
+        array are still calculated.
 
     Raises
     ------
@@ -279,7 +282,7 @@ def sports_heat_stress_risk(
     # Vectorize the calculation function to handle arrays
     # Returns (risk_level_interpolated, t_medium, t_high, t_extreme, recommendation) for each input
     vectorized_calc = np.vectorize(
-        _calc_risk_single_value, otypes=[float, float, float, float, str]
+        _calc_risk_single_value, otypes=[float, float, float, float, object]
     )
     risk_levels, t_mediums, t_highs, t_extremes, recommendations = vectorized_calc(
         tdb=tdb, tr=tr, rh=rh, vr=vr_effective, sport=sport
@@ -316,7 +319,11 @@ def _calc_risk_single_value(
     -------
     tuple of (float, float, float, float, str)
         Tuple containing (risk_level_interpolated, t_medium, t_high, t_extreme, recommendation).
+        Every element is NaN when an input is NaN or infinite.
     """
+    if not all(math.isfinite(x) for x in (tdb, tr, rh, vr)):
+        return (math.nan, math.nan, math.nan, math.nan, math.nan)
+
     # set the max and min thresholds for the risk levels
     sweat_loss_g = 850  # 850 g per hour
 
