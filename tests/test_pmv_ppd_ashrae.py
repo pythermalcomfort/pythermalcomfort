@@ -278,3 +278,50 @@ class TestPmvPpd:
                 model=Models.ashrae_55_2023.value,
                 airspeed_control=False,
             )
+
+
+def test_pmv_does_not_increase_with_air_speed() -> None:
+    """Test that PMV has no jump where the cooling effect starts, near 0.137 m/s."""
+    vr = np.round(np.arange(0.10, 0.30, 0.001), 3)
+    pmv = pmv_ppd_ashrae(
+        tdb=27,
+        tr=27,
+        vr=vr,
+        rh=50,
+        met=1.2,
+        clo=0.5,
+        model=Models.ashrae_55_2023.value,
+        round_output=False,
+    ).pmv
+    assert np.diff(pmv).max() <= 0
+    # a cooling effect rounded to two decimals repeats values here
+    assert (np.diff(pmv[vr >= 0.138]) < 0).all()
+
+
+def test_pmv_uses_a_negative_cooling_effect_when_the_air_warms_the_body() -> None:
+    """Test PMV for air much hotter than the surfaces, at 0.1 and 1.99 m/s."""
+    pmv = pmv_ppd_ashrae(
+        tdb=39.9,
+        tr=10.5,
+        vr=[0.1, 1.99],
+        rh=90,
+        met=1.05,
+        clo=0.05,
+        model=Models.ashrae_55_2023.value,
+    ).pmv
+    assert pmv == pytest.approx([-0.27, 2.17], abs=0.01)
+
+
+def test_pmv_keeps_the_air_speed_when_no_cooling_effect_is_found() -> None:
+    """Test that a cooling effect outside -40 to 40 does not hide the air speed."""
+    pmv = pmv_ppd_ashrae(
+        tdb=-5,
+        tr=-5,
+        vr=[6, 8],
+        rh=50,
+        met=2,
+        clo=0.1,
+        model=Models.ashrae_55_2023.value,
+        limit_inputs=False,
+    ).pmv
+    assert pmv[1] < pmv[0]

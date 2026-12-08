@@ -10,7 +10,7 @@ from pythermalcomfort._internal.validation import (
 from pythermalcomfort.classes_input import NumericInput, PMVPPDInputs
 from pythermalcomfort.classes_return import PMVPPDAshrae
 from pythermalcomfort.models._pmv_ppd_optimized import _pmv_ppd_optimized
-from pythermalcomfort.models.cooling_effect import cooling_effect
+from pythermalcomfort.models.cooling_effect import _cooling_effect_vectorised
 from pythermalcomfort.utilities import Models, Units, units_converter
 
 #: Thermal sensation of each PMV range. Bins include their upper edge.
@@ -49,6 +49,8 @@ def pmv_ppd_ashrae(
     ASHRAE 55 PMV equation, the SET is used to calculate the cooling effect first,
     this is then subtracted from both the air and mean radiant temperatures, and the
     differences are used as input to the PMV model, while the airspeed is set to 0.1m/s.
+    Where the air speed warms the body instead of cooling it, the cooling effect is
+    negative.
 
     Parameters
     ----------
@@ -187,16 +189,30 @@ def pmv_ppd_ashrae(
         )
         raise ValueError(error_msg)
 
-    # if v_r is higher than 0.1 follow methodology ASHRAE Appendix H, H3
+    # if v_r is higher than 0.1 follow ASHRAE 55-2023 Normative Appendix D
     ce = np.where(
         vr > 0.1,
-        cooling_effect(tdb=tdb, tr=tr, vr=vr, rh=rh, met=met, clo=clo, wme=wme).ce,
+        # not cooling_effect(), which rounds to two decimals
+        _cooling_effect_vectorised(
+            tdb=tdb,
+            tr=tr,
+            still_air_threshold=0.1,
+            rh=rh,
+            met=met,
+            clo=clo,
+            wme=wme,
+            vr=vr,
+            ce_min=-40.0,
+        ),
         0.0,
     )
+    # no cooling effect found in either direction: keep the actual air speed
+    no_root = np.isnan(ce)
+    ce = np.where(no_root, 0.0, ce)
 
     tdb_ce = tdb - ce
     tr_ce = tr - ce
-    vr_ce = np.where(ce > 0, 0.1, vr)
+    vr_ce = np.where((vr > 0.1) & ~no_root, 0.1, vr)
 
     pmv_array = _pmv_ppd_optimized(tdb_ce, tr_ce, vr_ce, rh, met, clo, wme)
 
