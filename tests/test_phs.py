@@ -426,12 +426,15 @@ def test_phs_returns_nan_when_the_temperature_loop_does_not_converge() -> None:
     assert np.isnan(result.t_re)
 
 
-@pytest.mark.parametrize("name", ["height", "i_mst"])
-@pytest.mark.parametrize("value", [0, -1])
-def test_phs_rejects_zero_height_and_i_mst(name, value) -> None:
-    """height and i_mst must be above 0 (#523)."""
+@pytest.mark.parametrize(
+    ("name", "value"),
+    [(name, value) for name in ["height", "i_mst", "met"] for value in [0, -1]]
+    + [("met", -1000), ("met", [2.5, -1])],
+)
+def test_phs_rejects_non_positive_height_i_mst_and_met(name, value) -> None:
+    """height, i_mst and met must be above 0 (#523, #524)."""
     with pytest.raises(ValueError, match=name):
-        phs(**PHS_BASE, **{name: value}, limit_inputs=False)
+        phs(**{**PHS_BASE, name: value}, limit_inputs=False)
 
 
 @pytest.mark.parametrize("model", ["7933-2004", "7933-2023"])

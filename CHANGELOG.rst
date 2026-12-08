@@ -40,10 +40,10 @@ Unreleased
   due to NaN thresholds". ``recommendation`` is now an object array rather than a
   string array, so it can hold NaN
   (`#524 <https://github.com/pythermalcomfort/pythermalcomfort/issues/524>`_).
-* ``phs`` now raises ``ValueError`` when ``height`` or ``i_mst`` is 0 or below, and
-  with ``limit_inputs=False`` returns a value for ``clo=0``. Before, these inputs
-  divided by zero inside the kernel and returned uninitialised memory, for example
-  ``t_re=4.6e-310``
+* ``phs`` now raises ``ValueError`` when ``height``, ``i_mst`` or ``met`` is 0 or
+  below, and with ``limit_inputs=False`` returns a value for ``clo=0``. Before, a
+  negative ``met`` such as -1000 never returned, and the other inputs divided by zero
+  inside the kernel and returned uninitialised memory, for example ``t_re=4.6e-310``
   (`#523 <https://github.com/pythermalcomfort/pythermalcomfort/issues/523>`_).
 
 4.8.1 (2026-11-05)

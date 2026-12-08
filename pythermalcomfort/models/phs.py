@@ -50,7 +50,7 @@ def phs(
     rh : float or list of floats
         Relative humidity, [%].
     met : float or list of floats
-        Metabolic rate, [met].
+        Metabolic rate, [met]. Must be above 0.
     clo : float or list of floats
         Clothing insulation, [clo].
     posture: string or list of strings
@@ -315,6 +315,9 @@ def phs(
 
     if i_mst <= 0:
         raise ValueError("i_mst should be above 0")
+
+    if np.any(met <= 0):
+        raise ValueError("met should be above 0")
 
     # Use explicit None sentinel for missing t_re and t_cr_eq
     if t_re is None:
