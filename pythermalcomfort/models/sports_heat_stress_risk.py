@@ -208,8 +208,8 @@ def sports_heat_stress_risk(
         See :py:class:`~pythermalcomfort.classes_return.SportsHeatStressRisk` for
         more details. To access individual values, use the corresponding attributes
         of the returned instance, e.g., ``result.risk_level_interpolated``.
-        A point where ``tdb``, ``tr``, ``rh`` or ``vr`` is NaN or infinite returns NaN
-        for every output, including ``recommendation``, and the other points of an
+        A point where ``tdb``, ``tr``, ``rh`` or ``vr`` is NaN returns NaN for every
+        output, including ``recommendation``, and the other points of an
         array are still calculated.
 
     Raises

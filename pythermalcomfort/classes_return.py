@@ -1100,7 +1100,7 @@ class SportsHeatStressRisk(AutoStrMixin):
         Temperature threshold for extreme risk level, [°C].
     recommendation : str or list of str
         Heat stress management recommendations for the calculated risk level. NaN
-        where an input is NaN or infinite.
+        where an input is NaN.
     """
 
     risk_level_interpolated: NumericInput

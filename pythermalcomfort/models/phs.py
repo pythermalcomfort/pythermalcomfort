@@ -479,7 +479,7 @@ _MAX_ITERATIONS = 1000
 
 
 @jit(nopython=True, cache=True)
-def _phs_nan_outputs():
+def _phs_nan_outputs() -> tuple[float, ...]:
     nan = math.nan
     return nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan
 
