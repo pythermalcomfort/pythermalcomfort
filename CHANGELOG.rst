@@ -8,6 +8,12 @@ Unreleased
   ``True``, which leaves results unchanged. With ``False`` the thresholds, the risk
   level and the temperature where the extreme level starts are not rounded
   (`#568 <https://github.com/pythermalcomfort/pythermalcomfort/issues/568>`_).
+
+* Avoid division by zero in the PHS radiative heat transfer coefficient when
+  clothing and radiant temperatures are equal. This also fixes threshold searches
+  in ``sports_heat_stress_risk``
+  (`#563 <https://github.com/pythermalcomfort/pythermalcomfort/issues/563>`_).
+
 * Tests for ``at``, ``esi``, ``pmv_ppd_iso`` and ``vertical_tmp_grad_ppd`` now assert
   their comparisons. Before, six checks discarded the result and passed whatever the
   model returned. Corrected the expected values of ``test_at_q`` and
@@ -32,6 +38,23 @@ Unreleased
   ``"Sandals/thongs"`` 0.02, ``"Net chair"`` 0.0 and ``"Wooden side arm chair"`` 0.0.
   Existing keys and values are unchanged
   (`#478 <https://github.com/pythermalcomfort/pythermalcomfort/issues/478>`_).
+* ``phs`` now returns NaN for a point where any input is NaN or infinite, and for
+  inputs whose temperature loops do not converge, such as ``weight=1e-300``. Before,
+  the call never returned, and in an array call one such point stopped every point
+  from returning
+  (`#524 <https://github.com/pythermalcomfort/pythermalcomfort/issues/524>`_).
+* ``sports_heat_stress_risk`` now returns NaN for every output, ``recommendation``
+  included, at a point where ``tdb``, ``tr``, ``rh`` or ``vr`` is NaN.
+  The other points of an array are still calculated. Before, a NaN ``tr``, ``rh`` or
+  ``vr`` never returned, and a NaN ``tdb`` raised "Risk level could not be determined
+  due to NaN thresholds". ``recommendation`` is now an object array rather than a
+  string array, so it can hold NaN
+  (`#524 <https://github.com/pythermalcomfort/pythermalcomfort/issues/524>`_).
+* ``phs`` now raises ``ValueError`` when ``height``, ``i_mst`` or ``met`` is 0 or
+  below, and with ``limit_inputs=False`` returns a value for ``clo=0``. Before, a
+  negative ``met`` such as -1000 never returned, and the other inputs divided by zero
+  inside the kernel and returned uninitialised memory, for example ``t_re=4.6e-310``
+  (`#523 <https://github.com/pythermalcomfort/pythermalcomfort/issues/523>`_).
 
 4.8.1 (2026-11-05)
 ------------------
