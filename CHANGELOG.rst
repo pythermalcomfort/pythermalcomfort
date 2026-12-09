@@ -4,6 +4,11 @@ Changelog
 Unreleased
 ----------
 
+* Added a ``round_output`` argument to ``sports_heat_stress_risk``. It defaults to
+  ``True``, which leaves results unchanged. With ``False`` the thresholds, the risk
+  level and the temperature where the extreme level starts are not rounded
+  (`#568 <https://github.com/pythermalcomfort/pythermalcomfort/issues/568>`_).
+
 * Avoid division by zero in the PHS radiative heat transfer coefficient when
   clothing and radiant temperatures are equal. This also fixes threshold searches
   in ``sports_heat_stress_risk``
