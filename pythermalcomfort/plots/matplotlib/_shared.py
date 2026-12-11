@@ -92,7 +92,7 @@ class _PlotDefaults:
     max_labeled_ticks: int = 6
     # When legend and title are both shown, the legend sits just above the axes
     # and the title floats above the legend.
-    legend_bbox_to_anchor_with_title: tuple = (0.5, 1.05)
+    legend_bbox_to_anchor_with_title: tuple = (0.5, 1.03)
     #: Gap between the top of the legend and the bottom of the title, in
     #: points.  An offset in axes coordinates scaled with the axes height, so
     #: the same chart had an 8 pt gap at the default size and nearly 60 pt on
@@ -182,7 +182,9 @@ class _PlotDefaults:
         pct_min_to_show: float = 5.0
         h_xlim: tuple = (0.0, 100.0)
         h_ylim: tuple = (-0.48, 0.72)  # with side labels: bar at 60% of height
-        h_ylim_legend: tuple = (-0.48, 0.48)  # legend handles labels: bar at ~75%
+        # Legend handles labels.  The top margin is smaller than the bottom one so
+        # the legend above the bar sits close to it.
+        h_ylim_legend: tuple = (-0.48, 0.40)
         h_bar_y: float = 0.0
         h_bar_height: float = 0.72  # bar fills most of the vertical span
         h_label_y: float = 0.38  # sits just above bar top (0.36)
