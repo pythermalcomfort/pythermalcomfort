@@ -15,6 +15,7 @@ extensions = [
     "sphinx.ext.viewcode",
     "sphinx_rtd_theme",
     "sphinx_copybutton",
+    "matplotlib.sphinxext.plot_directive",  # run ``.. plot::`` code, embed figure
     "myst_nb",  # render/execute notebooks
     "nbsphinx",  # render/execute notebooks inline
     # "myst_parser",     # optional if you use MyST markdown elsewhere
@@ -140,4 +141,9 @@ nb_execution_mode = (
     "auto"  # "force" to always execute, "auto" to execute if outputs missing
 )
 nb_execution_timeout = 180
+
+# Matplotlib ``.. plot::`` directive: show only the figure, without links to
+# download the source code or the figure in other formats.
+plot_html_show_source_link = False
+plot_html_show_formats = False
 myst_enable_extensions = ["dollarmath", "amsmath"]
