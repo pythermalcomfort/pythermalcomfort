@@ -17,6 +17,9 @@ def clo_dynamic_ashrae(
     standard provides a correction factor for the clothing insulation (I :sub:`cl`)
     based on the metabolic rate.
 
+    Above 1.2 met, the dynamic insulation is ``clo * (0.6 + 0.4 / met)``, rounded to
+    three decimal places. At or below 1.2 met, the input insulation is returned unchanged.
+
     Parameters
     ----------
     clo : float or list of floats

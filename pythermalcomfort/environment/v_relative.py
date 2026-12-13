@@ -14,6 +14,9 @@ def v_relative(
     space plus the relative air speed caused by the body movement. The same equation is
     used in the ASHRAE 55:2023 and ISO 7730 [7730ISO2005]_ [7730ISO2025]_ standards.
 
+    Above 1 met, the relative air speed is ``v + 0.3 * (met - 1)``, rounded to three
+    decimal places. At or below 1 met, the measured air speed is returned unchanged.
+
     Parameters
     ----------
     v : float or list of floats
