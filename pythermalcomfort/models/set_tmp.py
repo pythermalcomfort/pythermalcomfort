@@ -66,9 +66,9 @@ def set_tmp(
         it will be removed in the next major version.
 
         .. note::
-            Until version 4.8.1, ``limit_inputs=True`` (the default) returned NaN
-            outside 10 <= tdb [°C] <= 40, 10 <= tr [°C] <= 40, 0 <= v [m/s] <= 2,
-            1 <= met [met] <= 4 and 0 <= clo [clo] <= 1.5. These ranges are the sensor
+            In version 4.8.1 and earlier, ``limit_inputs=True`` (the default)
+            returned NaN outside 10 <= tdb [°C] <= 40, 10 <= tr [°C] <= 40,
+            0 <= v [m/s] <= 2, 1 <= met [met] <= 4 and 0 <= clo [clo] <= 1.5. These ranges are the sensor
             measurement ranges of ASHRAE 55 Table 7-1 and the scope of that standard,
             not limits of the SET model, so they were removed (`#580
             <https://github.com/pythermalcomfort/pythermalcomfort/issues/580>`_).

@@ -42,8 +42,8 @@ def test_set_nan_for_nan_input() -> None:
     np.testing.assert_equal(result, [24.3, np.nan])
 
 
-# Each point is outside one of the ASHRAE 55 ranges that set_tmp applied until 4.8.1,
-# so each returned NaN then (#580).
+# Each point is outside one of the ASHRAE 55 ranges that set_tmp applied in version
+# 4.8.1 and earlier, so each returned NaN then (#580).
 OUTSIDE_ASHRAE55 = {
     "tdb": [41, 20, 20, 20, 20, 39],
     "tr": [20, 41, 20, 20, 20, 39],
