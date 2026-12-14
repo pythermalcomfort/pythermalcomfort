@@ -4,6 +4,16 @@ Changelog
 Unreleased
 ----------
 
+* ``set_tmp`` no longer returns NaN outside 10-40 °C for ``tdb`` and ``tr``, above
+  2 m/s for ``v``, or outside 1-4 met and 0-1.5 clo. These ranges are the sensor
+  measurement ranges of ASHRAE 55-2023 Table 7-1 and the scope of that standard, not
+  limits of the SET model, and they made SET NaN outdoors in the sun. ``set_tmp`` now
+  returns the same SET as ``two_nodes_gagge``. Its ``limit_inputs`` argument is
+  deprecated, has no effect, and emits a ``DeprecationWarning`` when passed; it will
+  be removed in the next major version. The ``set_tmp`` and ``two_nodes_gagge``
+  docstrings now explain outdoor use
+  (`#580 <https://github.com/pythermalcomfort/pythermalcomfort/issues/580>`_).
+
 * Added a ``round_output`` argument to ``sports_heat_stress_risk``. It defaults to
   ``True``, which leaves results unchanged. With ``False`` the thresholds, the risk
   level and the temperature where the extreme level starts are not rounded
