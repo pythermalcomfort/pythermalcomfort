@@ -1,7 +1,11 @@
+import warnings
+
 import numpy as np
+import pytest
 
 from pythermalcomfort.models import (
     set_tmp,
+    two_nodes_gagge,
 )
 from tests.conftest import Urls, retrieve_reference_table, validate_result
 
@@ -26,25 +30,57 @@ def test_set_url(get_test_url, retrieve_data) -> None:
         inputs = entry["inputs"]
         outputs = entry["outputs"]
         inputs["round_output"] = True
-        inputs["limit_inputs"] = False
+        inputs.pop("limit_inputs", None)
         result = set_tmp(**inputs)
 
         validate_result(result, outputs, tolerance)
 
 
-def test_set_npnan() -> None:
-    """Test that the function returns np.nan when inputs are np.nan."""
-    np.testing.assert_equal(
-        set_tmp(
-            [41, 20, 20, 20, 20, 39],
-            [20, 41, 20, 20, 20, 39],
-            [0.1, 0.1, 2.1, 0.1, 0.1, 0.1],
-            50,
-            [1.1, 1.1, 1.1, 0.7, 1.1, 3.9],
-            [0.5, 0.5, 0.5, 0.5, 2.1, 1.9],
-        ).set,
-        [np.nan, np.nan, np.nan, np.nan, np.nan, np.nan],
-    )
+def test_set_nan_for_nan_input() -> None:
+    """A NaN input gives NaN for that point and leaves the other points unchanged."""
+    result = set_tmp(tdb=[25, np.nan], tr=25, v=0.1, rh=50, met=1.2, clo=0.5).set
+    np.testing.assert_equal(result, [24.3, np.nan])
+
+
+# Each point is outside one of the ASHRAE 55 ranges that set_tmp applied in version
+# 4.8.1 and earlier, so each returned NaN then (#580).
+OUTSIDE_ASHRAE55 = {
+    "tdb": [41, 20, 20, 20, 20, 39],
+    "tr": [20, 41, 20, 20, 20, 39],
+    "v": [0.1, 0.1, 2.1, 0.1, 0.1, 0.1],
+    "rh": 50,
+    "met": [1.1, 1.1, 1.1, 0.7, 1.1, 3.9],
+    "clo": [0.5, 0.5, 0.5, 0.5, 2.1, 1.9],
+}
+
+
+def test_set_outside_ashrae55_ranges() -> None:
+    """set_tmp returns the same SET as two_nodes_gagge outside the ASHRAE 55 ranges."""
+    expected = np.round(two_nodes_gagge(**OUTSIDE_ASHRAE55).set, 1)
+    np.testing.assert_equal(set_tmp(**OUTSIDE_ASHRAE55).set, expected)
+    np.testing.assert_equal(expected, [33.8, 30.0, 13.0, 17.3, 29.8, 46.6])
+
+
+def test_set_outdoor_sun() -> None:
+    """Mean radiant temperature above 40 °C, as outdoors in the sun, gives a number."""
+    result = set_tmp(tdb=30, tr=55, v=0.5, rh=50, met=1.2, clo=0.5)
+    assert result.set == 35.4
+
+
+@pytest.mark.parametrize("limit_inputs", [True, False])
+def test_set_limit_inputs_is_deprecated(limit_inputs) -> None:
+    """Passing limit_inputs warns and does not change the result."""
+    with pytest.warns(DeprecationWarning, match="limit_inputs"):
+        result = set_tmp(**OUTSIDE_ASHRAE55, limit_inputs=limit_inputs)
+    np.testing.assert_equal(result.set, set_tmp(**OUTSIDE_ASHRAE55).set)
+
+
+def test_set_no_warning_without_limit_inputs() -> None:
+    """Calls that do not pass limit_inputs get no deprecation warning."""
+    with warnings.catch_warnings(record=True) as caught:
+        warnings.simplefilter("always")
+        set_tmp(tdb=25, tr=25, v=0.1, rh=50, met=1.2, clo=0.5)
+    assert not [w for w in caught if "limit_inputs" in str(w.message)]
 
 
 def test_set_continuous_at_critical_wettedness() -> None:
@@ -62,7 +98,6 @@ def test_set_continuous_at_critical_wettedness() -> None:
         met=1.1,
         clo=0.5,
         round_output=False,
-        limit_inputs=False,
     ).set
     max_step = np.max(np.abs(np.diff(result)))
     assert max_step < 0.01

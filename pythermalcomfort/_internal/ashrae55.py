@@ -11,10 +11,13 @@ from pythermalcomfort.environment import operative_tmp
 def _check_ashrae55_compliance(**kwargs):
     """ASHRAE 55-2023 input applicability check.
 
-    Implements the Table 7.3.4 single-variable limits and the §7.2.1.2
-    ``airspeed_control`` cross-variable rules. Single-use compliance checks for other
-    standards (ISO 7730, ISO 7933, fan_heatwaves) live inline in the respective model
-    files.
+    Implements single-variable limits and the §5.3.4.2 ``airspeed_control`` rules, which
+    combine several variables. The ``tdb``, ``tr`` and ``v`` ranges are the sensor
+    measurement ranges of Table 7-1 (which §7.3.4 refers to), not model applicability
+    limits stated by the standard. ``met`` <= 4 and ``clo`` <= 1.5 are the scope of the
+    standard (§5.2.1.4 and §5.2.2.3). ``set_tmp`` no longer uses this check (#580).
+    Single-use compliance checks for other standards (ISO 7730, ISO 7933, fan_heatwaves)
+    live inline in the respective model files.
 
     ``v_param_name`` (default ``"v"``) controls how the airspeed variable is rendered in
     UserWarnings emitted by this function. Callers whose signature names the airspeed
