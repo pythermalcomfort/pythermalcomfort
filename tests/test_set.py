@@ -1,8 +1,10 @@
+import inspect
 import warnings
 
 import numpy as np
 import pytest
 
+import pythermalcomfort
 from pythermalcomfort.models import (
     set_tmp,
     two_nodes_gagge,
@@ -81,6 +83,19 @@ def test_set_no_warning_without_limit_inputs() -> None:
         warnings.simplefilter("always")
         set_tmp(tdb=25, tr=25, v=0.1, rh=50, met=1.2, clo=0.5)
     assert not [w for w in caught if "limit_inputs" in str(w.message)]
+
+
+def test_limit_inputs_removed_by_4_11() -> None:
+    """Block the 4.11 or 5.0 release until set_tmp's limit_inputs is removed (#582).
+
+    Release candidates count too: "4.11.0rc1" reads as (4, 11).
+    """
+    major, minor = (int(p) for p in pythermalcomfort.__version__.split(".")[:2])
+    if (major, minor) < (4, 11):
+        pytest.skip("limit_inputs is deprecated until 4.11 or 5.0 (#582)")
+    assert "limit_inputs" not in inspect.signature(set_tmp).parameters, (
+        "Remove set_tmp's deprecated limit_inputs argument before this release (#582)."
+    )
 
 
 def test_set_continuous_at_critical_wettedness() -> None:

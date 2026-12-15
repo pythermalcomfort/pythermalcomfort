@@ -9,8 +9,10 @@ Unreleased
   measurement ranges of ASHRAE 55-2023 Table 7-1 and the scope of that standard, not
   limits of the SET model, and they made SET NaN outdoors in the sun. ``set_tmp`` now
   returns the same SET as ``two_nodes_gagge``. Its ``limit_inputs`` argument is
-  deprecated, has no effect, and emits a ``DeprecationWarning`` when passed; it will
-  be removed in the next major version. The ``set_tmp`` and ``two_nodes_gagge``
+  deprecated, has no effect, and emits a ``DeprecationWarning`` when passed. It will
+  be removed in version 4.11 or 5.0, whichever is released first
+  (`#582 <https://github.com/pythermalcomfort/pythermalcomfort/issues/582>`_). The
+  ``set_tmp`` and ``two_nodes_gagge``
   docstrings now explain outdoor use
   (`#580 <https://github.com/pythermalcomfort/pythermalcomfort/issues/580>`_).
 
