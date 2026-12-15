@@ -189,7 +189,8 @@ def pmv_ppd_ashrae(
         )
         raise ValueError(error_msg)
 
-    # if v_r is higher than 0.1 follow ASHRAE 55-2023 Normative Appendix D
+    # if v_r is higher than 0.1 follow ASHRAE 55-2023 Normative Appendix D, and
+    # Section 5.3.4 and Figure A-1 of Addendum h to ASHRAE 55-2020
     ce = np.where(
         vr > 0.1,
         # not cooling_effect(), which rounds to two decimals

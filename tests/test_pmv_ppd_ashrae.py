@@ -325,3 +325,33 @@ def test_pmv_keeps_the_air_speed_when_no_cooling_effect_is_found() -> None:
         limit_inputs=False,
     ).pmv
     assert pmv[1] < pmv[0]
+
+
+@pytest.mark.parametrize(
+    ("tdb", "rh", "clo", "expected_pmv"),
+    [
+        (19.6, 86, 1.0, -0.47),
+        (23.9, 66, 1.0, 0.48),
+        (25.7, 15, 1.0, 0.53),
+        (21.2, 20, 1.0, -0.48),
+        (23.6, 67, 0.5, -0.47),
+        (26.8, 56, 0.5, 0.52),
+        (27.9, 13, 0.5, 0.50),
+        (24.7, 16, 0.5, -0.49),
+    ],
+)
+def test_pmv_matches_the_ashrae_55_example_table(tdb, rh, clo, expected_pmv) -> None:
+    """Test the Normative Appendix B example of Addendum b to ASHRAE 55-2017."""
+    # the table lists 0.10 m/s and 1.1 met: vr = 0.10 + 0.3 * (1.1 - 1) = 0.13 m/s,
+    # where the cooling effect is 0 and PMV is calculated at 0.1 m/s
+    pmv = pmv_ppd_ashrae(
+        tdb=tdb,
+        tr=tdb,
+        vr=0.13,
+        rh=rh,
+        met=1.1,
+        clo=clo,
+        model=Models.ashrae_55_2023.value,
+        round_output=False,
+    ).pmv
+    assert pmv == pytest.approx(expected_pmv, abs=0.01)
