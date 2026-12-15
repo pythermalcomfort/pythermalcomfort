@@ -62,8 +62,8 @@ def set_tmp(
     position : str, optional
         Select either "sitting" or "standing". Defaults to "standing".
     limit_inputs : bool, optional
-        Deprecated, and has no effect. Passing it emits a ``DeprecationWarning``, and
-        it will be removed in the next major version.
+        Deprecated, and has no effect. Passing it emits a ``DeprecationWarning``. It
+        will be removed in version 4.11 or 5.0, whichever is released first.
 
         .. note::
             In version 4.8.1 and earlier, ``limit_inputs=True`` (the default)
@@ -117,7 +117,8 @@ def set_tmp(
             "The 'limit_inputs' argument of set_tmp is deprecated and has no effect. "
             "set_tmp no longer returns NaN outside the ASHRAE 55 ranges, because they "
             "are not limits of the SET model (see issue #580). Remove the argument "
-            "from your call: it will be removed in the next major version.",
+            "from your call: it will be removed in version 4.11 or 5.0, whichever "
+            "is released first.",
             DeprecationWarning,
             stacklevel=2,
         )
