@@ -790,32 +790,49 @@ def test_sports_heat_stress_risk_single_element_array():
     assert risk_array == pytest.approx(risk_scalar, rel=1e-5)
 
 
-def test_sports_heat_stress_risk_inf_values():
-    """Test that infinite values are handled or rejected appropriately."""
-    # Positive infinity should likely cause issues in the model
-    # This tests robustness - behavior may vary depending on implementation
-    try:
-        result = sports_heat_stress_risk(
-            tdb=np.inf, tr=30, rh=50, vr=0.5, sport=Sports.RUNNING
-        )
-        # If it doesn't raise an error, ensure result is still valid
-        assert isinstance(result, SportsHeatStressRisk)
-    except (ValueError, RuntimeError, Warning):
-        # It's acceptable to raise an error for infinity
-        pass
+_SPORTS_OUTPUTS = [
+    "risk_level_interpolated",
+    "t_medium",
+    "t_high",
+    "t_extreme",
+    "recommendation",
+]
+_VALID_POINT = dict(tdb=30.5, tr=30.5, rh=28.9, vr=4.38)
 
-    # Negative infinity
-    try:
+
+@pytest.mark.parametrize(
+    ("name", "bad"),
+    [(name, np.nan) for name in ["tdb", "tr", "rh", "vr"]]
+    + [("tdb", np.inf), ("tdb", -np.inf), ("tr", np.inf), ("tr", -np.inf)]
+    + [("vr", np.inf)],
+)
+def test_sports_heat_stress_risk_returns_nan_for_non_finite_input(name, bad):
+    """A NaN or infinite input returns NaN for every output (#524)."""
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")
         result = sports_heat_stress_risk(
-            tdb=-np.inf, tr=30, rh=50, vr=0.5, sport=Sports.WALKING
+            **{**_VALID_POINT, name: bad}, sport=Sports.WALKING
         )
-        # Should treat as extreme cold (risk = 1)
-        if isinstance(result, SportsHeatStressRisk):
-            risk_value = float(np.asarray(result.risk_level_interpolated).item())
-            assert risk_value == pytest.approx(1.0, abs=0.01)
-    except (ValueError, RuntimeError, Warning):
-        # It's acceptable to raise an error for infinity
-        pass
+
+    for output in _SPORTS_OUTPUTS:
+        assert np.isnan(np.asarray(getattr(result, output)).item())
+
+
+@pytest.mark.parametrize("name", ["tdb", "tr", "rh", "vr"])
+def test_sports_heat_stress_risk_nan_in_array_keeps_valid_points(name):
+    """A NaN point does not change the valid points of the array (#524)."""
+    expected = sports_heat_stress_risk(**_VALID_POINT, sport=Sports.WALKING)
+    inputs = {key: [value, value, value] for key, value in _VALID_POINT.items()}
+    inputs[name][1] = np.nan
+
+    result = sports_heat_stress_risk(**inputs, sport=Sports.WALKING)
+
+    for output in _SPORTS_OUTPUTS:
+        values = getattr(result, output)
+        assert len(values) == 3
+        assert values[0] == getattr(expected, output)
+        assert np.isnan(values[1])
+        assert values[2] == getattr(expected, output)
 
 
 def test_sports_heat_stress_risk_stress_gradient():
@@ -919,3 +936,90 @@ def test_risk_thresholds_match_public_phs_solver(tdb, tr, rh, vr, sport):
 
     assert t_medium == pytest.approx(round(expected_medium, 1), abs=1e-9)
     assert t_extreme == pytest.approx(round(expected_extreme, 1), abs=1e-9)
+
+
+def test_round_output_default_preserves_behaviour() -> None:
+    kwargs = dict(tdb=35, tr=35, rh=40, vr=2.0, sport=Sports.RUNNING)
+    for result in (
+        sports_heat_stress_risk(**kwargs),
+        sports_heat_stress_risk(**kwargs, round_output=True),
+    ):
+        assert result.risk_level_interpolated == 2.1
+        assert result.t_medium == 34.5
+        assert result.t_high == 39.0
+        assert result.t_extreme == 41.6
+
+
+def test_round_output_false_with_array() -> None:
+    kwargs = dict(tr=35, rh=70, vr=2.0, sport=Sports.RUNNING, round_output=False)
+    tdb = [20, 30, 45]  # below 23 °C, between the thresholds, above t_extreme
+    result = sports_heat_stress_risk(tdb=tdb, **kwargs)
+    for i, t in enumerate(tdb):
+        single = sports_heat_stress_risk(tdb=t, **kwargs)
+        for name in (
+            "risk_level_interpolated",
+            "t_medium",
+            "t_high",
+            "t_extreme",
+            "recommendation",
+        ):
+            assert getattr(result, name)[i] == getattr(single, name)
+
+
+def test_round_output_false_returns_unrounded() -> None:
+    kwargs = dict(tr=35, rh=70, vr=2.0, sport=Sports.RUNNING)
+    rounded = sports_heat_stress_risk(tdb=35, **kwargs)
+    unrounded = sports_heat_stress_risk(tdb=35, **kwargs, round_output=False)
+    for name in ("t_medium", "t_high", "t_extreme"):
+        assert getattr(unrounded, name) != getattr(rounded, name)
+        assert round(float(getattr(unrounded, name)), 1) == getattr(rounded, name)
+
+    # level 4 starts at the unrounded t_extreme (#568)
+    t_extreme = float(unrounded.t_extreme)
+    below = sports_heat_stress_risk(tdb=t_extreme - 1e-6, **kwargs, round_output=False)
+    at = sports_heat_stress_risk(tdb=t_extreme, **kwargs, round_output=False)
+    assert below.risk_level_interpolated < 4.0
+    assert at.risk_level_interpolated == 4.0
+    assert str(at.recommendation) == "Consider suspending play"
+
+    # the 4.9 cap is not a rounding
+    hot = sports_heat_stress_risk(tdb=60, **kwargs, round_output=False)
+    assert hot.risk_level_interpolated == 4.9
+
+
+def test_round_output_invalid_type_raises() -> None:
+    with pytest.raises(TypeError):
+        sports_heat_stress_risk(
+            tdb=35, tr=35, rh=40, vr=2.0, sport=Sports.RUNNING, round_output="yes"
+        )
+
+
+def test_phs_scalar_equal_clothing_and_radiant_temperatures():
+    """The clothing iteration must remain finite at its removable singularity."""
+    result = _phs_scalar(
+        tdb=42.250970966305076,
+        tr=39.107154846191406,
+        rh=28.9486083984375,
+        vr=4.38,
+        sport=Sports.WALKING,
+    )
+    assert np.isfinite(result).all()
+
+
+def test_sports_heat_stress_risk_equal_clothing_and_radiant_temperatures():
+    """The threshold solver can evaluate a point with t_cl equal to tr."""
+    result = sports_heat_stress_risk(
+        tdb=30.507156372070312,
+        tr=39.107154846191406,
+        rh=28.9486083984375,
+        vr=4.38,
+        sport=Sports.WALKING,
+    )
+    assert np.isfinite(
+        [
+            result.t_medium,
+            result.t_high,
+            result.t_extreme,
+            result.risk_level_interpolated,
+        ]
+    ).all()

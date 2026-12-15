@@ -75,7 +75,7 @@ def two_nodes_gagge(
     round_output : bool, optional
         If True, rounds output value. If False, it does not round it. Defaults to True.
     max_sweating : float or list of floats, optional
-        Maximum rate at which regulatory sweat is generated, [kg/h/m2]. Defaults to 500.
+        Maximum rate at which regulatory sweat is generated, [mL/h/m2]. Defaults to 500.
     w_max : float or list of floats, optional
         Maximum skin wettedness (w) adimensional, greater than 0.06 and at most 1. 0.06
         is the wettedness from skin diffusion alone, without sweating, so it is
@@ -88,6 +88,25 @@ def two_nodes_gagge(
         A dataclass containing the results of the two-node model of human temperature regulation.
         See :py:class:`~pythermalcomfort.classes_return.GaggeTwoNodes` for more details.
         To access the results, use the corresponding attributes of the returned `GaggeTwoNodes` instance, e.g., `result.e_skin`.
+
+    Notes
+    -----
+    Gagge et al. (1986) [Gagge1986]_ presented the two-node model for hot or cold, dry
+    or humid environments, at rest and during exercise. This function does not restrict
+    inputs to the ASHRAE 55 ranges, so SET and DISC can be calculated outdoors. For
+    outdoor use:
+
+    * `tr` must include absorbed short-wave solar radiation, because the model has no
+      separate solar input. Derive it from a globe temperature with
+      :py:func:`pythermalcomfort.environment.mean_radiant_tmp`, or estimate it with a
+      radiation model.
+    * The model simulates 60 minutes of exposure, starting from a thermally neutral
+      person. SET and DISC describe the state after that hour, not after a longer
+      exposure.
+    * The model has no upper limit on body temperature. Under extreme heat loads it
+      returns core temperatures that no person would survive, for example 47.8 °C at
+      ``tdb=50, tr=90, v=0.1, rh=90, met=4, clo=0.5``. Check `t_core` before
+      interpreting SET or DISC in such conditions.
 
     Examples
     --------
