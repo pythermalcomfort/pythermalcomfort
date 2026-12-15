@@ -50,7 +50,9 @@ Changelog
   Existing keys and values are unchanged
   (`#478 <https://github.com/pythermalcomfort/pythermalcomfort/issues/478>`_).
 * ``phs`` now returns NaN for a point where any input is NaN or infinite, and for
-  inputs whose temperature loops do not converge, such as ``weight=1e-300``. Before,
+  inputs whose temperature loops do not converge, such as ``weight=1e-300``. Inputs
+  that fail the existing range checks, such as ``weight=np.inf``, still raise
+  ``ValueError``. Before,
   the call never returned, and in an array call one such point stopped every point
   from returning
   (`#524 <https://github.com/pythermalcomfort/pythermalcomfort/issues/524>`_).
