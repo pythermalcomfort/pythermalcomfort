@@ -1,8 +1,8 @@
 Changelog
 =========
 
-Unreleased
-----------
+4.9.0 (2026-12-15)
+------------------
 
 * ``set_tmp`` no longer returns NaN outside 10-40 °C for ``tdb`` and ``tr``, above
   2 m/s for ``v``, or outside 1-4 met and 0-1.5 clo. These ranges are the sensor
@@ -12,8 +12,7 @@ Unreleased
   deprecated, has no effect, and emits a ``DeprecationWarning`` when passed. It will
   be removed in version 4.11 or 5.0, whichever is released first
   (`#582 <https://github.com/pythermalcomfort/pythermalcomfort/issues/582>`_). The
-  ``set_tmp`` and ``two_nodes_gagge``
-  docstrings now explain outdoor use
+  ``set_tmp`` and ``two_nodes_gagge`` docstrings now explain outdoor use
   (`#580 <https://github.com/pythermalcomfort/pythermalcomfort/issues/580>`_).
 
 * Added a ``round_output`` argument to ``sports_heat_stress_risk``. It defaults to
