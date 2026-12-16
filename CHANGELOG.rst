@@ -1,6 +1,46 @@
 Changelog
 =========
 
+4.9.1 (2026-12-16)
+------------------
+
+* With the default ``limit_inputs=True``, ``ankle_draft`` and ``vertical_tmp_grad_ppd``
+  now return NaN when the average air speed is above 0.1 m/s (20 fpm), instead of
+  when ``vr`` is above 0.2 m/s (40 fpm), and ``ankle_draft`` raises ``ValueError``
+  when every value is above it. With ``limit_inputs=False`` they skip this check.
+  ASHRAE 55-2023 applies the ankle draft and vertical gradient limits only in still
+  air, because above an average air speed of 0.1 m/s it uses the elevated air speed
+  method (Sections 5.3.5.3 and 5.3.5.4, exceptions, and Normative Appendix D1).
+  0.2 m/s was the 2020 threshold. The functions take the relative air speed ``vr``,
+  so they compare ``vr``, rounded to 3 decimals as ``v_relative`` rounds, with
+  ``v_relative(v=0.1, met=met)``. At 1.2 met they accept ``vr`` up to 0.16 m/s.
+  ``ankle_draft`` also returned a value for a ``vr`` above the limit when another
+  element of the same array was within it, and now returns NaN for that element. The
+  warning for such values now names ``vr`` instead of the internal name ``v_limited``
+  (`#588 <https://github.com/pythermalcomfort/pythermalcomfort/issues/588>`_).
+
+* Docstring fixes found while reviewing the release. ``phs`` now gives its metabolic
+  rate limits in W/m2 with correctly rounded met values (for example 0.96, not 0.97,
+  met for 56 W/m2), and says that passing ``t_re=None`` or ``t_cr_eq=None`` gives
+  ``t_cr`` in both standards, while omitting them gives 36.8 °C in the 2023 standard.
+  ``pmv_e`` now says it checks the ISO 7730 limits again after lowering ``met``, so
+  a ``met`` within the limits can still give NaN
+  (`#591 <https://github.com/pythermalcomfort/pythermalcomfort/pull/591>`_).
+
+* Corrected docstrings and code comments: class names that do not exist, applicability
+  limits written as open intervals although both bounds are included, examples whose
+  shown outputs differ from what the calls return, and wrong units, defaults and
+  wording. The limit notes of ``adaptive_ashrae``, ``pmv_ppd_ashrae``,
+  ``ankle_draft`` and ``vertical_tmp_grad_ppd`` now say which edition and section of
+  ASHRAE 55 each limit comes from. Most come from the 2023 edition, but the 1 met
+  lower limit is from the 2020 edition.
+  No code changed
+  (`#528 <https://github.com/pythermalcomfort/pythermalcomfort/issues/528>`_,
+  `#529 <https://github.com/pythermalcomfort/pythermalcomfort/issues/529>`_,
+  `#530 <https://github.com/pythermalcomfort/pythermalcomfort/issues/530>`_,
+  `#531 <https://github.com/pythermalcomfort/pythermalcomfort/issues/531>`_,
+  `#532 <https://github.com/pythermalcomfort/pythermalcomfort/issues/532>`_).
+
 4.9.0 (2026-12-15)
 ------------------
 

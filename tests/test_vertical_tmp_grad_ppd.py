@@ -23,7 +23,8 @@ def test_vertical_tmp_grad_ppd(get_test_url, retrieve_data) -> None:
 
         validate_result(result, outputs, tolerance)
 
-    # vr=0.3 is outside the 0.2 m/s limit, so the output is NaN
+    # vr=0.3 at 1.2 met is an average air speed of 0.24 m/s, above the 0.1 m/s
+    # still-air limit, so the output is NaN
     assert np.isclose(
         vertical_tmp_grad_ppd(
             tdb=25, tr=25, vr=0.3, rh=50, met=1.2, clo=0.5, vertical_tmp_grad=7
@@ -86,3 +87,36 @@ def test_vertical_tmp_grad_ppd_acceptability_nan_where_ppd_undefined() -> None:
         limit_inputs=False,
     )
     np.testing.assert_array_equal(result.acceptability, [0.0, np.nan])
+
+
+def test_vertical_tmp_grad_ppd_vr_still_air_limit() -> None:
+    """ASHRAE 55-2023 limits the average air speed to 0.1 m/s (#588).
+
+    At 1.2 met v_relative adds 0.06 m/s, so vr up to 0.16 m/s is still air.
+    """
+    with pytest.warns(UserWarning, match="'vr'"):
+        result = vertical_tmp_grad_ppd(
+            tdb=25,
+            tr=25,
+            vr=[0.16, 0.17],
+            rh=50,
+            met=1.2,
+            clo=0.5,
+            vertical_tmp_grad=7,
+        )
+    np.testing.assert_array_equal(np.isnan(result.ppd_vg), [False, True])
+
+
+def test_vertical_tmp_grad_ppd_one_vr_several_met() -> None:
+    """One vr with several met values: the average air speed differs per met."""
+    with pytest.warns(UserWarning, match="'vr'"):
+        result = vertical_tmp_grad_ppd(
+            tdb=25,
+            tr=25,
+            vr=[0.15],
+            rh=50,
+            met=[1.0, 1.2],
+            clo=0.5,
+            vertical_tmp_grad=7,
+        )
+    np.testing.assert_array_equal(np.isnan(result.ppd_vg), [True, False])
