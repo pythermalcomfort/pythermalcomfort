@@ -33,7 +33,7 @@ def cooling_effect(
     units: Literal["SI", "IP"] = Units.SI.value,
 ) -> CE:
     """Return the value of the Cooling Effect (`CE`_) calculated in compliance with the
-    ASHRAE 55 2020 Standard [55ASHRAE2023]_. The `CE`_ of the elevated air speed is the
+    ASHRAE 55-2023 Standard [55ASHRAE2023]_. The `CE`_ of the elevated air speed is the
     value that, when subtracted equally from both the average air temperature and the
     mean radiant temperature, yields the same `SET`_ under still air as in the first
     `SET`_ calculation under elevated air speed. The cooling effect is calculated only
@@ -164,7 +164,7 @@ def _p_sat_torr(tdb):
 
 @njit(cache=True)
 def _set_for_cooling_effect(tdb, tr, v, rh, met, clo, wme):
-    # mirrors set_tmp(..., calculate_ce=True, limit_inputs=False).set, without
+    # mirrors set_tmp(..., calculate_ce=True).set, without
     # the per-call input validation/dataclass overhead of the public API stack
     vapor_pressure = rh * _p_sat_torr(tdb) / 100.0
     return _gagge_two_nodes_optimized(

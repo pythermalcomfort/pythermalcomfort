@@ -56,8 +56,11 @@ def adaptive_ashrae(
         If True, returns nan for inputs outside standard limits. Defaults to True.
 
         .. note::
-            ASHRAE 55 2020 limits: 10 <= tdb [°C] <= 40, 10 <= tr [°C] <= 40,
-            0 <= v [m/s] <= 2, 10 <= t_running_mean [°C] <= 33.5.
+            The limits are 10 <= tdb [°C] <= 40, 10 <= tr [°C] <= 40,
+            0 <= v [m/s] <= 2, and 10 <= t_running_mean [°C] <= 33.5. The `tdb`, `tr`
+            and `v` limits are the sensor measurement ranges of ASHRAE 55-2023 Table
+            7-1. The `t_running_mean` limit is the range of the adaptive method listed
+            above.
 
     round_output : bool, optional
         If True, rounds the five reported temperatures to one decimal place, after the

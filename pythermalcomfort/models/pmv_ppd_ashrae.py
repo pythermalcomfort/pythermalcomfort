@@ -97,8 +97,12 @@ def pmv_ppd_ashrae(
             function returns NaN. If False returns pmv and ppd
             values even if input values are outside the applicability limits of the model.
 
-            The ASHRAE 55 2020 limits are 10 <= tdb [°C] <= 40, 10 <= tr [°C] <= 40,
+            The limits are 10 <= tdb [°C] <= 40, 10 <= tr [°C] <= 40,
             0 <= vr [m/s] <= 2, 1 <= met [met] <= 4, and 0 <= clo [clo] <= 1.5.
+            The `tdb`, `tr` and `vr` limits are the sensor measurement ranges of
+            ASHRAE 55-2023 Table 7-1, not limits of the PMV method. The upper `met`
+            and `clo` limits are the scope of the standard (Sections 5.2.1.4 and
+            5.2.2.3).
 
     airspeed_control : bool, optional
         By default, this function assumes that the
