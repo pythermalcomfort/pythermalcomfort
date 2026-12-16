@@ -15,8 +15,8 @@ Changelog
   so they compare ``vr``, rounded to 3 decimals as ``v_relative`` rounds, with
   ``v_relative(v=0.1, met=met)``. At 1.2 met they accept ``vr`` up to 0.16 m/s.
   ``ankle_draft`` also returned a value for a ``vr`` above the limit when another
-  element of the same array was within it, and now returns NaN for that element. The warning for such values now names
-  ``vr`` instead of the internal name ``v_limited``
+  element of the same array was within it, and now returns NaN for that element. The
+  warning for such values now names ``vr`` instead of the internal name ``v_limited``
   (`#588 <https://github.com/pythermalcomfort/pythermalcomfort/issues/588>`_).
 
 * Docstring fixes found while reviewing the release. ``phs`` now gives its metabolic
