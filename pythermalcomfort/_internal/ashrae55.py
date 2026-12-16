@@ -6,6 +6,7 @@ import numpy as np
 
 from pythermalcomfort._internal.validation import _format_violation_detail, _valid_range
 from pythermalcomfort.environment import operative_tmp
+from pythermalcomfort.environment.v_relative import _v_average
 
 
 def _check_ashrae55_compliance(**kwargs):
@@ -107,7 +108,21 @@ def _check_ashrae55_compliance(**kwargs):
         values_to_return["clo"] = clo_valid
 
     if "v_limited" in params:
-        valid = _valid_range(params["v_limited"], (0.0, 0.1), param_name=v_param_name)
-        values_to_return["v_limited"] = valid
+        # Still-air limit (§5.3.5.3 and §5.3.5.4 exceptions, Appendix D1). It is on the
+        # average air speed Va, so subtract the activity-generated air speed from vr.
+        vr_arr = np.asarray(params["v_limited"], dtype=np.float64)
+        v_avg = _v_average(vr_arr, params["met"])
+        out_of_range = (vr_arr < 0) | (v_avg > 0.1)
+        if np.any(out_of_range):
+            detail = _format_violation_detail(vr_arr, out_of_range)
+            warnings.warn(
+                f"'{v_param_name}' has {detail} outside the still-air limit and will "
+                f"be set to NaN. The limit needs {v_param_name} >= 0 and an average air "
+                f"speed of 0.1 m/s or lower, which is {v_param_name} minus the "
+                f"activity-generated air speed that v_relative adds.",
+                UserWarning,
+                stacklevel=2,
+            )
+        values_to_return["v_limited"] = np.where(out_of_range, np.nan, vr_arr)
 
     return values_to_return.values()

@@ -3,6 +3,7 @@ import warnings
 import numpy as np
 import pytest
 
+from pythermalcomfort.environment import v_relative
 from pythermalcomfort.models.ankle_draft import AnkleDraft, ankle_draft
 from pythermalcomfort.utilities import Units
 from tests.conftest import Urls, is_equal, retrieve_reference_table, validate_result
@@ -114,14 +115,29 @@ def test_ankle_draft_acceptability_nan_where_ppd_undefined() -> None:
 
 
 def test_ankle_draft_vr_still_air_limit() -> None:
-    """ASHRAE 55-2023 applies the ankle draft limit only up to vr = 0.1 m/s (#588)."""
+    """ASHRAE 55-2023 limits the average air speed to 0.1 m/s (#588).
+
+    At 1.2 met v_relative adds 0.06 m/s, so vr up to 0.16 m/s is still air.
+    """
     base = dict(tdb=25, tr=25, rh=50, met=1.2, clo=0.5, v_ankle=0.3)
     assert is_equal(ankle_draft(vr=0.1, **base).ppd_ad, 14.8)
     with pytest.raises(ValueError, match="0.1 m/s"):
-        ankle_draft(vr=0.15, **base)
+        ankle_draft(vr=0.17, **base)
     with pytest.warns(UserWarning, match="'vr'"):
-        result = ankle_draft(vr=[0.1, 0.15], **base)
+        result = ankle_draft(vr=[0.16, 0.17], **base)
     np.testing.assert_array_equal(np.isnan(result.ppd_ad), [False, True])
     # 20 fpm is 0.1 m/s
     ip = dict(tdb=77, tr=77, rh=50, met=1.2, clo=0.5, v_ankle=1.312, units="IP")
     assert not np.isnan(ankle_draft(vr=0.328, **ip).ppd_ad)
+
+
+@pytest.mark.parametrize("met", [1.0, 1.1, 1.2, 1.29])
+def test_ankle_draft_limit_matches_v_relative(met) -> None:
+    """The still-air limit undoes v_relative, so a measured 0.1 m/s passes and 0.11
+    does not, whatever the metabolic rate.
+    """
+    base = dict(tdb=25, tr=25, rh=50, met=met, clo=0.5, v_ankle=0.3)
+    vr = v_relative(v=[0.1, 0.11], met=met)
+    with pytest.warns(UserWarning, match="'vr'"):
+        result = ankle_draft(vr=vr, **base)
+    np.testing.assert_array_equal(np.isnan(result.ppd_ad), [False, True])

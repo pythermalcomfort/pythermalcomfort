@@ -24,9 +24,13 @@ def ankle_draft(
     """Calculate the percentage of thermally dissatisfied people with the ankle draft
     (0.1 m) above floor level [Liu2017]_.
 
-    ASHRAE 55-2023 applies the ankle draft limit only in still air, vr <= 0.1 m/s (20
-    fpm). Above 0.1 m/s the standard uses the elevated air speed method instead
-    (Section 5.3.5.3, exception, and Normative Appendix D1). The standard also applies
+    ASHRAE 55-2023 applies the ankle draft limit only in still air, with an average air
+    speed of 0.1 m/s (20 fpm) or lower. Above 0.1 m/s the standard uses the elevated
+    air speed method instead (Section 5.3.5.3, exception, and Normative Appendix D1).
+    The average air speed is the measured one, not `vr`, so the function subtracts
+    the activity-generated air speed that
+    :py:meth:`pythermalcomfort.environment.v_relative` adds. At 1.2 met, for example,
+    it accepts `vr` up to 0.16 m/s. The standard also applies
     it only to occupants below 0.7 clo and 1.3 met (Section 5.3.5.1), and
     [Liu2017]_ fitted the equation to seated occupants at 0.3 to 0.7 clo. The
     function does not enforce these two limits.
@@ -78,7 +82,8 @@ def ankle_draft(
         By default, if the inputs are outside the standard applicability limits the
         function returns nan. If False, returns values even if input values are
         outside the applicability limits of the model. Defaults to True. The
-        limits are 10 <= tdb [°C] <= 40, 10 <= tr [°C] <= 40, 0 <= vr [m/s] <= 0.1,
+        limits are 10 <= tdb [°C] <= 40, 10 <= tr [°C] <= 40, 0 <= vr [m/s] <= 2 with
+        an average air speed of 0.1 m/s or lower,
         1 <= met [met] <= 4, and 0 <= clo [clo] <= 1.5. The `tdb` and `tr` limits are
         the sensor measurement ranges of ASHRAE 55-2023 Table 7-1, and the `vr` limit is
         the still-air limit described above. The upper `met` and `clo` limits are the
@@ -160,7 +165,8 @@ def ankle_draft(
 
         if np.all(np.isnan(v_limited)):
             raise ValueError(
-                "This equation is only applicable for vr of 0.1 m/s (20 fpm) or lower",
+                "This equation is only applicable for an average air speed of 0.1 m/s (20 fpm) or lower. "
+                "The average air speed is vr minus the activity-generated air speed.",
             )
 
         all_valid = ~(

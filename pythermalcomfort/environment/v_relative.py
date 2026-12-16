@@ -28,4 +28,25 @@ def v_relative(
     """
     v = np.asarray(v, dtype=np.float64)
     met = np.asarray(met, dtype=np.float64)
-    return np.where(met > 1, np.around(v + 0.3 * (met - 1), 3), v)
+    return np.where(met > 1, np.around(v + _v_activity(met), 3), v)
+
+
+def _v_activity(met: NumericInput) -> NDArray[np.float64]:
+    """Activity-generated air speed Vag = 0.3 (met - 1) for met above 1, else 0, [m/s].
+
+    ASHRAE 55-2023 Normative Appendix B. This is the only place the equation is
+    written: :func:`v_relative` adds it to the average air speed and
+    :func:`_v_average` subtracts it from the relative air speed.
+    """
+    met = np.asarray(met, dtype=np.float64)
+    return np.where(met > 1, 0.3 * (met - 1), 0.0)
+
+
+def _v_average(vr: NumericInput, met: NumericInput) -> NDArray[np.float64]:
+    """Average air speed Va from the relative air speed, [m/s].
+
+    The inverse of :func:`v_relative`, rounded to 3 decimals as :func:`v_relative` is,
+    so that ``_v_average(v_relative(v, met), met)`` returns ``v``.
+    """
+    vr = np.asarray(vr, dtype=np.float64)
+    return np.around(vr - _v_activity(met), 3)
