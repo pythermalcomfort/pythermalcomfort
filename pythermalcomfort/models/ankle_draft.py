@@ -100,7 +100,7 @@ def ankle_draft(
             tdb=25, tr=25, vr=0.1, rh=50, met=1.2, clo=0.5, v_ankle=0.3, units="SI"
         )
         print(results)
-        # AnkleDraft(ppd_ad=18.5, acceptability=1.0)
+        # AnkleDraft(ppd_ad=14.8, acceptability=1.0)
     """
     # Validate inputs using the AnkleDraftInputs class
     AnkleDraftInputs(
