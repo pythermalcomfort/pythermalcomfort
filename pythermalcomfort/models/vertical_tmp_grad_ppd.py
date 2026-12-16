@@ -23,7 +23,7 @@ def vertical_tmp_grad_ppd(
 ) -> VerticalTGradPPD:
     """Calculate the percentage of thermally dissatisfied people with a vertical
     temperature gradient between feet and head [55ASHRAE2023]_. This equation is only
-    applicable for vr < 0.2 m/s (40 fpm). The model subtracts a baseline of 34.5 % of
+    applicable for vr <= 0.2 m/s (40 fpm). The model subtracts a baseline of 34.5 % of
     dissatisfied occupants; when the result would be negative, ppd_vg is 0.
 
     Parameters
@@ -72,15 +72,19 @@ def vertical_tmp_grad_ppd(
         By default, if the inputs are outside the standard applicability limits the
         function returns nan. If False, returns values even if input values are
         outside the applicability limits of the model. Defaults to True. The
-        applicability limits are 10 < tdb [°C] < 40, 10 < tr [°C] < 40,
-        0 < vr [m/s] < 0.2, 1 < met [met] < 4, and 0 < clo [clo] < 1.5.
+        limits are 10 <= tdb [°C] <= 40, 10 <= tr [°C] <= 40, 0 <= vr [m/s] <= 0.2,
+        1 <= met [met] <= 4, and 0 <= clo [clo] <= 1.5. The `tdb` and `tr` limits are
+        the sensor measurement ranges of ASHRAE 55-2023 Table 7-1. The upper `met` and
+        `clo` limits are the scope of ASHRAE 55 (Sections 5.2.1.4 and 5.2.2.3). The
+        1 met lower limit and the 0.2 m/s `vr` limit come from the 2020 edition
+        (Sections 5.3.1.1 and 5.3.2.1).
 
     Returns
     -------
     VerticalTGradPPD
         A dataclass containing the Predicted Percentage of Dissatisfied occupants with vertical temperature gradient and acceptability.
-        See :py:class:`~pythermalcomfort.classes_return.VerticalTmpGradPPD` for more details.
-        To access the `ppd_vg` and `acceptability` values, use the corresponding attributes of the returned `VerticalTmpGradPPD` instance, e.g., `result.ppd_vg`.
+        See :py:class:`~pythermalcomfort.classes_return.VerticalTGradPPD` for more details.
+        To access the `ppd_vg` and `acceptability` values, use the corresponding attributes of the returned `VerticalTGradPPD` instance, e.g., `result.ppd_vg`.
 
     Examples
     --------
@@ -94,7 +98,7 @@ def vertical_tmp_grad_ppd(
         print(result.ppd_vg)  # 12.6
         print(result.acceptability)  # 0.0
     """
-    # Validate inputs using the VerticalTmpGradPPDInputs class
+    # Validate inputs using the VerticalTGradPPDInputs class
     VerticalTGradPPDInputs(
         tdb=tdb,
         tr=tr,
