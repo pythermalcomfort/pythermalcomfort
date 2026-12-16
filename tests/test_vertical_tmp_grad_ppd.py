@@ -105,3 +105,18 @@ def test_vertical_tmp_grad_ppd_vr_still_air_limit() -> None:
             vertical_tmp_grad=7,
         )
     np.testing.assert_array_equal(np.isnan(result.ppd_vg), [False, True])
+
+
+def test_vertical_tmp_grad_ppd_one_vr_several_met() -> None:
+    """One vr with several met values: the average air speed differs per met."""
+    with pytest.warns(UserWarning, match="'vr'"):
+        result = vertical_tmp_grad_ppd(
+            tdb=25,
+            tr=25,
+            vr=[0.15],
+            rh=50,
+            met=[1.0, 1.2],
+            clo=0.5,
+            vertical_tmp_grad=7,
+        )
+    np.testing.assert_array_equal(np.isnan(result.ppd_vg), [True, False])

@@ -111,7 +111,8 @@ def _check_ashrae55_compliance(**kwargs):
         # Still-air limit (§5.3.5.3 and §5.3.5.4 exceptions, Appendix D1). It is on the
         # average air speed Va, so subtract the activity-generated air speed from vr.
         vr_arr = np.asarray(params["v_limited"], dtype=np.float64)
-        v_avg = _v_average(vr_arr, params["met"])
+        # broadcast so a single vr checked against several met values stays aligned
+        vr_arr, v_avg = np.broadcast_arrays(vr_arr, _v_average(vr_arr, params["met"]))
         out_of_range = (vr_arr < 0) | (v_avg > 0.1)
         if np.any(out_of_range):
             detail = _format_violation_detail(vr_arr, out_of_range)
