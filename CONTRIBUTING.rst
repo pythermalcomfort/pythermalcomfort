@@ -412,11 +412,19 @@ must also be added to the policy, or its runs will be blocked. A blocked run end
 Settings, Actions lists it. GitHub cannot re-run a startup failure, so after fixing
 the policy, add each missed PR with a manual run. That run also adds other missed
 PRs, but it only looks at the 50 most recently updated closed PRs on ``development``,
-so after a long outage run it once for each older missed PR:
+so after a long outage run it once for each older missed PR.
+
+Dispatch these runs one at a time. Every js-sync run shares one concurrency group,
+and GitHub keeps only one run waiting in that group, so a run dispatched while
+another is still waiting cancels the waiting one, and its PR never reaches the
+tracking issue. After each dispatch, wait for the run to finish and check that it
+succeeded rather than being cancelled before you dispatch the next one:
 
 .. code-block:: bash
 
     gh workflow run js-sync.yml -f mode=merge -f pr_number=541 -f dry_run=false
+    gh run list --workflow js-sync.yml --limit 3   # note the new run's ID
+    gh run watch <run-id> --exit-status            # non-zero exit if cancelled or failed
 
 8) Formatting, linting and tests locally
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
