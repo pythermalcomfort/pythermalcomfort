@@ -4,17 +4,18 @@ Changelog
 4.9.1 (2026-12-16)
 ------------------
 
-* ``ankle_draft`` and ``vertical_tmp_grad_ppd`` now return NaN when the average air
-  speed is above 0.1 m/s (20 fpm), instead of when ``vr`` is above 0.2 m/s (40 fpm),
-  and ``ankle_draft`` raises ``ValueError`` when every value is above it. ASHRAE
-  55-2023 applies the ankle draft and vertical gradient limits only in still air,
-  because above an average air speed of 0.1 m/s it uses the elevated air speed method
-  (Sections 5.3.5.3 and 5.3.5.4, exceptions, and Normative Appendix D1). 0.2 m/s was
-  the 2020 threshold. The functions take the relative air speed ``vr``, so they
-  subtract the activity-generated air speed that ``v_relative`` adds. At 1.2 met they
-  accept ``vr`` up to 0.16 m/s. ``ankle_draft`` also returned a value
-  for a ``vr`` above the limit when another element of the same array was within
-  it, and now returns NaN for that element. The warning for such values now names
+* With the default ``limit_inputs=True``, ``ankle_draft`` and ``vertical_tmp_grad_ppd``
+  now return NaN when the average air speed is above 0.1 m/s (20 fpm), instead of
+  when ``vr`` is above 0.2 m/s (40 fpm), and ``ankle_draft`` raises ``ValueError``
+  when every value is above it. With ``limit_inputs=False`` they skip this check.
+  ASHRAE 55-2023 applies the ankle draft and vertical gradient limits only in still
+  air, because above an average air speed of 0.1 m/s it uses the elevated air speed
+  method (Sections 5.3.5.3 and 5.3.5.4, exceptions, and Normative Appendix D1).
+  0.2 m/s was the 2020 threshold. The functions take the relative air speed ``vr``,
+  so they compare ``vr``, rounded to 3 decimals as ``v_relative`` rounds, with
+  ``v_relative(v=0.1, met=met)``. At 1.2 met they accept ``vr`` up to 0.16 m/s.
+  ``ankle_draft`` also returned a value for a ``vr`` above the limit when another
+  element of the same array was within it, and now returns NaN for that element. The warning for such values now names
   ``vr`` instead of the internal name ``v_limited``
   (`#588 <https://github.com/pythermalcomfort/pythermalcomfort/issues/588>`_).
 

@@ -27,11 +27,11 @@ def ankle_draft(
     ASHRAE 55-2023 applies the ankle draft limit only in still air, with an average air
     speed of 0.1 m/s (20 fpm) or lower. Above 0.1 m/s the standard uses the elevated
     air speed method instead (Section 5.3.5.3, exception, and Normative Appendix D1).
-    The average air speed is the measured one, not `vr`, so the function subtracts
-    the activity-generated air speed that
-    :py:meth:`pythermalcomfort.environment.v_relative` adds. At 1.2 met, for example,
-    it accepts `vr` up to 0.16 m/s. The standard also applies
-    it only to occupants below 0.7 clo and 1.3 met (Section 5.3.5.1), and
+    The average air speed is the measured one, not `vr`, so the function compares `vr`,
+    rounded to 3 decimals, with the relative air speed that
+    :py:meth:`pythermalcomfort.environment.v_relative` gives for 0.1 m/s at the same
+    `met`. At 1.2 met, for example, it accepts `vr` up to 0.16 m/s. The standard also
+    applies it only to occupants below 0.7 clo and 1.3 met (Section 5.3.5.1), and
     [Liu2017]_ fitted the equation to seated occupants at 0.3 to 0.7 clo. The
     function does not enforce these two limits.
 
