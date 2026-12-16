@@ -1,8 +1,8 @@
 Changelog
 =========
 
-Unreleased
-----------
+4.9.1 (2026-12-16)
+------------------
 
 * ``ankle_draft`` and ``vertical_tmp_grad_ppd`` now return NaN for ``vr`` above
   0.1 m/s (20 fpm) instead of 0.2 m/s (40 fpm), and ``ankle_draft`` raises
