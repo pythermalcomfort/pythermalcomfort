@@ -24,7 +24,12 @@ def ankle_draft(
     """Calculate the percentage of thermally dissatisfied people with the ankle draft
     (0.1 m) above floor level [Liu2017]_.
 
-    This equation is only applicable for vr <= 0.2 m/s (40 fpm).
+    ASHRAE 55-2023 applies the ankle draft limit only in still air, vr <= 0.1 m/s (20
+    fpm). Above 0.1 m/s the standard uses the elevated air speed method instead
+    (Section 5.3.5.3, exception, and Normative Appendix D1). The standard also applies
+    it only to occupants below 0.7 clo and 1.3 met (Section 5.3.5.1), and
+    [Liu2017]_ fitted the equation to seated occupants at 0.3 to 0.7 clo. The
+    function does not enforce these two limits.
 
     Parameters
     ----------
@@ -73,12 +78,12 @@ def ankle_draft(
         By default, if the inputs are outside the standard applicability limits the
         function returns nan. If False, returns values even if input values are
         outside the applicability limits of the model. Defaults to True. The
-        limits are 10 <= tdb [°C] <= 40, 10 <= tr [°C] <= 40, 0 <= vr [m/s] <= 0.2,
+        limits are 10 <= tdb [°C] <= 40, 10 <= tr [°C] <= 40, 0 <= vr [m/s] <= 0.1,
         1 <= met [met] <= 4, and 0 <= clo [clo] <= 1.5. The `tdb` and `tr` limits are
-        the sensor measurement ranges of ASHRAE 55-2023 Table 7-1. The upper `met` and
-        `clo` limits are the scope of ASHRAE 55 (Sections 5.2.1.4 and 5.2.2.3). The
-        1 met lower limit and the 0.2 m/s `vr` limit come from the 2020 edition
-        (Sections 5.3.1.1 and 5.3.2.1).
+        the sensor measurement ranges of ASHRAE 55-2023 Table 7-1, and the `vr` limit is
+        the still-air limit described above. The upper `met` and `clo` limits are the
+        scope of ASHRAE 55 (Sections 5.2.1.4 and 5.2.2.3). The 1 met lower limit comes
+        from the 2020 edition (Section 5.3.1.1).
 
     Returns
     -------
@@ -92,7 +97,7 @@ def ankle_draft(
         from pythermalcomfort.models import ankle_draft
 
         results = ankle_draft(
-            tdb=25, tr=25, vr=0.2, rh=50, met=1.2, clo=0.5, v_ankle=0.3, units="SI"
+            tdb=25, tr=25, vr=0.1, rh=50, met=1.2, clo=0.5, v_ankle=0.3, units="SI"
         )
         print(results)
         # AnkleDraft(ppd_ad=18.5, acceptability=1.0)
@@ -155,7 +160,7 @@ def ankle_draft(
 
         if np.all(np.isnan(v_limited)):
             raise ValueError(
-                "This equation is only applicable for air speed lower than 0.2 m/s",
+                "This equation is only applicable for vr of 0.1 m/s (20 fpm) or lower",
             )
 
         all_valid = ~(
@@ -164,6 +169,7 @@ def ankle_draft(
             | np.isnan(v_valid)
             | np.isnan(met_valid)
             | np.isnan(clo_valid)
+            | np.isnan(v_limited)
         )
         ppd_val = np.where(all_valid, ppd_val, np.nan)
         acceptability = np.where(all_valid, acceptability, np.nan)
