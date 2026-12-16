@@ -4,13 +4,23 @@ Changelog
 Unreleased
 ----------
 
+* ``ankle_draft`` and ``vertical_tmp_grad_ppd`` now return NaN for ``vr`` above
+  0.1 m/s (20 fpm) instead of 0.2 m/s (40 fpm), and ``ankle_draft`` raises
+  ``ValueError`` when every ``vr`` is above it. ASHRAE 55-2023 applies the ankle draft
+  and vertical gradient limits only in still air, because above 0.1 m/s it uses the
+  elevated air speed method (Sections 5.3.5.3 and 5.3.5.4, exceptions, and Normative
+  Appendix D1). 0.2 m/s was the 2020 threshold. ``ankle_draft`` also returned a value
+  for a ``vr`` above the limit when another element of the same array was within
+  it, and now returns NaN for that element
+  (`#588 <https://github.com/pythermalcomfort/pythermalcomfort/issues/588>`_).
+
 * Corrected docstrings and code comments: class names that do not exist, applicability
   limits written as open intervals although both bounds are included, examples whose
   shown outputs differ from what the calls return, and wrong units, defaults and
   wording. The limit notes of ``adaptive_ashrae``, ``pmv_ppd_ashrae``,
   ``ankle_draft`` and ``vertical_tmp_grad_ppd`` now say which edition and section of
   ASHRAE 55 each limit comes from. Most come from the 2023 edition, but the 1 met
-  lower limit and the 0.2 m/s ankle-draft limit are from the 2020 edition.
+  lower limit is from the 2020 edition.
   No code changed
   (`#528 <https://github.com/pythermalcomfort/pythermalcomfort/issues/528>`_,
   `#529 <https://github.com/pythermalcomfort/pythermalcomfort/issues/529>`_,

@@ -23,7 +23,7 @@ def test_vertical_tmp_grad_ppd(get_test_url, retrieve_data) -> None:
 
         validate_result(result, outputs, tolerance)
 
-    # vr=0.3 is outside the 0.2 m/s limit, so the output is NaN
+    # vr=0.3 is outside the 0.1 m/s still-air limit, so the output is NaN
     assert np.isclose(
         vertical_tmp_grad_ppd(
             tdb=25, tr=25, vr=0.3, rh=50, met=1.2, clo=0.5, vertical_tmp_grad=7
@@ -86,3 +86,18 @@ def test_vertical_tmp_grad_ppd_acceptability_nan_where_ppd_undefined() -> None:
         limit_inputs=False,
     )
     np.testing.assert_array_equal(result.acceptability, [0.0, np.nan])
+
+
+def test_vertical_tmp_grad_ppd_vr_still_air_limit() -> None:
+    """ASHRAE 55-2023 applies the gradient limit only up to vr = 0.1 m/s (#588)."""
+    with pytest.warns(UserWarning):
+        result = vertical_tmp_grad_ppd(
+            tdb=25,
+            tr=25,
+            vr=[0.1, 0.15],
+            rh=50,
+            met=1.2,
+            clo=0.5,
+            vertical_tmp_grad=7,
+        )
+    np.testing.assert_array_equal(np.isnan(result.ppd_vg), [False, True])
