@@ -90,7 +90,7 @@ def test_vertical_tmp_grad_ppd_acceptability_nan_where_ppd_undefined() -> None:
 
 def test_vertical_tmp_grad_ppd_vr_still_air_limit() -> None:
     """ASHRAE 55-2023 applies the gradient limit only up to vr = 0.1 m/s (#588)."""
-    with pytest.warns(UserWarning):
+    with pytest.warns(UserWarning, match="'vr'"):
         result = vertical_tmp_grad_ppd(
             tdb=25,
             tr=25,

@@ -107,7 +107,7 @@ def _check_ashrae55_compliance(**kwargs):
         values_to_return["clo"] = clo_valid
 
     if "v_limited" in params:
-        valid = _valid_range(params["v_limited"], (0.0, 0.1), param_name="v_limited")
+        valid = _valid_range(params["v_limited"], (0.0, 0.1), param_name=v_param_name)
         values_to_return["v_limited"] = valid
 
     return values_to_return.values()

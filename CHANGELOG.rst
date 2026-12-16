@@ -11,8 +11,17 @@ Changelog
   elevated air speed method (Sections 5.3.5.3 and 5.3.5.4, exceptions, and Normative
   Appendix D1). 0.2 m/s was the 2020 threshold. ``ankle_draft`` also returned a value
   for a ``vr`` above the limit when another element of the same array was within
-  it, and now returns NaN for that element
+  it, and now returns NaN for that element. The warning for such values now names
+  ``vr`` instead of the internal name ``v_limited``
   (`#588 <https://github.com/pythermalcomfort/pythermalcomfort/issues/588>`_).
+
+* Docstring fixes found while reviewing the release. ``phs`` now gives its metabolic
+  rate limits in W/m2 with correctly rounded met values (for example 0.96, not 0.97,
+  met for 56 W/m2), and says that passing ``t_re=None`` or ``t_cr_eq=None`` gives
+  ``t_cr`` in both standards, while omitting them gives 36.8 °C in the 2023 standard.
+  ``pmv_e`` now says it checks the ISO 7730 limits again after lowering ``met``, so
+  a ``met`` within the limits can still give NaN
+  (`#591 <https://github.com/pythermalcomfort/pythermalcomfort/pull/591>`_).
 
 * Corrected docstrings and code comments: class names that do not exist, applicability
   limits written as open intervals although both bounds are included, examples whose

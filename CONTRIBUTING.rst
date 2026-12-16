@@ -418,13 +418,15 @@ Dispatch these runs one at a time. Every js-sync run shares one concurrency grou
 and GitHub keeps only one run waiting in that group, so a run dispatched while
 another is still waiting cancels the waiting one, and its PR never reaches the
 tracking issue. After each dispatch, wait for the run to finish and check that it
-succeeded rather than being cancelled before you dispatch the next one:
+succeeded rather than being cancelled before you dispatch the next one.
+``gh workflow run`` prints the URL of the run it created, and the run ID is the
+number at the end of that URL. Watch that run rather than picking one from
+``gh run list``, because the list also shows runs started by merged PRs and tags:
 
 .. code-block:: bash
 
     gh workflow run js-sync.yml -f mode=merge -f pr_number=541 -f dry_run=false
-    gh run list --workflow js-sync.yml --limit 3   # note the new run's ID
-    gh run watch <run-id> --exit-status            # non-zero exit if cancelled or failed
+    gh run watch <run-id> --exit-status   # non-zero exit if cancelled or failed
 
 8) Formatting, linting and tests locally
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^

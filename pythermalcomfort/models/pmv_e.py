@@ -77,6 +77,10 @@ def pmv_e(
             10 <= tr [°C] <= 40, 0 <= vr [m/s] <= 1, 0.8 <= met [met] <= 4,
             0 <= clo [clo] <= 2, 0 <= pa [Pa] <= 2700, and -2 <= PMV <= 2.
 
+            When the first PMV is above 0, the function lowers `met` by 6.7 % per
+            unit of PMV and checks these limits again with the lowered value. So a
+            `met` within the limits, such as 0.8 met, can still give NaN.
+
     Returns
     -------
     EPMV

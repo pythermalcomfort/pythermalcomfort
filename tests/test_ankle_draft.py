@@ -5,7 +5,7 @@ import pytest
 
 from pythermalcomfort.models.ankle_draft import AnkleDraft, ankle_draft
 from pythermalcomfort.utilities import Units
-from tests.conftest import Urls, retrieve_reference_table, validate_result
+from tests.conftest import Urls, is_equal, retrieve_reference_table, validate_result
 
 
 def test_ankle_draft(get_test_url, retrieve_data) -> None:
@@ -116,10 +116,10 @@ def test_ankle_draft_acceptability_nan_where_ppd_undefined() -> None:
 def test_ankle_draft_vr_still_air_limit() -> None:
     """ASHRAE 55-2023 applies the ankle draft limit only up to vr = 0.1 m/s (#588)."""
     base = dict(tdb=25, tr=25, rh=50, met=1.2, clo=0.5, v_ankle=0.3)
-    assert ankle_draft(vr=0.1, **base).ppd_ad == pytest.approx(14.8)
+    assert is_equal(ankle_draft(vr=0.1, **base).ppd_ad, 14.8)
     with pytest.raises(ValueError, match="0.1 m/s"):
         ankle_draft(vr=0.15, **base)
-    with pytest.warns(UserWarning):
+    with pytest.warns(UserWarning, match="'vr'"):
         result = ankle_draft(vr=[0.1, 0.15], **base)
     np.testing.assert_array_equal(np.isnan(result.ppd_ad), [False, True])
     # 20 fpm is 0.1 m/s

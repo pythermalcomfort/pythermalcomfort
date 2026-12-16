@@ -154,6 +154,7 @@ def vertical_tmp_grad_ppd(
             v_limited=vr,
             met=met,
             clo=clo,
+            v_param_name="vr",
         )
 
         all_valid = ~(

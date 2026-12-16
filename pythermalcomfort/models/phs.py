@@ -75,8 +75,9 @@ def phs(
 
             The 7933 limits are 15 <= tdb [°C] <= 50, 0 <= (tr - tdb) [°C] <= 60,
             0 <= v [m/s] <= 3, and 0.1 <= clo [clo] <= 1. The metabolic rate limit is
-            standard-specific: 1.72 <= met [met] <= 7.73 (100-450 W/m2) in the 2004
-            standard, and 0.97 <= met [met] <= 4.29 (56-250 W/m2) in the 2023 standard.
+            standard-specific: 100 <= met [W/m2] <= 450 (about 1.72 to 7.74 met) in the
+            2004 standard, and 56 <= met [W/m2] <= 250 (about 0.96 to 4.30 met) in the
+            2023 standard. The function converts met to W/m2 with 1 met = 58.15 W/m2.
 
     i_mst : float, optional
         Static moisture permeability index, [dimensionless]. Defaults to 0.38. Must be
@@ -105,11 +106,13 @@ def phs(
     t_cr : float, optional
         Mean core temperature when worker starts working, [°C]. Defaults to 36.8.
     t_re : float, optional
-        Mean rectal temperature when worker starts working, [°C]. If None in the 2004 standard,
-        then t_re = t_cr, whereas in the 2023 standard t_re = 36.8 °C
+        Mean rectal temperature when worker starts working, [°C]. If omitted, it is
+        t_cr in the 2004 standard and 36.8 °C in the 2023 standard. Passing None
+        explicitly sets it to t_cr in both standards.
     t_cr_eq : float, optional
-        Mean core temperature as a function of met when worker starts working, [°C]. If None in the 2004
-        standard, then t_cr_eq = t_cr, whereas in the 2023 standard t_cr_eq = 36.8 °C.
+        Mean core temperature as a function of met when worker starts working, [°C]. If
+        omitted, it is t_cr in the 2004 standard and 36.8 °C in the 2023 standard.
+        Passing None explicitly sets it to t_cr in both standards.
     t_sk_t_cr_wg : float, optional
         Initial weighting fraction for skin/core temperature coupling, dimensionless.
     sweat_rate_watt : float, optional
