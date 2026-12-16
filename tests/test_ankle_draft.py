@@ -131,7 +131,7 @@ def test_ankle_draft_vr_still_air_limit() -> None:
     assert not np.isnan(ankle_draft(vr=0.328, **ip).ppd_ad)
 
 
-@pytest.mark.parametrize("met", [1.0, 1.1, 1.2, 1.29])
+@pytest.mark.parametrize("met", [1.0, 1.1, 1.2, 1.265, 1.29])
 def test_ankle_draft_limit_matches_v_relative(met) -> None:
     """The still-air limit undoes v_relative, so a measured 0.1 m/s passes and 0.11
     does not, whatever the metabolic rate.
