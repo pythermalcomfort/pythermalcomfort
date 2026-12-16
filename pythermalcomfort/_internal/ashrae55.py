@@ -12,12 +12,14 @@ def _check_ashrae55_compliance(**kwargs):
     """ASHRAE 55-2023 input applicability check.
 
     Implements single-variable limits and the §5.3.4.2 ``airspeed_control`` rules, which
-    combine several variables. The ``tdb``, ``tr`` and ``v`` ranges are the sensor
-    measurement ranges of Table 7-1 (which §7.3.4 refers to), not model applicability
-    limits stated by the standard. ``met`` <= 4 and ``clo`` <= 1.5 are the scope of the
-    standard (§5.2.1.4 and §5.2.2.3). ``set_tmp`` no longer uses this check (#580).
-    Single-use compliance checks for other standards (ISO 7730, ISO 7933, fan_heatwaves)
-    live inline in the respective model files.
+    combine several variables. The ``tdb`` and ``tr`` ranges and the 2 m/s ``v`` limit
+    are the sensor measurement ranges of Table 7-1 (which §7.3.4 refers to), not model
+    applicability limits stated by the standard. Table 7-1 starts air speed at 0.05 m/s,
+    but the check starts at 0. ``met`` <= 4 and ``clo`` <= 1.5 are the scope of the
+    standard (§5.2.1.4 and §5.2.2.3). ``met`` >= 1 comes from the 2020 edition
+    (§5.3.1.1), which the 2023 edition removed. ``set_tmp`` no longer uses this check
+    (#580). Single-use compliance checks for other standards (ISO 7730, ISO 7933,
+    fan_heatwaves) live inline in the respective model files.
 
     ``v_param_name`` (default ``"v"``) controls how the airspeed variable is rendered in
     UserWarnings emitted by this function. Callers whose signature names the airspeed

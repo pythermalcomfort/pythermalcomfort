@@ -57,9 +57,9 @@ def adaptive_ashrae(
 
         .. note::
             The limits are 10 <= tdb [°C] <= 40, 10 <= tr [°C] <= 40,
-            0 <= v [m/s] <= 2, and 10 <= t_running_mean [°C] <= 33.5. The `tdb`, `tr`
-            and `v` limits are the sensor measurement ranges of ASHRAE 55-2023 Table
-            7-1. The `t_running_mean` limit is the range of the adaptive method listed
+            0 <= v [m/s] <= 2, and 10 <= t_running_mean [°C] <= 33.5. The `tdb` and
+            `tr` limits and the 2 m/s `v` limit are the sensor measurement ranges of
+            ASHRAE 55-2023 Table 7-1. The `t_running_mean` limit is the range of the adaptive method listed
             above.
 
     round_output : bool, optional

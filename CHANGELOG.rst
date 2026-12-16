@@ -8,8 +8,9 @@ Unreleased
   limits written as open intervals although both bounds are included, examples whose
   shown outputs differ from what the calls return, and wrong units, defaults and
   wording. The limit notes of ``adaptive_ashrae``, ``pmv_ppd_ashrae``,
-  ``ankle_draft`` and ``vertical_tmp_grad_ppd`` now say which part of ASHRAE 55-2023
-  each limit comes from, and no docstring names the 2020 edition for a 2023 check.
+  ``ankle_draft`` and ``vertical_tmp_grad_ppd`` now say which edition and section of
+  ASHRAE 55 each limit comes from. Most come from the 2023 edition, but the 1 met
+  lower limit and the 0.2 m/s ankle-draft limit are from the 2020 edition.
   No code changed
   (`#528 <https://github.com/pythermalcomfort/pythermalcomfort/issues/528>`_,
   `#529 <https://github.com/pythermalcomfort/pythermalcomfort/issues/529>`_,

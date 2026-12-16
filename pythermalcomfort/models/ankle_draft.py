@@ -75,9 +75,10 @@ def ankle_draft(
         outside the applicability limits of the model. Defaults to True. The
         limits are 10 <= tdb [°C] <= 40, 10 <= tr [°C] <= 40, 0 <= vr [m/s] <= 0.2,
         1 <= met [met] <= 4, and 0 <= clo [clo] <= 1.5. The `tdb` and `tr` limits are
-        the sensor measurement ranges of ASHRAE 55-2023 Table 7-1, and 0.2 m/s is the
-        air speed up to which the equation applies. The upper `met` and `clo` limits
-        are the scope of ASHRAE 55 (Sections 5.2.1.4 and 5.2.2.3).
+        the sensor measurement ranges of ASHRAE 55-2023 Table 7-1. The upper `met` and
+        `clo` limits are the scope of ASHRAE 55 (Sections 5.2.1.4 and 5.2.2.3). The
+        1 met lower limit and the 0.2 m/s `vr` limit come from the 2020 edition
+        (Sections 5.3.1.1 and 5.3.2.1).
 
     Returns
     -------
