@@ -2,13 +2,14 @@ Changelog
 =========
 
 Unreleased
-----------
+------------------
 * Added the ASU-USYD HEAT-Lim V3 model, with independent
   ``heat_survivability`` and ``heat_livability`` functions for assessing
   3- and 6-hour heat survivability and livability through maximum
-  sustainable metabolic rate estimates (``Mmax``) and heat stress compensability 
-  at 1.5 MET (``UHS_1p5MET``), respectively. Both functions support predefined young
-  and older adult profiles and custom personal profiles.
+  sustainable metabolic rate estimates (``Mmax``) and heat stress
+  compensability at 1.5 METs (``UHS_1p5MET``), respectively.
+  Both functions support predefined young and older adult profiles
+  and custom personal profiles.
 
 4.9.1 (2026-12-16)
 ------------------
@@ -68,12 +69,6 @@ Unreleased
   ``True``, which leaves results unchanged. With ``False`` the thresholds, the risk
   level and the temperature where the extreme level starts are not rounded
   (`#568 <https://github.com/pythermalcomfort/pythermalcomfort/issues/568>`_).
-* Added the ASU-USYD HEAT-Lim V3 model, with independent
-  ``heat_survivability`` and ``heat_livability`` functions for assessing
-  3- and 6-hour heat survivability and livability through maximum
-  sustainable metabolic rate estimates (``Mmax``) and heat stress compensability 
-  at 1.5 MET (``UHS_1p5MET``), respectively. Both functions support predefined young
-  and older adult profiles and custom personal profiles.
 
 * Avoid division by zero in the PHS radiative heat transfer coefficient when
   clothing and radiant temperatures are equal. This also fixes threshold searches

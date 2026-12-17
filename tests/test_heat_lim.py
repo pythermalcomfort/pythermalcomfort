@@ -39,9 +39,7 @@ def _build_profile(profile_data):
 )
 def test_heat_lim(model, output_key) -> None:
     """Test HEAT-Lim against established V3 reference cases."""
-    reference_path = (
-        Path(__file__).parent / "data_driven" / "ts_heat_lim.json"
-    )
+    reference_path = Path(__file__).parent / "data_driven" / "ts_heat_lim.json"
 
     with reference_path.open(encoding="utf-8") as file:
         reference_table = json.load(file)
@@ -224,7 +222,8 @@ def test_heat_lim_invalid_broadcasting(model):
             vr=1,
             profile=Profiles.YOUNG_ADULT,
         )
-        
+
+
 def test_heat_lim_independent_assumptions():
     """Verify that clothing and posture affect livability but not survivability."""
     default = Profiles.YOUNG_ADULT

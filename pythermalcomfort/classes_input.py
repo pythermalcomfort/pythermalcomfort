@@ -1378,6 +1378,7 @@ class IREQInputs(BaseInputs):
         if np.any(self.clo < 0):
             raise ValueError("Clothing insulation (clo) must be non-negative.")
 
+
 @dataclass
 class _HeatLimProfiles:
     """Personal profile parameters used by HEAT-Lim."""
@@ -1433,8 +1434,8 @@ class _HeatLimProfiles:
         if self.srmax <= 0:
             message = f"srmax must be > 0, got {self.srmax}"
             raise ValueError(message)
-        
-        
+
+
 @dataclass
 class HeatLimInputs(BaseInputs):
     """Inputs for :func:`pythermalcomfort.models.heat_lim.heat_survivability` and `ythermalcomfort.models.heat_lim.heat_livability`.
@@ -1504,7 +1505,7 @@ class HeatLimInputs(BaseInputs):
         tr = np.asarray(self.tr, dtype=float)
         rh = np.asarray(self.rh, dtype=float)
         vr = np.asarray(self.vr, dtype=float)
-        
+
         # Reject NaN and positive/negative infinity.
         environmental_inputs = {
             "tdb": tdb,
@@ -1515,8 +1516,10 @@ class HeatLimInputs(BaseInputs):
 
         for name, values in environmental_inputs.items():
             if np.any(~np.isfinite(values)):
-                message = (f"{name} must contain only finite values; "
-                    "NaN and infinity are not allowed.")
+                message = (
+                    f"{name} must contain only finite values; "
+                    "NaN and infinity are not allowed."
+                )
                 raise ValueError(message)
 
         # Check broadcasting compatibility.
@@ -1527,7 +1530,7 @@ class HeatLimInputs(BaseInputs):
                 "Input arrays (tdb, tr, rh, vr) are not broadcastable "
                 "to a common shape."
             ) from err
-            
+
         # Validate dry-bulb air temperature.
         if np.any(tdb < -200) or np.any(tdb > 200):
             raise ValueError(
@@ -1542,12 +1545,8 @@ class HeatLimInputs(BaseInputs):
 
         # Validate relative humidity.
         if np.any(rh < 0) or np.any(rh > 100):
-            raise ValueError(
-                "Relative humidity (rh) must be between 0 and 100%."
-            )
+            raise ValueError("Relative humidity (rh) must be between 0 and 100%.")
 
         # Validate relative air speed.
         if np.any(vr < 0.1) or np.any(vr > 15):
-            raise ValueError(
-                "Relative air speed (vr) must be between 0.1 and 15 m/s."
-            )
+            raise ValueError("Relative air speed (vr) must be between 0.1 and 15 m/s.")

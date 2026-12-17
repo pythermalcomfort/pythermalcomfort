@@ -170,7 +170,7 @@ HEAT-Lim
 --------
 
 Survivability
-^^^^^^^^^^^^^
+~~~~~~~~~~~~~
 
 .. autofunction:: pythermalcomfort.models.heat_lim.heat_survivability
 
@@ -178,7 +178,7 @@ Survivability
     :members:
 
 Livability
-^^^^^^^^^^
+~~~~~~~~~~
 
 .. autofunction:: pythermalcomfort.models.heat_lim.heat_livability
 
@@ -186,7 +186,7 @@ Livability
     :members:
 
 Personal profiles
-^^^^^^^^^^^^^^^^^
+~~~~~~~~~~~~~~~~~
 
 .. autoclass:: pythermalcomfort.models.heat_lim.Profiles
     :members:
