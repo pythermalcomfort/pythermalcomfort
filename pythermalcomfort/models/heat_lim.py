@@ -49,14 +49,14 @@ float
     return Psa_kPa
 
 
-def Pv_kPa_from_Psa_RH(Psa_kPa:float,RH:float) -> float:
+def Pv_kPa_from_Psa_rh(Psa_kPa:float,rh:float) -> float:
     """Estimate vapour pressure from saturated vapour pressure and relative humidity.
 
 Parameters
 ----------
 Psa_kPa : float
     Saturated vapour pressure [kPa].
-RH : float
+rh : float
     Relative humidity [%].
 
 Returns
@@ -64,7 +64,7 @@ Returns
 float
     Vapour pressure [kPa].
 """
-    Pv_kPa = Psa_kPa*RH/100
+    Pv_kPa = Psa_kPa*rh/100
     return Pv_kPa
 
 def get_METadults_conversion_factor(RER) -> float:
@@ -124,7 +124,7 @@ float
     return round(watts_per_kg, 3)
    
 
-def MET_to_MetabolicRate_W_mass(METS:float, mass:float) -> float:
+def MET_to_MetabolicRate_W_mass(MET:float, mass:float) -> float:
     """Convert metabolic heat production from metabolic equivalents to watts.
     The conversion factor is based on standardized resting metabolic rate,
     see: `get_METadults_conversion_factor()` function for details.
@@ -142,7 +142,7 @@ float
     #Here as legacy reference, the conversion factor for adults is based on a fixed energy yield of 21 kJ.l O2⁻¹ (i.e. respiratory exchange ratio of ~0.97).
     #factor_MET_YOUNG_ADULT_OLD = get_METadults_conversion_factor(0.97) #V1/V2
     factor_MET_YOUNG_ADULT_NEW = get_METadults_conversion_factor(0.85) #V3
-    Watts = METS*factor_MET_YOUNG_ADULT_NEW*mass
+    Watts = MET*factor_MET_YOUNG_ADULT_NEW*mass
     return Watts
 
 
@@ -166,15 +166,15 @@ float
     #Here as legacy reference, the conversion factor for adults is based on a fixed energy yield of 21 kJ.l O2⁻¹ (i.e. respiratory exchange ratio of ~0.97).
     #factor_MET_YOUNG_ADULT_OLD = get_METadults_conversion_factor(0.97) #V1/V2
     factor_MET_YOUNG_ADULT_NEW = get_METadults_conversion_factor(0.85) #V3
-    METS = Watts/(factor_MET_YOUNG_ADULT_NEW*mass)
-    return METS
+    MET = Watts/(factor_MET_YOUNG_ADULT_NEW*mass)
+    return MET
 
-def AD_from_mass_height(Mass:float,Height:float) -> float:  
+def AD_from_mass_height(mass:float,Height:float) -> float:  
     """Estimate Dubois body surface area from mass and height.
 
 Parameters
 ----------
-Mass : float
+mass : float
     Body mass [kg].
 Height : float
     Body height [m].
@@ -184,7 +184,7 @@ Returns
 float
     Body surface area [m²].
 """
-    ad = 0.202*(Mass**0.425)*(Height**0.725)
+    ad = 0.202*(mass**0.425)*(Height**0.725)
     return ad
 
 
@@ -208,7 +208,7 @@ float
     fcl = 1 + (0.31*Icl)
     return fcl
 
-def hc_cof_from_Av(Av_ms:float) -> float:
+def hc_cof_from_Av(vr:float) -> float:
     """Estimate convective heat transfer coefficient from air speed.
     
     Uses Parsons, K. (2014). Human Thermal Environments (Third edit). CRC Press. 
@@ -216,7 +216,7 @@ def hc_cof_from_Av(Av_ms:float) -> float:
 
 Parameters
 ----------
-Av_ms : float
+vr : float
     Air speed [m·s⁻¹].
 
 Returns
@@ -224,7 +224,7 @@ Returns
 float
     Convective heat transfer coefficient [W·m⁻²·K⁻¹].
 """
-    hc_cof = np.where(Av_ms < 0.2, 3.61,((Av_ms**0.6)*8.3))
+    hc_cof = np.where(vr < 0.2, 3.61,((vr**0.6)*8.3))
     return hc_cof
 
 def Rcl_from_Icl(Icl:float) -> float:
@@ -286,18 +286,18 @@ float
     h_cof = hc_cof + hr_cof
     return h_cof
 
-def to_from_hr_tr_hc_ta(hr_cof:float,mrt_C:float,hc_cof:float,Ta_C:float) -> float:
+def to_from_hr_tr_hc_ta(hr_cof:float,tr:float,hc_cof:float,tdb:float) -> float:
     """Estimate operative temperature from radiative and convective coefficients.
 
 Parameters
 ----------
 hr_cof : float
     Radiative heat transfer coefficient [W·m⁻²·K⁻¹].
-mrt_C : float
+tr : float
     Mean radiant temperature [°C].
 hc_cof : float
     Convective heat transfer coefficient [W·m⁻²·K⁻¹].
-Ta_C : float
+tdb : float
     Ambient temperature [°C].
 
 Returns
@@ -305,7 +305,7 @@ Returns
 float
     Operative temperature [°C].
 """
-    t_o=((hr_cof*mrt_C)+(hc_cof*Ta_C))/(hr_cof+hc_cof)
+    t_o=((hr_cof*tr)+(hc_cof*tdb))/(hr_cof+hc_cof)
     return t_o
 
 def Dry_Heat_Loss_c_plus_r(tsk:float,t_o:float,Icl:float,h_cof:float,ad:float) -> float:
@@ -343,14 +343,14 @@ float
 # =============================================================================
 
 	
-def Cres_from_M_Ta(M:float,Ta_C:float,ad:float) -> float:
+def Cres_from_M_Ta(M:float,tdb:float,ad:float) -> float:
     """Estimate respiratory convective heat loss.
 
 Parameters
 ----------
 M : float
      Rate of metabolic energy expenditure [W].
-Ta_C : float
+tdb : float
     Dry-bulb air temperature [°C].
 ad : float
     Body surface area [m²].
@@ -360,17 +360,17 @@ Returns
 float
     Respiratory convective heat loss [W].
 """
-    Cres = 0.0014*M*(34-Ta_C)*ad
+    Cres = 0.0014*M*(34-tdb)*ad
     return Cres
 
-def Eres_from_M_Pa(M:float,Pa_kPa:float,ad:float) -> float:
+def Eres_from_M_Pa(M:float,Pv_kPa:float,ad:float) -> float:
     """Estimate respiratory evaporative heat loss.
 
 Parameters
 ----------
 M : float
      Rate of metabolic energy expenditure [W].
-Pa_kPa : float
+Pv_kPa : float
     Ambient vapour pressure [kPa].
 ad : float
     Body surface area [m²].
@@ -380,7 +380,7 @@ Returns
 float
     Respiratory evaporative heat loss [W].
 """
-    Eres = 0.0173*M*(5.86618428-Pa_kPa)*ad
+    Eres = 0.0173*M*(5.86618428-Pv_kPa)*ad
     
     return Eres
 
@@ -646,7 +646,7 @@ float
     
     return Ssurvive
 
-def Survivability(Exp_time:float,Ereq:float,Emax_wettedness:float,Emax_sweat:float,Sreq:float,SRmax_abs:float,Mass:float) -> tuple:
+def Survivability(Exp_time:float,Ereq:float,Emax_wettedness:float,Emax_sweat:float,SRreq:float,SRmax_abs:float,mass:float) -> tuple:
     """Assess survivability for a given exposure time.
 
 This function assesses human survivability under resting conditions by determining whether a person can avoid a lethal core temperature rise during 3-hour or 6-hour exposures to a constant thermal environment. The critical rate of heat storage (Ssurvive) associated with each exposure duration is estimated by the Ssurvive_from_Exposure_time() function within this module.
@@ -675,11 +675,11 @@ Emax_wettedness : float
     Maximum evaporative heat loss constrained by clothing and maximum skin wettedness [W].
 Emax_sweat : float
     Maximum evaporative heat loss allowable by maximum sweat rate [W].
-Sreq : float
+SRreq : float
     Required sweat rate [L·h⁻¹].
 SRmax_abs : float
     Maximum sweat rate (non surface-area normalized) [L·h⁻¹].
-Mass : float
+mass : float
     Body mass [kg].
 
 Returns
@@ -695,9 +695,9 @@ tuple
     Ssurvive = Ssurvive_from_Exposure_time(Exp_time)
 
     # Boolean criteria
-    condition1 = (Ereq - Emax_wettedness) <= (Ssurvive * Mass)
-    condition21 = Sreq <= SRmax_abs
-    condition22 = (Ereq - Emax_sweat) <= (Ssurvive * Mass)
+    condition1 = (Ereq - Emax_wettedness) <= (Ssurvive * mass)
+    condition21 = SRreq <= SRmax_abs
+    condition22 = (Ereq - Emax_sweat) <= (Ssurvive * mass)
     
     # Survivability decision
     survivability = np.where(
@@ -925,15 +925,15 @@ def heat_survivability(
 
         temperature = np.arange(25, 60, 0.1)
         humidity = np.arange(0.5, 100.5, 0.5)
-        Ta_C, RH = np.meshgrid(temperature, humidity)
-        Av_ms = np.ones(Ta_C.shape)
-        mrt_C = Ta_C.copy()
+        tdb, rh = np.meshgrid(temperature, humidity)
+        vr = np.ones(tdb.shape)
+        tr = tdb.copy()
 
         results = heat_survivability(
-            tdb=Ta_C,
-            tr=mrt_C,
-            rh=RH,
-            vr=Av_ms,
+            tdb=tdb,
+            tr=tr,
+            rh=rh,
+            vr=vr,
             profile=Profiles.YOUNG_ADULT,
         )
 
@@ -985,63 +985,63 @@ def heat_survivability(
     Re_cl = 0.0 #[m²·kPa·W⁻¹] Evaporative clothing resistance
 
     #Estimations
-    Psa_kPa = Psa_kPa_from_TaC(tdb)  # [kPa] Saturated vapour pressure.
-    Pv_kPa = Pv_kPa_from_Psa_RH(Psa_kPa, rh)  # [kPa] Ambient vapour pressure.
+    Psa_kPa = Psa_kPa_from_TaC(tdb=tdb)  # [kPa] Saturated vapour pressure.
+    Pv_kPa = Pv_kPa_from_Psa_rh(Psa_kPa=Psa_kPa, rh=rh)  # [kPa] Ambient vapour pressure.
     
     # =============================================================================
     #  Metabolic Heat Flux (Hprod = M-W)	
     # =============================================================================
-    M_ref_W = MET_to_MetabolicRate_W_mass(1.5, mass) # [W] Reference metabolic power assuming 1.5 METs (~1.8 W·kg⁻¹).
+    M_ref_W = MET_to_MetabolicRate_W_mass(MET=1.5, mass=mass) # [W] Reference metabolic power assuming 1.5 METs (~1.8 W·kg⁻¹).
     W =  0 #no work done.						            		
     # =============================================================================
     # Dry Heat Loss from the Skin (C+R)		
     # =============================================================================
     hc_cof = hc_cof_from_Av(vr)  # [W·m⁻²·K⁻¹] Convective heat transfer coefficient.
-    hr_cof = hr_cof_from_radiant_features(tr, tsk_max, Emm_sk, f_eff)  # [W·m⁻²·K⁻¹] Linear radiative heat transfer coefficient.
+    hr_cof = hr_cof_from_radiant_features(tr=tr, tsk=tsk_max, Emm_sk=Emm_sk, f_eff=f_eff) #[W·m⁻²·K⁻¹] Linear radiative heat transfer coefficient.
     h_cof = h_cof_from_hc_hr(hc_cof, hr_cof)  # [W·m⁻²·K⁻¹] Combined heat transfer coefficient.
-    t_o = to_from_hr_tr_hc_ta(hr_cof, tr, hc_cof, tdb)  # [°C] Operative temperature.
-    Dry_Heat_Loss = Dry_Heat_Loss_c_plus_r(tsk_max, t_o, Icl, h_cof, ad)  # [W] Dry heat loss by convection and radiation.
+    t_o = to_from_hr_tr_hc_ta(hr_cof=hr_cof, tr=tr, hc_cof=hc_cof, tdb=tdb)  # [°C] Operative temperature.
+    Dry_Heat_Loss = Dry_Heat_Loss_c_plus_r(tsk=tsk_max, t_o=t_o, Icl=Icl, h_cof=h_cof, ad=ad)  # [W] Dry heat loss by convection and radiation.
     # =============================================================================
     #  Heat Loss from Respiration (Cres+Eres)	
     # =============================================================================
-    Cres = Cres_from_M_Ta(M_ref_W, tdb, ad)  # [W] Respiratory convective heat loss.
-    Eres = Eres_from_M_Pa(M_ref_W, Pv_kPa, ad)  # [W] Respiratory evaporative heat loss.
+    Cres = Cres_from_M_Ta(M=M_ref_W, tdb=tdb, ad=ad)  # [W] Respiratory convective heat loss.
+    Eres = Eres_from_M_Pa(M=M_ref_W, Pv_kPa=Pv_kPa, ad=ad)  # [W] Respiratory evaporative heat loss.
     # =============================================================================
     # Estimation of Evaporation required and environmental possible
     # =============================================================================
     #  evaporation required for heat balance per unit area.
-    Ereq_aux = Ereq(M_ref_W, W, Dry_Heat_Loss, Cres, Eres)  # [W] Required evaporative heat loss for survivability.
+    Ereq_aux = Ereq(M=M_ref_W, W=W, Dry_Heat_Loss=Dry_Heat_Loss, Cres=Cres, Eres=Eres)  # [W] Required evaporative heat loss for survivability.
     # =============================================================================
     # Estimation  Byophisical (Env + clothing) and accouting wettedness(wettedness)
     # maximum evaporative heat loss
     # =============================================================================
-    Psk_s = Psa_kPa_from_TaC(tsk_max)  # [kPa] Saturated vapour pressure at the skin. Assumption of saturated water RH=100% at skin surface.
-    he_cof_aux = he_cof(hc_cof)  # [W·m⁻²·kPa⁻¹] Evaporative heat transfer coefficient.
+    Psk_s = Psa_kPa_from_TaC(tdb=tsk_max)  # [kPa] Saturated vapour pressure at the skin. Assumption of saturated water rh=100% at skin surface.
+    he_cof_aux = he_cof(hc_cof=hc_cof)  # [W·m⁻²·kPa⁻¹] Evaporative heat transfer coefficient.
     # Byophisical Emax (Env + clothing) 
-    Emax_env_aux = Emax_env(Psk_s, Pv_kPa, Re_cl, he_cof_aux, Icl, ad)  # [W] Maximum evaporative heat loss constrained by clothing.
+    Emax_env_aux = Emax_env(Psk_s=Psk_s, Pv_kPa=Pv_kPa, Re_cl=Re_cl, he_cof=he_cof_aux, Icl=Icl, ad=ad)  # [W] Maximum evaporative heat loss constrained by clothing.
     Emax_env_aux = np.maximum(Emax_env_aux, 0) #Most conditions are non-negative
     
     # Physiological Emax (Env + clothing + wettedness) 
-    Emax_wettedness_aux = Emax_wettedness(wmax, Psk_s, Pv_kPa, Re_cl, he_cof_aux, Icl, ad)  # [W] Maximum evaporative heat loss constrained by wettedness.
+    Emax_wettedness_aux = Emax_wettedness(wmax=wmax, Psk_s=Psk_s, Pv_kPa=Pv_kPa, Re_cl=Re_cl, he_cof=he_cof_aux, Icl=Icl, ad=ad)  # [W] Maximum evaporative heat loss constrained by wettedness.
     Emax_wettedness_aux = np.maximum(Emax_wettedness_aux, 0) #Most conditions are non-negative     
     # =============================================================================
     # Estimation of Sweat requirements and Emax constrained to the possible sweat rate
     # =============================================================================
     #Skin wettedness and sweating efficiency
-    wreq_surv = wreq_HSI_skin_wettedness(Ereq_aux, Emax_env_aux)  # [dimensionless] Required skin wettedness.
+    wreq_surv = wreq_HSI_skin_wettedness(Ereq = Ereq_aux, Emax_env= Emax_env_aux)  # [dimensionless] Required skin wettedness.
     r = Sweating_efficiency_r(wreq_surv)  # [dimensionless] Sweating efficiency.
-    SRreq_aux = SRreq(Ereq_aux, r, Lh_vap)  # [L·h⁻¹] Required sweat rate for heat balance.
+    SRreq_aux = SRreq(Ereq=Ereq_aux, r=r, Lh_vap=Lh_vap)  # [L·h⁻¹] Required sweat rate for heat balance.
 
     SRmax = np.ones(tdb.shape)* srmax_abs  # [L·h⁻¹] Maximum sweat rate from profile.
-    Emax_sweat_aux = Emax_sweat_rate(SRmax, Lh_vap, 1, r)  # [W] Maximum evaporative heat loss constrained by maximum sweat rate.
+    Emax_sweat_aux = Emax_sweat_rate(srmax = SRmax, Lh_vap=Lh_vap, density=1, r=r)  # [W] Maximum evaporative heat loss constrained by maximum sweat rate.
 
     # =============================================================================
     # Survivability assessment
     # =============================================================================
-    survivability_6H, flag_survivability_6H = Survivability(6,Ereq_aux,Emax_wettedness_aux,Emax_sweat_aux,SRreq_aux,SRmax,mass)
-    survivability_3H, flag_survivability_3H = Survivability(3,Ereq_aux,Emax_wettedness_aux,Emax_sweat_aux,SRreq_aux,SRmax,mass)
+    survivability_6H, flag_survivability_6H = Survivability(Exp_time = 6,Ereq=Ereq_aux,Emax_wettedness=Emax_wettedness_aux,Emax_sweat=Emax_sweat_aux,SRreq=SRreq_aux,SRmax_abs=SRmax,mass=mass)
+    survivability_3H, flag_survivability_3H = Survivability(Exp_time = 3,Ereq=Ereq_aux,Emax_wettedness=Emax_wettedness_aux,Emax_sweat=Emax_sweat_aux,SRreq=SRreq_aux,SRmax_abs=SRmax,mass=mass)
 
-    
+
     return HEATLimSurvivability(
         survive6H=np.asarray(survivability_6H, dtype=float),
         survive3H=np.asarray(survivability_3H, dtype=float),
@@ -1169,15 +1169,15 @@ def heat_livability(
 
         temperature = np.arange(25, 60, 0.1)
         humidity = np.arange(0.5, 100.5, 0.5)
-        Ta_C, RH = np.meshgrid(temperature, humidity)
-        Av_ms = np.ones(Ta_C.shape)
-        mrt_C = Ta_C.copy()
+        tdb, rh = np.meshgrid(temperature, humidity)
+        vr = np.ones(tdb.shape)
+        tr = tdb.copy()
 
         results = heat_livability(
-            tdb=Ta_C,
-            tr=mrt_C,
-            rh=RH,
-            vr=Av_ms,
+            tdb=tdb,
+            tr=tr,
+            rh=rh,
+            vr=vr,
             profile=Profiles.YOUNG_ADULT,
         )
 
@@ -1226,59 +1226,59 @@ def heat_livability(
     Emm_sk = 0.98 # [dimensionless] Emissivity of human skin
     
     #Estimations
-    Psa_kPa = Psa_kPa_from_TaC(tdb)  # [kPa] Saturated vapour pressure.
-    Pv_kPa = Pv_kPa_from_Psa_RH(Psa_kPa, rh)  # [kPa] Ambient vapour pressure.
+    Psa_kPa = Psa_kPa_from_TaC(tdb=tdb)  # [kPa] Saturated vapour pressure.
+    Pv_kPa = Pv_kPa_from_Psa_rh(Psa_kPa=Psa_kPa, rh=rh)  # [kPa] Ambient vapour pressure.
     
     # =============================================================================
     #  Metabolic Heat Flux (Hprod = M-W)	
     # =============================================================================
-    M_ref_W = MET_to_MetabolicRate_W_mass(1.5, mass) # [W] Reference metabolic power assuming 1.5 METs (~1.8 W·kg⁻¹).
+    M_ref_W = MET_to_MetabolicRate_W_mass(MET=1.5, mass=mass) # [W] Reference metabolic power assuming 1.5 METs (~1.8 W·kg⁻¹).
     W =  0 #no work done.						            		
     # =============================================================================
     # Dry Heat Loss from the Skin (C+R)		
     # =============================================================================
     hc_cof = hc_cof_from_Av(vr)  # [W·m⁻²·K⁻¹] Convective heat transfer coefficient.
-    hr_cof = hr_cof_from_radiant_features(tr, tsk_max, Emm_sk, f_eff)  # [W·m⁻²·K⁻¹] Linear radiative heat transfer coefficient.
+    hr_cof = hr_cof_from_radiant_features(tr=tr, tsk=tsk_max, Emm_sk=Emm_sk, f_eff=f_eff)  # [W·m⁻²·K⁻¹] Linear radiative heat transfer coefficient.
     h_cof = h_cof_from_hc_hr(hc_cof, hr_cof)  # [W·m⁻²·K⁻¹] Combined heat transfer coefficient.
-    t_o = to_from_hr_tr_hc_ta(hr_cof, tr, hc_cof, tdb)  # [°C] Operative temperature.
-    Dry_Heat_Loss = Dry_Heat_Loss_c_plus_r(tsk_max, t_o, Icl, h_cof, ad)  # [W] Dry heat loss by convection and radiation.
+    t_o = to_from_hr_tr_hc_ta(hr_cof=hr_cof, tr=tr, hc_cof=hc_cof, tdb=tdb)  # [°C] Operative temperature.
+    Dry_Heat_Loss = Dry_Heat_Loss_c_plus_r(tsk=tsk_max, t_o=t_o, Icl=Icl, h_cof=h_cof, ad=ad)  # [W] Dry heat loss by convection and radiation.
     # =============================================================================
     #  Heat Loss from Respiration (Cres+Eres)	
     # =============================================================================
-    Cres = Cres_from_M_Ta(M_ref_W, tdb, ad)  # [W] Respiratory convective heat loss.
-    Eres = Eres_from_M_Pa(M_ref_W, Pv_kPa, ad)  # [W] Respiratory evaporative heat loss.
+    Cres = Cres_from_M_Ta(M=M_ref_W, tdb=tdb, ad=ad)  # [W] Respiratory convective heat loss.
+    Eres = Eres_from_M_Pa(M=M_ref_W, Pv_kPa=Pv_kPa, ad=ad)  # [W] Respiratory evaporative heat loss.
     # =============================================================================
     # Estimation of Evaporation required and environmental possible
     # =============================================================================
     #  evaporation required for heat balance per unit area.
-    Ereq_aux = Ereq(M_ref_W, W, Dry_Heat_Loss, Cres, Eres)  # [W] Required evaporative heat loss for survivability.
+    Ereq_aux = Ereq(M=M_ref_W, W=W, Dry_Heat_Loss=Dry_Heat_Loss, Cres=Cres, Eres=Eres)  # [W] Required evaporative heat loss for survivability.
     # =============================================================================
     # Estimation  Byophisical (Env + clothing) and accouting wettedness(wettedness)
     # maximum evaporative heat loss
     # =============================================================================
-    Psk_s = Psa_kPa_from_TaC(tsk_max)  # [kPa] Saturated vapour pressure at the skin. Assumption of saturated water RH=100% at skin surface.
-    he_cof_aux = he_cof(hc_cof)  # [W·m⁻²·kPa⁻¹] Evaporative heat transfer coefficient.
+    Psk_s = Psa_kPa_from_TaC(tdb=tsk_max)  # [kPa] Saturated vapour pressure at the skin. Assumption of saturated water rh=100% at skin surface.
+    he_cof_aux = he_cof(hc_cof=hc_cof)  # [W·m⁻²·kPa⁻¹] Evaporative heat transfer coefficient.
     # Byophisical Emax (Env + clothing) 
-    Emax_env_aux = Emax_env(Psk_s, Pv_kPa, Re_cl, he_cof_aux, Icl, ad)  # [W] Maximum evaporative heat loss constrained by clothing.
+    Emax_env_aux = Emax_env(Psk_s=Psk_s, Pv_kPa=Pv_kPa, Re_cl=Re_cl, he_cof=he_cof_aux, Icl=Icl, ad=ad)  # [W] Maximum evaporative heat loss constrained by clothing.
     Emax_env_aux = np.maximum(Emax_env_aux, 0) #Most conditions are non-negative
     
     # Physiological Emax (Env + clothing + wettedness) 
-    Emax_wettedness_aux = Emax_wettedness(wmax, Psk_s, Pv_kPa, Re_cl, he_cof_aux, Icl, ad)  # [W] Maximum evaporative heat loss constrained by wettedness.
+    Emax_wettedness_aux = Emax_wettedness(wmax=wmax, Psk_s=Psk_s, Pv_kPa=Pv_kPa, Re_cl=Re_cl, he_cof=he_cof_aux, Icl=Icl, ad=ad)  # [W] Maximum evaporative heat loss constrained by wettedness.
     Emax_wettedness_aux = np.maximum(Emax_wettedness_aux, 0) #Most conditions are non-negative     
     # =============================================================================
     # Estimation of Sweat requirements and Emax constrained to the possible sweat rate
     # =============================================================================
     #Skin wettedness and sweating efficiency
-    wreq_surv = wreq_HSI_skin_wettedness(Ereq_aux, Emax_env_aux)  # [dimensionless] Required skin wettedness.
+    wreq_surv = wreq_HSI_skin_wettedness(Ereq=Ereq_aux, Emax_env=Emax_env_aux)  # [dimensionless] Required skin wettedness.
     r = Sweating_efficiency_r(wreq_surv)  # [dimensionless] Sweating efficiency.
     #SRreq_aux = SRreq(Ereq_aux, r, Lh_vap)  # [L·h⁻¹] Required sweat rate for heat balance. (commented bc is not output of this implementation)
     SRmax = np.ones(tdb.shape)* srmax_abs  # [L·h⁻¹] Maximum sweat rate from profile.
-    Emax_sweat_aux = Emax_sweat_rate(SRmax, Lh_vap, 1, r)  # [W] Maximum evaporative heat loss constrained by maximum sweat rate.
+    Emax_sweat_aux = Emax_sweat_rate(srmax=SRmax, Lh_vap=Lh_vap, density=1, r=r)  # [W] Maximum evaporative heat loss constrained by maximum sweat rate.
 
     # =============================================================================
     # Livability assessment
     # =============================================================================
-    Mmax_W, Mmax_MET = livability_Mmax(Ereq_aux, Emax_wettedness_aux, Emax_sweat_aux, Dry_Heat_Loss, Cres, Eres, mass) 
+    Mmax_W, Mmax_MET = livability_Mmax(Ereq=Ereq_aux, Emax_wettedness=Emax_wettedness_aux, Emax_sweat=Emax_sweat_aux, Dry_Heat_Loss=Dry_Heat_Loss, Cres=Cres, Eres=Eres, mass=mass) 
     
     # =============================================================================
     # Identification of non-livable exposures
