@@ -1,6 +1,19 @@
 Changelog
 =========
 
+Unreleased
+----------
+
+* ``pmv_ppd_ashrae`` no longer rounds the cooling effect to two decimals before it
+  subtracts it from ``tdb`` and ``tr``. At 27 °C, 50% RH, 1.2 met, 0.5 clo and
+  0.15 m/s, PMV before rounding goes from 0.6192 to 0.6181. The change is larger where
+  the cooling effect is above 0 but was rounded to 0, because PMV is now calculated at
+  0.1 m/s there instead of ``vr``: at 0.1371 m/s PMV goes from 0.60 to 0.69.
+  ``ankle_draft`` and ``vertical_tmp_grad_ppd`` use this PMV, so their results can
+  change for the same inputs. ``cooling_effect`` still returns a value rounded to two
+  decimals
+  (`#567 <https://github.com/pythermalcomfort/pythermalcomfort/pull/567>`_).
+
 4.9.1 (2026-12-16)
 ------------------
 
@@ -89,16 +102,6 @@ Changelog
   ``"Sandals/thongs"`` 0.02, ``"Net chair"`` 0.0 and ``"Wooden side arm chair"`` 0.0.
   Existing keys and values are unchanged
   (`#478 <https://github.com/pythermalcomfort/pythermalcomfort/issues/478>`_).
-* ``pmv_ppd_ashrae`` now calculates PMV at 0.1 m/s whenever ``vr`` is above 0.1 m/s,
-  and no longer rounds the cooling effect to two decimals first. Before, it used the
-  actual air speed while the cooling effect was 0, so at 27 °C, 50% RH, 1.2 met and
-  0.5 clo PMV was 0.60 at 0.137 m/s and 0.68 at 0.138 m/s. It is now 0.69 from 0.1 to
-  0.137 m/s and 0.68 at 0.138 m/s. Where the air speed warms the body instead of
-  cooling it, the function now subtracts a negative cooling effect: at 39.9 °C,
-  ``tr`` 10.5 °C, 1.99 m/s, 90% RH, 1.05 met and 0.05 clo PMV goes from 4.27 to
-  2.17. ``ankle_draft`` and ``vertical_tmp_grad_ppd`` use this PMV, so their results
-  change for the same inputs. ``cooling_effect`` is unchanged
-  (`#566 <https://github.com/pythermalcomfort/pythermalcomfort/issues/566>`_).
 * ``phs`` now returns NaN for a point where any input is NaN or infinite, and for
   inputs whose temperature loops do not converge, such as ``weight=1e-300``. Inputs
   that fail the existing range checks, such as ``weight=np.inf``, still raise
