@@ -78,6 +78,9 @@ def phs(
             standard-specific: 100 <= met [W/m2] <= 450 (about 1.72 to 7.74 met) in the
             2004 standard, and 56 <= met [W/m2] <= 250 (about 0.96 to 4.30 met) in the
             2023 standard. The function converts met to W/m2 with 1 met = 58.15 W/m2.
+            The water vapour partial pressure limit is also standard-specific:
+            0 <= p_a [kPa] <= 4.5 in the 2004 standard, and 0.5 <= p_a [kPa] <= 4.5 in
+            the 2023 standard.
 
     i_mst : float, optional
         Static moisture permeability index, [dimensionless]. Defaults to 0.38. Must be

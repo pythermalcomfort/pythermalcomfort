@@ -55,7 +55,7 @@ def humidex(
         result = humidex(tdb=[25, 30], rh=[50, 60])
         print(result.humidex)  # [28.2 38.6]
         print(result.discomfort)
-        # ['Little or no discomfort', 'Evident discomfort']
+        # ['Little or no discomfort' 'Evident discomfort']
     """
     # Validate inputs using the HumidexInputs class
     HumidexInputs(
