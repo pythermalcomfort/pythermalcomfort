@@ -142,3 +142,9 @@ def test_result_is_frozen() -> None:
     result = adaptive_en(tdb=25, tr=25, t_running_mean=20, v=0.1)
     with pytest.raises(dataclasses.FrozenInstanceError):
         result.tmp_cmf = 0.0
+
+
+def test_repr_matches_str() -> None:
+    """With repr=False, AutoStrMixin's aligned table is used for repr() too (#533)."""
+    result = adaptive_en(tdb=25, tr=25, t_running_mean=20, v=0.1)
+    assert repr(result) == str(result)
