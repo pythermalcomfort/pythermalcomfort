@@ -72,7 +72,16 @@ def adaptive_en(
 
         results = adaptive_en(tdb=25, tr=25, t_running_mean=20, v=0.1)
         print(results)
-        # AdaptiveEN(tmp_cmf=np.float64(25.4), acceptability_cat_i=array(1.), acceptability_cat_ii=array(1.), ...)
+        # ----------------------------
+        #          AdaptiveEN
+        # ----------------------------
+        # tmp_cmf               : 25.4
+        # acceptability_cat_i   : 1.00
+        # acceptability_cat_ii  : 1.00
+        # acceptability_cat_iii : 1.00
+        # tmp_cmf_cat_i_up      : 27.4
+        # ...
+        # tmp_cmf_cat_iii_low   : 20.4
 
         print(results.acceptability_cat_i)  # or print(results["acceptability_cat_i"])
         # 1.0
@@ -80,12 +89,12 @@ def adaptive_en(
 
         # For users who want to use the IP system, units="IP" or "ip" are both valid
         results = adaptive_en(tdb=77, tr=77, t_running_mean=68, v=0.3, units="IP")
-        print(results)
-        # AdaptiveEN(tmp_cmf=np.float64(77.7), acceptability_cat_i=array(1.), ...)
+        print(results.tmp_cmf)
+        # 77.7
 
         results = adaptive_en(tdb=25, tr=25, t_running_mean=9, v=0.1)
-        print(results)
-        # AdaptiveEN(tmp_cmf=np.float64(nan), acceptability_cat_i=array(nan), ...)
+        print(results.tmp_cmf, results.acceptability_cat_i)
+        # nan nan
         # The adaptive thermal comfort model can only be used
         # if the running mean temperature is between 10 °C and 30 °C.
     """
