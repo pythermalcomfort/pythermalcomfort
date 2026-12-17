@@ -278,3 +278,19 @@ class TestPmvPpd:
                 model=Models.ashrae_55_2023.value,
                 airspeed_control=False,
             )
+
+
+def test_pmv_uses_the_unrounded_cooling_effect() -> None:
+    """Test that PMV falls at every 0.001 m/s step once the cooling effect is above 0."""
+    pmv = pmv_ppd_ashrae(
+        tdb=27,
+        tr=27,
+        vr=np.round(np.arange(0.138, 0.30, 0.001), 3),
+        rh=50,
+        met=1.2,
+        clo=0.5,
+        model=Models.ashrae_55_2023.value,
+        round_output=False,
+    ).pmv
+    # a cooling effect rounded to two decimals repeats values here
+    assert (np.diff(pmv) < 0).all()

@@ -1,6 +1,19 @@
 Changelog
 =========
 
+Unreleased
+----------
+
+* ``pmv_ppd_ashrae`` no longer rounds the cooling effect to two decimals before it
+  subtracts it from ``tdb`` and ``tr``. At 27 °C, 50% RH, 1.2 met, 0.5 clo and
+  0.15 m/s, PMV before rounding goes from 0.6192 to 0.6181. The change is larger where
+  the cooling effect is above 0 but was rounded to 0, because PMV is now calculated at
+  0.1 m/s there instead of ``vr``: at 0.1371 m/s PMV goes from 0.60 to 0.69.
+  ``ankle_draft`` and ``vertical_tmp_grad_ppd`` use this PMV, so their results can
+  change for the same inputs. ``cooling_effect`` still returns a value rounded to two
+  decimals
+  (`#567 <https://github.com/pythermalcomfort/pythermalcomfort/pull/567>`_).
+
 4.9.1 (2026-12-16)
 ------------------
 

@@ -10,7 +10,7 @@ from pythermalcomfort._internal.validation import (
 from pythermalcomfort.classes_input import NumericInput, PMVPPDInputs
 from pythermalcomfort.classes_return import PMVPPDAshrae
 from pythermalcomfort.models._pmv_ppd_optimized import _pmv_ppd_optimized
-from pythermalcomfort.models.cooling_effect import cooling_effect
+from pythermalcomfort.models.cooling_effect import _cooling_effect_vectorised
 from pythermalcomfort.utilities import Models, Units, units_converter
 
 #: Thermal sensation of each PMV range. Bins include their upper edge.
@@ -195,7 +195,17 @@ def pmv_ppd_ashrae(
     # if v_r is higher than 0.1 follow methodology ASHRAE Appendix H, H3
     ce = np.where(
         vr > 0.1,
-        cooling_effect(tdb=tdb, tr=tr, vr=vr, rh=rh, met=met, clo=clo, wme=wme).ce,
+        # not cooling_effect(), which rounds to two decimals
+        _cooling_effect_vectorised(
+            tdb=tdb,
+            tr=tr,
+            still_air_threshold=0.1,
+            rh=rh,
+            met=met,
+            clo=clo,
+            wme=wme,
+            vr=vr,
+        ),
         0.0,
     )
 
