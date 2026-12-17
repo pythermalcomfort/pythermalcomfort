@@ -1,6 +1,19 @@
 Changelog
 =========
 
+Unreleased
+----------
+
+* ``AdaptiveEN``, the result of ``adaptive_en``, is now a frozen dataclass like every
+  other result class, so assigning to one of its fields raises
+  ``dataclasses.FrozenInstanceError``. Code that changed a field of the result in
+  place must now build a new value instead, for example with
+  ``dataclasses.replace``. ``repr()`` of the result now shows the default object
+  representation, as it does for the other results, while ``print()`` still shows
+  the aligned table. The examples in the ``adaptive_en`` docstring now show the
+  output that ``print()`` gives
+  (`#533 <https://github.com/pythermalcomfort/pythermalcomfort/issues/533>`_).
+
 4.9.1 (2026-12-16)
 ------------------
 

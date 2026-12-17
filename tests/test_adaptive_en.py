@@ -1,3 +1,5 @@
+import dataclasses
+
 import numpy as np
 import pytest
 
@@ -133,3 +135,10 @@ def test_acceptability_nan_for_nan_input(nan_input: str) -> None:
         result.acceptability_cat_iii,
     ):
         np.testing.assert_array_equal(flag, [1.0, np.nan])
+
+
+def test_result_is_frozen() -> None:
+    """AdaptiveEN is frozen like every other result class (#533)."""
+    result = adaptive_en(tdb=25, tr=25, t_running_mean=20, v=0.1)
+    with pytest.raises(dataclasses.FrozenInstanceError):
+        result.tmp_cmf = 0.0
