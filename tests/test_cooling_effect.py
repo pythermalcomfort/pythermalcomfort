@@ -82,3 +82,10 @@ def test_cooling_effect(get_test_url, retrieve_data) -> None:
         result = cooling_effect(**inputs)
 
         validate_result(result, outputs, tolerance)
+
+
+def test_cooling_effect_is_zero_when_the_air_warms_the_body() -> None:
+    """Test that the negative value pmv_ppd_ashrae uses is not returned here."""
+    with pytest.warns(UserWarning, match="Cooling effect could not be calculated"):
+        result = cooling_effect(tdb=39.9, tr=10.5, vr=1.99, rh=90, met=1.05, clo=0.05)
+    assert result.ce == 0
