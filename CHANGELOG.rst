@@ -10,8 +10,11 @@ Unreleased
   place must now build a new value instead, for example with
   ``dataclasses.replace``. ``repr()`` of the result now shows the default object
   representation, as it does for the other results, while ``print()`` still shows
-  the aligned table. The examples in the ``adaptive_en`` docstring now show the
-  output that ``print()`` gives
+  the aligned table. The examples in the ``adaptive_en``, ``adaptive_ashrae`` and
+  ``ankle_draft`` docstrings showed a ``print()`` output these functions never give,
+  and now show the real output. The ``adaptive_ashrae`` example also gave its
+  running mean temperature limit as only "higher than 10 °C", and now gives the
+  range the code checks, 10 °C to 33.5 °C
   (`#533 <https://github.com/pythermalcomfort/pythermalcomfort/issues/533>`_).
 
 4.9.1 (2026-12-16)
