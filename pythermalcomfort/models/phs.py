@@ -73,10 +73,14 @@ def phs(
             function returns nan. If False returns values even if input values are
             outside the applicability limits of the model.
 
-            The 7933 limits are 15 < tdb [°C] < 50, 0 < (tr - tdb) [°C] < 60,
-            0 < vr [m/s] < 3, and 0.1 < clo [clo] < 1. The metabolic rate limit is
-            standard-specific: 1.7 < met [met] < 7.5 (100-450 W/m2) in the 2004
-            standard, and 0.96 < met [met] < 4.3 (56-250 W/m2) in the 2023 standard.
+            The 7933 limits are 15 <= tdb [°C] <= 50, 0 <= (tr - tdb) [°C] <= 60,
+            0 <= v [m/s] <= 3, and 0.1 <= clo [clo] <= 1. The metabolic rate limit is
+            standard-specific: 100 <= met [W/m2] <= 450 (about 1.72 to 7.74 met) in the
+            2004 standard, and 56 <= met [W/m2] <= 250 (about 0.96 to 4.30 met) in the
+            2023 standard. The function converts met to W/m2 with 1 met = 58.15 W/m2.
+            The water vapour partial pressure limit is also standard-specific:
+            0 <= p_a [kPa] <= 4.5 in the 2004 standard, and 0.5 <= p_a [kPa] <= 4.5 in
+            the 2023 standard.
 
     i_mst : float, optional
         Static moisture permeability index, [dimensionless]. Defaults to 0.38. Must be
@@ -105,11 +109,13 @@ def phs(
     t_cr : float, optional
         Mean core temperature when worker starts working, [°C]. Defaults to 36.8.
     t_re : float, optional
-        Mean rectal temperature when worker starts working, [°C]. If False in the 2004 standard,
-        then t_re = t_cr, whereas in the 2023 standard t_re = 36.8 °C
+        Mean rectal temperature when worker starts working, [°C]. If omitted, it is
+        t_cr in the 2004 standard and 36.8 °C in the 2023 standard. Passing None
+        explicitly sets it to t_cr in both standards.
     t_cr_eq : float, optional
-        Mean core temperature as a function of met when worker starts working, [°C]. If False in the 2004
-        standard, then t_cr_eq = t_cr, whereas in the 2023 standard t_cr_eq = 36.8 °C.
+        Mean core temperature as a function of met when worker starts working, [°C]. If
+        omitted, it is t_cr in the 2004 standard and 36.8 °C in the 2023 standard.
+        Passing None explicitly sets it to t_cr in both standards.
     t_sk_t_cr_wg : float, optional
         Initial weighting fraction for skin/core temperature coupling, dimensionless.
     sweat_rate_watt : float, optional
@@ -176,7 +182,7 @@ def phs(
             round_output=False,
             duration=60,
         )
-        print(result.t_re)  # 37.8
+        print(result.t_re.round(1))  # 37.8
         # second simulation - using previous results as initial values
         # NOTE: when chaining runs, prefer round_output=False to avoid rounding drift.
         result = phs(
@@ -198,7 +204,7 @@ def phs(
             sweat_rate_watt=result.sweat_rate_watt,
             evap_load_wm2_min=result.evap_load_wm2_min,
         )
-        print(result.t_re)  # 38.5
+        print(result.t_re.round(1))  # 38.5
     """
     if model not in [Models.iso_7933_2004.value, Models.iso_7933_2023.value]:
         error_msg = (

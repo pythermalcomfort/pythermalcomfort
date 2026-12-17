@@ -33,7 +33,7 @@ def cooling_effect(
     units: Literal["SI", "IP"] = Units.SI.value,
 ) -> CE:
     """Return the value of the Cooling Effect (`CE`_) calculated in compliance with the
-    ASHRAE 55 2020 Standard [55ASHRAE2023]_. The `CE`_ of the elevated air speed is the
+    ASHRAE 55-2023 Standard [55ASHRAE2023]_. The `CE`_ of the elevated air speed is the
     value that, when subtracted equally from both the average air temperature and the
     mean radiant temperature, yields the same `SET`_ under still air as in the first
     `SET`_ calculation under elevated air speed. The cooling effect is calculated only
@@ -87,8 +87,8 @@ def cooling_effect(
     Returns
     -------
     CE
-        A dataclass containing the Cooling Effect value. See :py:class:`~pythermalcomfort.classes_return.CoolingEffect` for more details.
-        To access the `ce` value, use the `ce` attribute of the returned `CoolingEffect` instance, e.g., `result.ce`.
+        A dataclass containing the Cooling Effect value. See :py:class:`~pythermalcomfort.classes_return.CE` for more details.
+        To access the `ce` value, use the `ce` attribute of the returned `CE` instance, e.g., `result.ce`.
 
     Notes
     -----
@@ -114,9 +114,9 @@ def cooling_effect(
             clo=[0.5, 0.6],
             units="IP",
         )
-        print(result.ce)  # [0, 3.95]
+        print(result.ce)  # [0.  3.9]
     """
-    # Validate inputs using the CoolingEffectInputs class
+    # Validate inputs using the CEInputs class
     CEInputs(
         tdb=tdb,
         tr=tr,
