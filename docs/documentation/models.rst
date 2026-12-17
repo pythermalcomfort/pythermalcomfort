@@ -166,6 +166,32 @@ Heat Index (HI) Schoen (2005)
     :noindex:
     :members:
 
+HEAT-Lim
+--------
+
+Survivability
+~~~~~~~~~~~~~
+
+.. autofunction:: pythermalcomfort.models.heat_lim.heat_survivability
+
+.. autoclass:: pythermalcomfort.classes_return.HEATLimSurvivability
+    :members:
+
+Livability
+~~~~~~~~~~
+
+.. autofunction:: pythermalcomfort.models.heat_lim.heat_livability
+
+.. autoclass:: pythermalcomfort.classes_return.HEATLimLivability
+    :members:
+
+Personal profiles
+~~~~~~~~~~~~~~~~~
+
+.. autoclass:: pythermalcomfort.models.heat_lim.Profiles
+    :members:
+
+    
 Humidex
 -------
 

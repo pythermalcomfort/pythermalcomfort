@@ -1,0 +1,162 @@
+{
+  "information": {
+    "version": "3.0.0",
+    "license": "MIT",
+    "source": "HEAT-Lim V3 canonical implementation: model/HEATLim_V3.py",
+    "generator": "tests/generate_reference_json.py",
+    "summary": "Compact named reference cases for split survivability and livability functions.",
+    "status": "provisional; review after confirming default-profile parameters"
+  },
+  "tolerance": {
+    "survive6H": 0,
+    "survive3H": 0,
+    "flag_survivability_6H": 0,
+    "flag_survivability_3H": 0,
+    "UHS_1p5MET": 0,
+    "Mmax": 1e-06,
+    "Mmax_W": 1e-06
+  },
+  "data": [
+    {
+      "name": "typical_survivable_young",
+      "description": "Typical survivable conditions",
+      "inputs": {
+        "tdb": 30,
+        "tr": 30,
+        "rh": 30,
+        "vr": 1.0,
+        "profile": {
+          "type": "predefined",
+          "name": "YOUNG_ADULT"
+        }
+      },
+      "outputs": {
+        "heat_survivability()": {
+          "survive6H": true,
+          "survive3H": true,
+          "flag_survivability_6H": 1,
+          "flag_survivability_3H": 1
+        },
+        "heat_livability()": {
+          "UHS_1p5MET": false,
+          "Mmax": 6.119963517501513,
+          "Mmax_W": 445.3301612853291
+        }
+      }
+    },
+    {
+      "name": "near_survivability_threshold_older",
+      "description": "Near survivability threshold with high radiant exposure; not livable at 1.5 MET, but survivable for the assessed exposure durations",
+      "inputs": {
+        "tdb": 35,
+        "tr": 65,
+        "rh": 30,
+        "vr": 1.0,
+        "profile": {
+          "type": "predefined",
+          "name": "OLDER_ADULT"
+        }
+      },
+      "outputs": {
+        "heat_survivability()": {
+          "survive6H": true,
+          "survive3H": true,
+          "flag_survivability_6H": 1,
+          "flag_survivability_3H": 1
+        },
+        "heat_livability()": {
+          "UHS_1p5MET": true,
+          "Mmax": null,
+          "Mmax_W": null
+        }
+      }
+    },
+    {
+      "name": "near_livable_threshold_older",
+      "description": "Livable close to 1.5 MET and survivable for the assessed exposure durations",
+      "inputs": {
+        "tdb": 43,
+        "tr": 43,
+        "rh": 20,
+        "vr": 1.0,
+        "profile": {
+          "type": "predefined",
+          "name": "OLDER_ADULT"
+        }
+      },
+      "outputs": {
+        "heat_survivability()": {
+          "survive6H": true,
+          "survive3H": true,
+          "flag_survivability_6H": 1,
+          "flag_survivability_3H": 1
+        },
+        "heat_livability()": {
+          "UHS_1p5MET": false,
+          "Mmax": 1.8359844520003596,
+          "Mmax_W": 133.59871342181978
+        }
+      }
+    },
+    {
+      "name": "non_survivable_young",
+      "description": "Non-survivable conditions for a young-adult profile; maximum sweat production is insufficient",
+      "inputs": {
+        "tdb": 45,
+        "tr": 65,
+        "rh": 35,
+        "vr": 1.0,
+        "profile": {
+          "type": "predefined",
+          "name": "YOUNG_ADULT"
+        }
+      },
+      "outputs": {
+        "heat_survivability()": {
+          "survive6H": false,
+          "survive3H": false,
+          "flag_survivability_6H": 4,
+          "flag_survivability_3H": 4
+        },
+        "heat_livability()": {
+          "UHS_1p5MET": true,
+          "Mmax": null,
+          "Mmax_W": null
+        }
+      }
+    },
+    {
+      "name": "custom_young_adult_bmi22",
+      "description": "Custom young-adult profile with BMI 22 in a hot-dry environment and elevated radiant exposure",
+      "inputs": {
+        "tdb": 38,
+        "tr": 45,
+        "rh": 20,
+        "vr": 0.8,
+        "profile": {
+          "type": "custom",
+          "mass": 56.3,
+          "height": 1.6,
+          "f_eff": 0.73,
+          "Icl": 0.36,
+          "Re_cl": 0.01,
+          "wmax": 0.75,
+          "srmax": 0.41
+        }
+      },
+      "outputs": {
+        "heat_survivability()": {
+          "survive6H": true,
+          "survive3H": true,
+          "flag_survivability_6H": 1,
+          "flag_survivability_3H": 1
+        },
+        "heat_livability()": {
+          "UHS_1p5MET": false,
+          "Mmax": 3.939508084218566,
+          "Mmax_W": 263.7134288132498
+        }
+      }
+    }
+  ]
+}

@@ -9,6 +9,7 @@ from .esi import esi
 from .heat_index_lu import heat_index_lu
 from .heat_index_rothfusz import heat_index_rothfusz
 from .heat_index_schoen import heat_index_schoen
+from .heat_lim import heat_livability, heat_survivability
 from .humidex import humidex
 from .ireq import ireq
 from .jos3 import JOS3
@@ -53,6 +54,8 @@ __all__ = [
     "heat_index_lu",
     "heat_index_rothfusz",
     "heat_index_schoen",
+    "heat_livability",
+    "heat_survivability",
     "humidex",
     "ireq",
     "net",

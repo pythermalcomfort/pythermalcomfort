@@ -1,6 +1,16 @@
 Changelog
 =========
 
+Unreleased
+------------------
+* Added the ASU-USYD HEAT-Lim V3 model, with independent
+  ``heat_survivability`` and ``heat_livability`` functions for assessing
+  3- and 6-hour heat survivability and livability through maximum
+  sustainable metabolic rate estimates (``Mmax``) and heat stress
+  compensability at 1.5 METs (``UHS_1p5MET``), respectively.
+  Both functions support predefined young and older adult profiles
+  and custom personal profiles.
+
 4.9.1 (2026-12-16)
 ------------------
 

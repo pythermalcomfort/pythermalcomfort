@@ -1136,3 +1136,64 @@ class IREQ(AutoStrMixin):
     icl_neutral: npt.ArrayLike
     dle_min: str | float | np.ndarray
     dle_neutral: str | float | np.ndarray
+
+
+@dataclass(frozen=True, repr=False)
+class HEATLimSurvivability(AutoStrMixin):
+    """Dataclass to represent the HEAT-Lim survivability assessment.
+
+    Attributes
+    ----------
+    survive6H : float or array-like of float
+        Survivability outcome for a 6-hour constant heat exposure.
+        1.0 indicates survivable conditions and 0.0 indicates
+        non-survivable conditions.
+    survive3H : float or array-like of float
+        Survivability outcome for a 3-hour constant heat exposure.
+        1.0 indicates survivable conditions and 0.0 indicates
+        non-survivable conditions.
+    flag_survivability_6H : int or array-like of int
+        Categorical flag describing the physiological mechanism
+        limiting survivability for a 6-hour exposure.
+    flag_survivability_3H : int or array-like of int
+        Categorical flag describing the physiological mechanism
+        limiting survivability for a 3-hour exposure.
+
+    Notes
+    -----
+    Further information on survivability categories and their
+    physiological interpretation is available in the
+    `official HEAT-Lim repository
+    <https://github.com/Heat-Futures-Laboratory/HEAT-Lim>`_.
+    """
+
+    survive6H: NumericInput
+    survive3H: NumericInput
+    flag_survivability_6H: int | np.ndarray
+    flag_survivability_3H: int | np.ndarray
+
+
+@dataclass(frozen=True, repr=False)
+class HEATLimLivability(AutoStrMixin):
+    """Dataclass to represent the HEAT-Lim livability assessment.
+
+    Attributes
+    ----------
+    UHS_1p5MET : float or array-like of float
+        Uncompensable heat stress status at the reference metabolic
+        rate of 1.5 METs. A value of 1.0 indicates uncompensable
+        heat stress, while 0.0 indicates compensable heat stress.
+    Mmax : float or array-like of float
+        Maximum safe metabolic rate that can be sustained without a positive rate of body heat storage (`S = 0`) under the specified environmental and personal conditions, translated into level of physical activity in [MET, young adults].
+        Thus allowing safe, sustained work, and play for an extended period with no uncontrolled core temperature rises (i.e., compensable heat stress). `Mmax` is reported from 1.5 to 10 METs.
+
+    Mmax_W : float or array-like of float
+        Maximum sustainable metabolic heat production under the prevailing conditions, expressed in absolute units (W),
+        before conversion to Mmax in METs (i.e., compensable heat stress). Thus allowing safe, sustained work, and play for an extended period with no uncontrolled core temperature rises.
+
+        This estimate is not capped at 10 METs, therefore high values are obtained upon cold conditions.
+    """
+
+    UHS_1p5MET: NumericInput
+    Mmax: NumericInput
+    Mmax_W: NumericInput
