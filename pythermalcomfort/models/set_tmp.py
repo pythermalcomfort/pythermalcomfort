@@ -1,8 +1,9 @@
 from __future__ import annotations
 
+import warnings
+
 import numpy as np
 
-from pythermalcomfort._internal.ashrae55 import _check_ashrae55_compliance
 from pythermalcomfort.classes_input import NumericInput, SETInputs
 from pythermalcomfort.classes_return import SET
 from pythermalcomfort.models.two_nodes_gagge import two_nodes_gagge
@@ -20,7 +21,7 @@ def set_tmp(
     body_surface_area: NumericInput = 1.8258,
     p_atm: NumericInput = 101325,
     position: str = Postures.standing.value,
-    limit_inputs: bool = True,
+    limit_inputs: bool | None = None,
     round_output: bool = True,
     calculate_ce: bool = False,
 ) -> SET:
@@ -61,21 +62,43 @@ def set_tmp(
     position : str, optional
         Select either "sitting" or "standing". Defaults to "standing".
     limit_inputs : bool, optional
-        If True, limits the inputs to the standard applicability limits. Defaults to True.
+        Deprecated, and has no effect. Passing it emits a ``DeprecationWarning``. It
+        will be removed in version 4.11 or 5.0, whichever is released first.
 
         .. note::
-            By default, if the inputs are outside the standard applicability limits the
-            function returns nan. If False returns values regardless of the input values.
-            The limits are 10 < tdb [°C] < 40, 10 < tr [°C] < 40,
-            0 < v [m/s] < 2, 1 < met [met] < 4, and 0 < clo [clo] < 1.5.
+            In version 4.8.1 and earlier, ``limit_inputs=True`` (the default)
+            returned NaN outside 10 <= tdb [°C] <= 40, 10 <= tr [°C] <= 40,
+            0 <= v [m/s] <= 2, 1 <= met [met] <= 4 and 0 <= clo [clo] <= 1.5. These ranges are the sensor
+            measurement ranges of ASHRAE 55 Table 7-1 and the scope of that standard,
+            not limits of the SET model, so they were removed (`#580
+            <https://github.com/pythermalcomfort/pythermalcomfort/issues/580>`_).
     round_output : bool, optional
         If True, rounds output value. If False, it does not round it. Defaults to True.
 
     Returns
     -------
     SET
-        A dataclass containing the Standard Effective Temperature. See :py:class:`~pythermalcomfort.classes_return.SetTmp` for more details.
-        To access the `set` value, use the corresponding attribute of the returned `SetTmp` instance, e.g., `result.set`.
+        A dataclass containing the Standard Effective Temperature. See :py:class:`~pythermalcomfort.classes_return.SET` for more details.
+        To access the `set` value, use the corresponding attribute of the returned `SET` instance, e.g., `result.set`.
+
+    Notes
+    -----
+    SET comes from the two-node model of Gagge et al. (1986) [Gagge1986]_, which the
+    authors presented for hot or cold, dry or humid environments, at rest and during
+    exercise. This function does not restrict inputs to the ASHRAE 55 ranges, so it
+    can be used outdoors. For outdoor use:
+
+    * `tr` must include absorbed short-wave solar radiation, because the model has no
+      separate solar input. Derive it from a globe temperature with
+      :py:func:`pythermalcomfort.environment.mean_radiant_tmp`, or estimate it with a
+      radiation model.
+    * The model simulates 60 minutes of exposure, starting from a thermally neutral
+      person. SET describes the state after that hour, not after a longer exposure.
+    * The model has no upper limit on body temperature. Under extreme heat loads it
+      returns core temperatures that no person would survive, for example 47.8 °C at
+      ``tdb=50, tr=90, v=0.1, rh=90, met=4, clo=0.5``. Check `t_core` from
+      :py:func:`pythermalcomfort.models.two_nodes_gagge.two_nodes_gagge` before
+      interpreting SET in such conditions.
 
     Examples
     --------
@@ -89,6 +112,17 @@ def set_tmp(
         result = set_tmp(tdb=[25, 25], tr=25, v=0.1, rh=50, met=1.2, clo=0.5)
         print(result.set)  # [24.3, 24.3]
     """
+    if limit_inputs is not None:
+        warnings.warn(
+            "The 'limit_inputs' argument of set_tmp is deprecated and has no effect. "
+            "set_tmp no longer returns NaN outside the ASHRAE 55 ranges, because they "
+            "are not limits of the SET model (see issue #580). Remove the argument "
+            "from your call: it will be removed in version 4.11 or 5.0, whichever "
+            "is released first.",
+            DeprecationWarning,
+            stacklevel=2,
+        )
+
     tdb = np.asarray(tdb)
     tr = np.asarray(tr)
     v = np.asarray(v)
@@ -97,7 +131,7 @@ def set_tmp(
     clo = np.asarray(clo)
     wme = np.asarray(wme)
 
-    # Validate inputs using the SetTmpInputs class
+    # Validate inputs using the SETInputs class
     SETInputs(
         tdb=tdb,
         tr=tr,
@@ -109,7 +143,6 @@ def set_tmp(
         body_surface_area=body_surface_area,
         p_atm=p_atm,
         position=position,
-        limit_inputs=limit_inputs,
     )
 
     set_array = two_nodes_gagge(
@@ -126,29 +159,6 @@ def set_tmp(
         calculate_ce=calculate_ce,
         round_output=False,
     ).set
-
-    if limit_inputs:
-        (
-            tdb_valid,
-            tr_valid,
-            v_valid,
-            met_valid,
-            clo_valid,
-        ) = _check_ashrae55_compliance(
-            tdb=tdb,
-            tr=tr,
-            v=v,
-            met=met,
-            clo=clo,
-        )
-        all_valid = ~(
-            np.isnan(tdb_valid)
-            | np.isnan(tr_valid)
-            | np.isnan(v_valid)
-            | np.isnan(met_valid)
-            | np.isnan(clo_valid)
-        )
-        set_array = np.where(all_valid, set_array, np.nan)
 
     if round_output:
         set_array = np.around(set_array, 1)

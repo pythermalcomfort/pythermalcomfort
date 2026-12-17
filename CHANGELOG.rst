@@ -10,6 +10,71 @@ Unreleased
   at 1.5 MET (``UHS_1p5MET``), respectively. Both functions support predefined young
   and older adult profiles and custom personal profiles.
 
+4.9.1 (2026-12-16)
+------------------
+
+* With the default ``limit_inputs=True``, ``ankle_draft`` and ``vertical_tmp_grad_ppd``
+  now return NaN when the average air speed is above 0.1 m/s (20 fpm), instead of
+  when ``vr`` is above 0.2 m/s (40 fpm), and ``ankle_draft`` raises ``ValueError``
+  when every value is above it. With ``limit_inputs=False`` they skip this check.
+  ASHRAE 55-2023 applies the ankle draft and vertical gradient limits only in still
+  air, because above an average air speed of 0.1 m/s it uses the elevated air speed
+  method (Sections 5.3.5.3 and 5.3.5.4, exceptions, and Normative Appendix D1).
+  0.2 m/s was the 2020 threshold. The functions take the relative air speed ``vr``,
+  so they compare ``vr``, rounded to 3 decimals as ``v_relative`` rounds, with
+  ``v_relative(v=0.1, met=met)``. At 1.2 met they accept ``vr`` up to 0.16 m/s.
+  ``ankle_draft`` also returned a value for a ``vr`` above the limit when another
+  element of the same array was within it, and now returns NaN for that element. The
+  warning for such values now names ``vr`` instead of the internal name ``v_limited``
+  (`#588 <https://github.com/pythermalcomfort/pythermalcomfort/issues/588>`_).
+
+* Docstring fixes found while reviewing the release. ``phs`` now gives its metabolic
+  rate limits in W/m2 with correctly rounded met values (for example 0.96, not 0.97,
+  met for 56 W/m2), and says that passing ``t_re=None`` or ``t_cr_eq=None`` gives
+  ``t_cr`` in both standards, while omitting them gives 36.8 °C in the 2023 standard.
+  ``pmv_e`` now says it checks the ISO 7730 limits again after lowering ``met``, so
+  a ``met`` within the limits can still give NaN
+  (`#591 <https://github.com/pythermalcomfort/pythermalcomfort/pull/591>`_).
+
+* Corrected docstrings and code comments: class names that do not exist, applicability
+  limits written as open intervals although both bounds are included, examples whose
+  shown outputs differ from what the calls return, and wrong units, defaults and
+  wording. The limit notes of ``adaptive_ashrae``, ``pmv_ppd_ashrae``,
+  ``ankle_draft`` and ``vertical_tmp_grad_ppd`` now say which edition and section of
+  ASHRAE 55 each limit comes from. Most come from the 2023 edition, but the 1 met
+  lower limit is from the 2020 edition.
+  No code changed
+  (`#528 <https://github.com/pythermalcomfort/pythermalcomfort/issues/528>`_,
+  `#529 <https://github.com/pythermalcomfort/pythermalcomfort/issues/529>`_,
+  `#530 <https://github.com/pythermalcomfort/pythermalcomfort/issues/530>`_,
+  `#531 <https://github.com/pythermalcomfort/pythermalcomfort/issues/531>`_,
+  `#532 <https://github.com/pythermalcomfort/pythermalcomfort/issues/532>`_).
+
+4.9.0 (2026-12-15)
+------------------
+
+* ``set_tmp`` no longer returns NaN outside 10-40 °C for ``tdb`` and ``tr``, above
+  2 m/s for ``v``, or outside 1-4 met and 0-1.5 clo. These ranges are the sensor
+  measurement ranges of ASHRAE 55-2023 Table 7-1 and the scope of that standard, not
+  limits of the SET model, and they made SET NaN outdoors in the sun. ``set_tmp`` now
+  returns the same SET as ``two_nodes_gagge``. Its ``limit_inputs`` argument is
+  deprecated, has no effect, and emits a ``DeprecationWarning`` when passed. It will
+  be removed in version 4.11 or 5.0, whichever is released first
+  (`#582 <https://github.com/pythermalcomfort/pythermalcomfort/issues/582>`_). The
+  ``set_tmp`` and ``two_nodes_gagge`` docstrings now explain outdoor use
+  (`#580 <https://github.com/pythermalcomfort/pythermalcomfort/issues/580>`_).
+
+* Added a ``round_output`` argument to ``sports_heat_stress_risk``. It defaults to
+  ``True``, which leaves results unchanged. With ``False`` the thresholds, the risk
+  level and the temperature where the extreme level starts are not rounded
+  (`#568 <https://github.com/pythermalcomfort/pythermalcomfort/issues/568>`_).
+* Added the ASU-USYD HEAT-Lim V3 model, with independent
+  ``heat_survivability`` and ``heat_livability`` functions for assessing
+  3- and 6-hour heat survivability and livability through maximum
+  sustainable metabolic rate estimates (``Mmax``) and heat stress compensability 
+  at 1.5 MET (``UHS_1p5MET``), respectively. Both functions support predefined young
+  and older adult profiles and custom personal profiles.
+
 * Avoid division by zero in the PHS radiative heat transfer coefficient when
   clothing and radiant temperatures are equal. This also fixes threshold searches
   in ``sports_heat_stress_risk``
@@ -40,7 +105,9 @@ Unreleased
   Existing keys and values are unchanged
   (`#478 <https://github.com/pythermalcomfort/pythermalcomfort/issues/478>`_).
 * ``phs`` now returns NaN for a point where any input is NaN or infinite, and for
-  inputs whose temperature loops do not converge, such as ``weight=1e-300``. Before,
+  inputs whose temperature loops do not converge, such as ``weight=1e-300``. Inputs
+  that fail the existing range checks, such as ``weight=np.inf``, still raise
+  ``ValueError``. Before,
   the call never returned, and in an array call one such point stopped every point
   from returning
   (`#524 <https://github.com/pythermalcomfort/pythermalcomfort/issues/524>`_).
