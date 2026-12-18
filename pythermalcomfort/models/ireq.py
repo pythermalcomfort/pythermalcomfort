@@ -37,7 +37,9 @@ def ireq(
     tr : float or list of floats
         Mean radiant temperature, [°C].
     vr : float or list of floats
-        Relative air speed, [m/s].
+        Relative air speed, [m/s]. Supply this value without the activity
+        adjustment from ``v_relative``. The model accounts for body movement
+        separately through ``walk_sp``.
     rh : float or list of floats
         Relative humidity, [%].
     met : float or list of floats
