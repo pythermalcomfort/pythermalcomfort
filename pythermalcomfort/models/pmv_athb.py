@@ -69,7 +69,7 @@ def pmv_athb(
 
         # calculate the predicted mean vote (PMV) using the Adaptive Thermal Heat Balance model
         results = pmv_athb(tdb=25, tr=25, vr=0.1, rh=50, met=1.2, t_running_mean=20)
-        print(results.athb_pmv)  # returns the PMV value
+        print(results.athb_pmv)  # 0.206
 
         # for multiple points
         results = pmv_athb(
@@ -80,7 +80,7 @@ def pmv_athb(
             met=[1.2, 1.2, 1.2],
             t_running_mean=[20, 20, 20],
         )
-        print(results.athb_pmv)
+        print(results.athb_pmv)  # [0.206 0.206 0.206]
     """
     # Validate inputs using the ATHBInputs class
     ATHBInputs(tdb=tdb, tr=tr, vr=vr, rh=rh, met=met, t_running_mean=t_running_mean)

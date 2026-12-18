@@ -16,7 +16,7 @@ def psy_ta_rh(
     rh: NumericInput,
     p_atm: float = 101325,
 ) -> PsychrometricValues:
-    """Calculate psychrometric values of air based on dry bulb air temperature and
+    r"""Calculate psychrometric values of air based on dry bulb air temperature and
     relative humidity.
 
     For more accurate results we recommend the use of the Python

@@ -20,7 +20,7 @@ def clo_dynamic_iso(
     """Estimates the dynamic intrinsic clothing insulation (I :sub:`cl,r`).
 
     The activity as well as the air speed modify the insulation characteristics of the
-    clothing. Consequently, ISO 7730 states that (I :sub:`cl,`) shall be corrected
+    clothing. Consequently, ISO 7730 states that (I :sub:`cl`) shall be corrected
     [7730ISO2005]_ [7730ISO2025]_. Both editions of ISO 7730 give the correction
     equations in their (informative) Annex C, adapted from the ISO 9920:2007 standard
     [ISO9920]_, which is what we have implemented here.
