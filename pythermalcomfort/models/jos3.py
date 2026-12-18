@@ -90,9 +90,9 @@ class JOS3:
     bsa : numpy.ndarray
         Body surface area.
     r_t : numpy.ndarray
-        Radiative heat transfer coefficient.
+        Dry heat resistances between skin and ambience.
     r_et : numpy.ndarray
-        Evaporative heat transfer coefficient.
+        Evaporative heat resistances between skin and ambience.
     w : numpy.ndarray
         Skin wettedness.
     w_mean : float

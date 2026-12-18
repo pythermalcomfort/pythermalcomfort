@@ -31,7 +31,7 @@ def clo_total_insulation(
     (`I`:sub:`T`) < 2.0 clo), nude (`I`:sub:`cl` = 0 clo), and if the person is clothed
     in very light clothing (`I`:sub:`cl` < 0.6 clo). Here we have not implemented the
     equation for high clothing (`I`:sub:`T` > 2.0 clo). Hence the applicability of this
-    function is limited to 0 clo < (`I`:sub:`T`) < 2.0 clo). You can find all the inputs
+    function is limited to 0 clo < (`I`:sub:`T`) < 2.0 clo. You can find all the inputs
     required in this function in the ISO 9920:2009 standard [ISO9920]_ Annex A.
 
     Parameters
