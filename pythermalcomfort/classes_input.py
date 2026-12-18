@@ -51,9 +51,11 @@ class BaseInputs:
     """Base inputs with metadata-driven validation."""
 
     a_coefficient: float | int = field(default=None, metadata={"types": (float, int)})
+    acclimation_days: NumericInput = numeric_field()
     age: NumericInput = numeric_field()
     airspeed_control: bool = field(default=True, metadata={"is_bool": True})
     asw: NumericInput = numeric_field()
+    body_fat: NumericInput = numeric_field()
     body_surface_area: NumericInput = numeric_field(1.8258)
     clo: NumericInput = numeric_field()
     d: NumericInput = numeric_field(0)
@@ -83,9 +85,11 @@ class BaseInputs:
     sol_radiation_dir: NumericInput = numeric_field()
     sol_radiation_global: NumericInput = numeric_field()
     sol_transmittance: NumericInput = numeric_field()
+    t_core_initial: NumericInput = numeric_field()
     t_re: NumericInput = numeric_field()
     t_running_mean: NumericInput = numeric_field()
     t_sk: NumericInput = numeric_field()
+    t_skin_initial: NumericInput = numeric_field()
     tdb: NumericInput = numeric_field()
     tg: NumericInput = numeric_field()
     thickness_quilt: NumericInput = numeric_field()
@@ -98,6 +102,7 @@ class BaseInputs:
     v_z1: NumericInput = numeric_field()
     vapor_pressure: NumericInput = numeric_field()
     vertical_tmp_grad: NumericInput = numeric_field()
+    vo2_max: NumericInput = numeric_field()
     vr: NumericInput = numeric_field()
     w_max: NumericInput = numeric_field()
     wbgt: NumericInput = numeric_field()
@@ -768,6 +773,131 @@ class GaggeTwoNodesJiInputs(BaseInputs):
             p_atm=p_atm,
             position=position,
         )
+
+
+@dataclass
+class HavenithTwoNodesInputs(BaseInputs):
+    """Input class for the Havenith individualized two-node model.
+
+    This class validates the inputs of
+    :py:func:`~pythermalcomfort.models.two_nodes_havenith.two_nodes_havenith`. A NaN
+    is accepted, and the model returns NaN for that point. An infinite value, or a
+    value that is physically impossible, raises ``ValueError``.
+    """
+
+    def __init__(
+        self,
+        tdb,
+        tr,
+        v,
+        rh,
+        met,
+        clo,
+        wme,
+        weight,
+        height,
+        body_fat,
+        age,
+        sex,
+        vo2_max,
+        acclimation_days,
+        duration,
+        body_surface_area,
+        p_atm,
+        position,
+        w_max,
+        t_core_initial,
+        t_skin_initial,
+        round_output,
+    ):
+        # Initialize with only required fields, setting others to None
+        super().__init__(
+            tdb=tdb,
+            tr=tr,
+            v=v,
+            rh=rh,
+            met=met,
+            clo=clo,
+            wme=wme,
+            weight=weight,
+            height=height,
+            body_fat=body_fat,
+            age=age,
+            sex=sex,
+            vo2_max=vo2_max,
+            acclimation_days=acclimation_days,
+            duration=duration,
+            body_surface_area=body_surface_area,
+            p_atm=p_atm,
+            position=position,
+            w_max=w_max,
+            t_core_initial=t_core_initial,
+            t_skin_initial=t_skin_initial,
+            round_output=round_output,
+        )
+
+    def __post_init__(self):
+        super().__post_init__()
+
+        # bool is a subclass of int, so exclude it explicitly
+        if (
+            isinstance(self.duration, bool)
+            or not isinstance(self.duration, int)
+            or self.duration <= 0
+        ):
+            raise ValueError("duration must be a positive integer, in minutes.")
+
+        if self.position not in (Postures.sitting.value, Postures.standing.value):
+            raise ValueError("position must be either 'sitting' or 'standing'.")
+
+        # a person cannot deliver more external work than the energy they use
+        if np.any(
+            np.asarray(self.wme, dtype=float) > np.asarray(self.met, dtype=float)
+        ):
+            raise ValueError("wme must be lower than or equal to met.")
+
+        # (name, lower bound, is the lower bound allowed, upper bound)
+        ranges = (
+            ("tdb", None, False, None),
+            ("tr", None, False, None),
+            ("t_core_initial", None, False, None),
+            ("t_skin_initial", None, False, None),
+            ("v", 0, True, None),
+            ("rh", 0, True, 100),
+            ("met", 0, False, None),
+            ("clo", 0, True, None),
+            ("wme", 0, True, None),
+            ("weight", 0, False, None),
+            ("height", 0, False, None),
+            ("body_fat", 0, True, 100),
+            ("age", 0, False, None),
+            ("vo2_max", 0, False, None),
+            ("acclimation_days", 0, True, None),
+            ("body_surface_area", 0, False, None),
+            ("p_atm", 0, False, None),
+            ("w_max", 0, False, 1),
+        )
+        for name, lower, lower_allowed, upper in ranges:
+            value = getattr(self, name)
+            if value is None:
+                continue
+            arr = np.asarray(value, dtype=float)
+            if np.any(np.isinf(arr)):
+                msg = f"{name} must not be infinite."
+                raise ValueError(msg)
+            if lower is not None:
+                too_low = arr < lower if lower_allowed else arr <= lower
+                if np.any(too_low):
+                    comparison = (
+                        "greater than or equal to"
+                        if lower_allowed
+                        else ("greater than")
+                    )
+                    msg = f"{name} must be {comparison} {lower}."
+                    raise ValueError(msg)
+            if upper is not None and np.any(arr > upper):
+                msg = f"{name} must be lower than or equal to {upper}."
+                raise ValueError(msg)
 
 
 @dataclass

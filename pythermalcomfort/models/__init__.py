@@ -28,6 +28,7 @@ from .thi import thi
 from .two_nodes_gagge import two_nodes_gagge
 from .two_nodes_gagge_ji import two_nodes_gagge_ji
 from .two_nodes_gagge_sleep import two_nodes_gagge_sleep
+from .two_nodes_havenith import two_nodes_havenith
 from .use_fans_heatwaves import use_fans_heatwaves
 from .utci import utci
 from .vertical_tmp_grad_ppd import vertical_tmp_grad_ppd
@@ -71,6 +72,7 @@ __all__ = [
     "two_nodes_gagge",
     "two_nodes_gagge_ji",
     "two_nodes_gagge_sleep",
+    "two_nodes_havenith",
     "use_fans_heatwaves",
     "utci",
     "vertical_tmp_grad_ppd",
