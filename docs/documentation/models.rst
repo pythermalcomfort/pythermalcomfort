@@ -128,6 +128,14 @@ Gagge-Ji two-node model
 .. autoclass:: pythermalcomfort.classes_return.GaggeTwoNodesJi
     :members:
 
+Havenith individualized two-node model
+--------------------------------------
+
+.. autofunction:: pythermalcomfort.models.two_nodes_havenith.two_nodes_havenith
+
+.. autoclass:: pythermalcomfort.classes_return.HavenithTwoNodes
+    :members:
+
 Heat Index (HI)
 ---------------
 

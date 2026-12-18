@@ -583,6 +583,33 @@ class GaggeTwoNodesJi(AutoStrMixin):
 
 
 @dataclass(frozen=True, repr=False)
+class HavenithTwoNodes(AutoStrMixin):
+    """Dataclass to represent the results of the Havenith individualized two-node model.
+
+    All values describe the person at the end of the simulated exposure.
+
+    Attributes
+    ----------
+    t_core : float or list of floats
+        Core temperature, [°C].
+    t_skin : float or list of floats
+        Mean skin temperature, [°C].
+    m_bl : float or list of floats
+        Skin blood flow, [L/h/m2].
+    m_rsw : float or list of floats
+        Rate at which regulatory sweat is generated, [g/h/m2].
+    w : float or list of floats
+        Skin wettedness, adimensional. Ranges from 0 to 1.
+    """
+
+    t_core: NumericInput
+    t_skin: NumericInput
+    m_bl: NumericInput
+    m_rsw: NumericInput
+    w: NumericInput
+
+
+@dataclass(frozen=True, repr=False)
 class THI(AutoStrMixin):
     """Dataclass to represent the Temperature-Humidity Index (THI).
 

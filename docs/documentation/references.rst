@@ -18,6 +18,8 @@ References
 .. [Rothfusz1990] Rothfusz LP (1990) The heat index equation. NWS Southern Region Technical Attachment, SR/SSD 90–23, Fort Worth, Texas
 .. [Steadman1979] Steadman RG (1979) The assessment of sultriness. Part I: A temperature-humidity index based on human physiology and clothing science. J Appl Meteorol 18:861–873
 .. [Masterson1979] Masterton JM, Richardson FA. Humidex, a method of quantifying human discomfort due to excessive heat and humidity. Downsview, Ontario: CLI 1-79, Environment Canada, Atmospheric Environment Service, 1979
+.. [Havenith1997] Havenith, G., 1997. Thermal modelling of individual characteristics. Report TM-97-B007. TNO Human Factors Research Institute, Soesterberg, The Netherlands. https://hdl.handle.net/2134/25023
+.. [Havenith2001] Havenith, G., 2001. Individualized model of human thermoregulation for the simulation of heat stress response. J. Appl. Physiol. 90, 1943–1954. DOI: doi.org/10.1152/jappl.2001.90.5.1943
 .. [Havenith2016] Havenith, G., Fiala, D., 2016. Thermal indices and thermophysiological modeling for heat stress. Compr. Physiol. 6, 255–302. DOI: doi.org/10.1002/cphy.c140051
 .. [Blazejczyk2012] Blazejczyk, K., Epstein, Y., Jendritzky, G., Staiger, H., Tinz, B., 2012. Comparison of UTCI to selected thermal indices. Int. J. Biometeorol. 56, 515–535. DOI: doi.org/10.1007/s00484-011-0453-2
 .. [Oke1987] Oke, T.R. (1987). Boundary Layer Climates (2nd ed.). Routledge. DOI: https://doi.org/10.4324/9780203407219
