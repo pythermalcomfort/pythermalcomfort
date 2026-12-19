@@ -75,42 +75,40 @@ def adaptive_ashrae(
 
     Examples
     --------
-    .. code-block:: python
+    >>> from pythermalcomfort.models import adaptive_ashrae
 
-        from pythermalcomfort.models import adaptive_ashrae
+    >>> results = adaptive_ashrae(tdb=25, tr=25, t_running_mean=20, v=0.1)
+    >>> print(results)  # doctest: +NORMALIZE_WHITESPACE
+    -----------------------
+         AdaptiveASHRAE
+    -----------------------
+    tmp_cmf          : 24.0
+    tmp_cmf_80_low   : 20.5
+    tmp_cmf_80_up    : 27.5
+    tmp_cmf_90_low   : 21.5
+    tmp_cmf_90_up    : 26.5
+    acceptability_80 : 1.00
+    acceptability_90 : 1.00
 
-        results = adaptive_ashrae(tdb=25, tr=25, t_running_mean=20, v=0.1)
-        print(results)
-        # -----------------------
-        #      AdaptiveASHRAE
-        # -----------------------
-        # tmp_cmf          : 24.0
-        # tmp_cmf_80_low   : 20.5
-        # tmp_cmf_80_up    : 27.5
-        # tmp_cmf_90_low   : 21.5
-        # tmp_cmf_90_up    : 26.5
-        # acceptability_80 : 1.00
-        # acceptability_90 : 1.00
+    >>> print(results.acceptability_80)  # or use print(results["acceptability_80"])
+    1.0
+    >>> # The conditions you entered are considered to be comfortable for 80% of the occupants.
 
-        print(results.acceptability_80)  # or use print(results["acceptability_80"])
-        # 1.0
-        # The conditions you entered are considered to be comfortable for 80% of the occupants.
+    >>> # You can also pass arrays as input to the function
+    >>> results = adaptive_ashrae(tdb=[25, 26], tr=25, t_running_mean=20, v=0.1)
+    >>> print(results.tmp_cmf, results.acceptability_80)
+    [24. 24.] [1. 1.]
 
-        # You can also pass arrays as input to the function
-        results = adaptive_ashrae(tdb=[25, 26], tr=25, t_running_mean=20, v=0.1)
-        print(results.tmp_cmf, results.acceptability_80)
-        # [24. 24.] [1. 1.]
+    >>> # For users who want to use the IP system
+    >>> results = adaptive_ashrae(tdb=77, tr=77, t_running_mean=68, v=0.3, units="IP")
+    >>> print(results.tmp_cmf, results.tmp_cmf_80_low, results.tmp_cmf_80_up)
+    75.2 68.9 81.5
 
-        # For users who want to use the IP system
-        results = adaptive_ashrae(tdb=77, tr=77, t_running_mean=68, v=0.3, units="IP")
-        print(results.tmp_cmf, results.tmp_cmf_80_low, results.tmp_cmf_80_up)
-        # 75.2 68.9 81.5
-
-        results = adaptive_ashrae(tdb=25, tr=25, t_running_mean=9, v=0.1)
-        print(results.tmp_cmf, results.acceptability_80)
-        # nan nan
-        # The adaptive thermal comfort model can only be used if the running mean
-        # temperature is between 10 °C and 33.5 °C.
+    >>> results = adaptive_ashrae(tdb=25, tr=25, t_running_mean=9, v=0.1)
+    >>> print(results.tmp_cmf, results.acceptability_80)
+    nan nan
+    >>> # The adaptive thermal comfort model can only be used if the running mean
+    >>> # temperature is between 10 °C and 33.5 °C.
     """
     # Validate inputs using the ASHRAEInputs class
     ASHRAEInputs(

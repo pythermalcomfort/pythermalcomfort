@@ -82,22 +82,22 @@ def pet_steady(
 
     Examples
     --------
-    .. code-block:: python
+    >>> from pythermalcomfort.models import pet_steady
 
-        from pythermalcomfort.models import pet_steady
+    >>> result = pet_steady(tdb=25, tr=25, v=0.1, rh=50, met=1.2, clo=0.5)
+    >>> print(result.pet)
+    24.67
 
-        result = pet_steady(tdb=25, tr=25, v=0.1, rh=50, met=1.2, clo=0.5)
-        print(result.pet)  # 24.67
-
-        result = pet_steady(
-            tdb=[25, 30],
-            tr=[25, 30],
-            v=[0.1, 0.2],
-            rh=[50, 60],
-            met=[1.2, 1.4],
-            clo=[0.5, 0.6],
-        )
-        print(result.pet)  # [24.67 31.46]
+    >>> result = pet_steady(
+    ...     tdb=[25, 30],
+    ...     tr=[25, 30],
+    ...     v=[0.1, 0.2],
+    ...     rh=[50, 60],
+    ...     met=[1.2, 1.4],
+    ...     clo=[0.5, 0.6],
+    ... )
+    >>> print(result.pet)
+    [24.67 31.46]
     """
     # Validate inputs using the PETSteadyInputs class
     PETSteadyInputs(

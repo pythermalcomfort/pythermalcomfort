@@ -66,37 +66,38 @@ def adaptive_en(
 
     Examples
     --------
-    .. code-block:: python
+    >>> from pythermalcomfort.models import adaptive_en
 
-        from pythermalcomfort.models import adaptive_en
+    >>> results = adaptive_en(tdb=25, tr=25, t_running_mean=20, v=0.1)
+    >>> print(results)  # doctest: +NORMALIZE_WHITESPACE
+    ----------------------------
+             AdaptiveEN
+    ----------------------------
+    tmp_cmf               : 25.4
+    acceptability_cat_i   : 1.00
+    acceptability_cat_ii  : 1.00
+    acceptability_cat_iii : 1.00
+    tmp_cmf_cat_i_up      : 27.4
+    tmp_cmf_cat_ii_up     : 28.4
+    tmp_cmf_cat_iii_up    : 29.4
+    tmp_cmf_cat_i_low     : 22.4
+    tmp_cmf_cat_ii_low    : 21.4
+    tmp_cmf_cat_iii_low   : 20.4
 
-        results = adaptive_en(tdb=25, tr=25, t_running_mean=20, v=0.1)
-        print(results)
-        # ----------------------------
-        #          AdaptiveEN
-        # ----------------------------
-        # tmp_cmf               : 25.4
-        # acceptability_cat_i   : 1.00
-        # acceptability_cat_ii  : 1.00
-        # acceptability_cat_iii : 1.00
-        # tmp_cmf_cat_i_up      : 27.4
-        # ...
-        # tmp_cmf_cat_iii_low   : 20.4
+    >>> print(results.acceptability_cat_i)  # or print(results["acceptability_cat_i"])
+    1.0
+    >>> # The conditions you entered are considered to comply with Category I
 
-        print(results.acceptability_cat_i)  # or print(results["acceptability_cat_i"])
-        # 1.0
-        # The conditions you entered are considered to comply with Category I
+    >>> # For users who want to use the IP system, units="IP" or "ip" are both valid
+    >>> results = adaptive_en(tdb=77, tr=77, t_running_mean=68, v=0.3, units="IP")
+    >>> print(results.tmp_cmf)
+    77.7
 
-        # For users who want to use the IP system, units="IP" or "ip" are both valid
-        results = adaptive_en(tdb=77, tr=77, t_running_mean=68, v=0.3, units="IP")
-        print(results.tmp_cmf)
-        # 77.7
-
-        results = adaptive_en(tdb=25, tr=25, t_running_mean=9, v=0.1)
-        print(results.tmp_cmf, results.acceptability_cat_i)
-        # nan nan
-        # The adaptive thermal comfort model can only be used
-        # if the running mean temperature is between 10 °C and 30 °C.
+    >>> results = adaptive_en(tdb=25, tr=25, t_running_mean=9, v=0.1)
+    >>> print(results.tmp_cmf, results.acceptability_cat_i)
+    nan nan
+    >>> # The adaptive thermal comfort model can only be used
+    >>> # if the running mean temperature is between 10 °C and 30 °C.
     """
     # Validate inputs using the ENInputs class
     ENInputs(

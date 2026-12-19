@@ -150,22 +150,22 @@ def solar_gain(
 
     Examples
     --------
-    .. code-block:: python
+    >>> from pythermalcomfort.models import solar_gain
 
-        from pythermalcomfort.models import solar_gain
-
-        result = solar_gain(
-            sol_altitude=0,
-            sharp=120,
-            sol_radiation_dir=800,
-            sol_transmittance=0.5,
-            f_svv=0.5,
-            f_bes=0.5,
-            asw=0.7,
-            posture="sitting",
-        )
-        print(result.erf)  # 43.3
-        print(result.delta_mrt)  # 10.4
+    >>> result = solar_gain(
+    ...     sol_altitude=0,
+    ...     sharp=120,
+    ...     sol_radiation_dir=800,
+    ...     sol_transmittance=0.5,
+    ...     f_svv=0.5,
+    ...     f_bes=0.5,
+    ...     asw=0.7,
+    ...     posture="sitting",
+    ... )
+    >>> print(result.erf)
+    43.3
+    >>> print(result.delta_mrt)
+    10.4
 
     Applicability
     -------------

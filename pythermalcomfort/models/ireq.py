@@ -86,22 +86,22 @@ def ireq(
 
     Examples
     --------
-    .. code-block:: python
+    >>> from pythermalcomfort.models import ireq
 
-        from pythermalcomfort.models import ireq
-
-        result = ireq(
-            tdb=-15.0,
-            tr=-15.0,
-            vr=2.0,
-            rh=55.0,
-            met=175.0 / 58.15,
-            clo=2.8,
-            p=50.0,
-            walk_sp=1.1,
-        )
-        print(result.ireq_min)  # 1.6
-        print(result.dle_min)  # more than 8
+    >>> result = ireq(
+    ...     tdb=-15.0,
+    ...     tr=-15.0,
+    ...     vr=2.0,
+    ...     rh=55.0,
+    ...     met=175.0 / 58.15,
+    ...     clo=2.8,
+    ...     p=50.0,
+    ...     walk_sp=1.1,
+    ... )
+    >>> print(result.ireq_min)
+    1.6
+    >>> print(result.dle_min)
+    more than 8
 
     References
     ----------

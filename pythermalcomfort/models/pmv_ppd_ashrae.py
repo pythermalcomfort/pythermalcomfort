@@ -125,39 +125,47 @@ def pmv_ppd_ashrae(
 
     Examples
     --------
-    .. code-block:: python
+    >>> from pythermalcomfort.models import pmv_ppd_ashrae
+    >>> from pythermalcomfort.clothing import clo_dynamic_ashrae
+    >>> from pythermalcomfort.environment import v_relative
 
-        from pythermalcomfort.models import pmv_ppd_ashrae
-        from pythermalcomfort.clothing import clo_dynamic_ashrae
-        from pythermalcomfort.environment import v_relative
+    >>> tdb = 25
+    >>> tr = 25
+    >>> rh = 50
+    >>> v = 0.1
+    >>> met = 1.4
+    >>> clo = 0.5
+    >>> # calculate relative air speed
+    >>> v_r = v_relative(v=v, met=met)
+    >>> # calculate dynamic clothing
+    >>> clo_d = clo_dynamic_ashrae(clo=clo, met=met)
+    >>> results = pmv_ppd_ashrae(
+    ...     tdb=tdb, tr=tr, vr=v_r, rh=rh, met=met, clo=clo_d, model="55-2023"
+    ... )
+    >>> print(results.pmv)
+    -0.0
+    >>> print(results.ppd)
+    5.0
+    >>> print(results.compliance)
+    1.0
 
-        tdb = 25
-        tr = 25
-        rh = 50
-        v = 0.1
-        met = 1.4
-        clo = 0.5
-        # calculate relative air speed
-        v_r = v_relative(v=v, met=met)
-        # calculate dynamic clothing
-        clo_d = clo_dynamic_ashrae(clo=clo, met=met)
-        results = pmv_ppd_ashrae(
-            tdb=tdb, tr=tr, vr=v_r, rh=rh, met=met, clo=clo_d, model="55-2023"
-        )
-        print(results.pmv)  # -0.0
-        print(results.ppd)  # 5.0
-        print(results.compliance)  # 1.0
-
-        result = pmv_ppd_ashrae(
-            tdb=[22, 25, 28],
-            tr=25,
-            vr=0.1,
-            rh=50,
-            met=1.4,
-            clo=0.5,
-            model="55-2023",
-        )
-        print(result)
+    >>> result = pmv_ppd_ashrae(
+    ...     tdb=[22, 25, 28],
+    ...     tr=25,
+    ...     vr=0.1,
+    ...     rh=50,
+    ...     met=1.4,
+    ...     clo=0.5,
+    ...     model="55-2023",
+    ... )
+    >>> print(result)  # doctest: +NORMALIZE_WHITESPACE
+    ----------------------------------------------------
+                        PMVPPDAshrae
+    ----------------------------------------------------
+    pmv        : [-0.00, 0.41, 0.81]
+    ppd        : [5.00, 8.50, 19.00]
+    tsv        : ['Neutral', 'Neutral', 'Slightly Warm']
+    compliance : [1.00, 1.00, 0.00]
     """
     # Validate inputs using the PMVPPDInputs class
     PMVPPDInputs(

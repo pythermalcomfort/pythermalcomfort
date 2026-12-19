@@ -136,75 +136,77 @@ def phs(
 
     Examples
     --------
-    .. code-block:: python
+    >>> from pythermalcomfort.models import phs
 
-        from pythermalcomfort.models import phs
+    >>> result = phs(
+    ...     tdb=40,
+    ...     tr=40,
+    ...     rh=33.85,
+    ...     v=0.3,
+    ...     met=2.5,
+    ...     clo=0.5,
+    ...     posture="standing",
+    ...     wme=0,
+    ...     duration=480,
+    ... )
+    >>> print(result.t_re)
+    37.5
 
-        result = phs(
-            tdb=40,
-            tr=40,
-            rh=33.85,
-            v=0.3,
-            met=2.5,
-            clo=0.5,
-            posture="standing",
-            wme=0,
-            duration=480,
-        )
-        print(result.t_re)  # 37.5
+    >>> result = phs(
+    ...     tdb=[40, 45],
+    ...     tr=[40, 45],
+    ...     v=[0.3, 0.4],
+    ...     rh=[33.85, 40],
+    ...     met=[2.5, 2.6],
+    ...     clo=[0.5, 0.6],
+    ...     posture=["standing", "standing"],
+    ...     wme=[0, 0],
+    ...     duration=480,
+    ... )
+    >>> print(result.t_re)
+    [37.5 42.5]
 
-        result = phs(
-            tdb=[40, 45],
-            tr=[40, 45],
-            v=[0.3, 0.4],
-            rh=[33.85, 40],
-            met=[2.5, 2.6],
-            clo=[0.5, 0.6],
-            posture=["standing", "standing"],
-            wme=[0, 0],
-            duration=480,
-        )
-        print(result.t_re)  # [37.5 42.5]
+    >>> # example: pass previous results as initial values to chain simulations
+    >>> from pythermalcomfort.models import phs
 
-        # example: pass previous results as initial values to chain simulations
-        from pythermalcomfort.models import phs
-
-        # first simulation
-        result = phs(
-            tdb=40,
-            tr=40,
-            v=0.3,
-            rh=50,
-            met=2.5,
-            clo=0.5,
-            posture="standing",
-            wme=0,
-            round_output=False,
-            duration=60,
-        )
-        print(result.t_re.round(1))  # 37.8
-        # second simulation - using previous results as initial values
-        # NOTE: when chaining runs, prefer round_output=False to avoid rounding drift.
-        result = phs(
-            tdb=40,
-            tr=40,
-            v=0.3,
-            rh=50,
-            met=2.5,
-            clo=0.5,
-            posture="standing",
-            wme=0,
-            round_output=False,
-            duration=60,
-            t_sk=result.t_sk,
-            t_cr=result.t_cr,
-            t_re=result.t_re,
-            t_cr_eq=result.t_cr_eq,
-            t_sk_t_cr_wg=result.t_sk_t_cr_wg,
-            sweat_rate_watt=result.sweat_rate_watt,
-            evap_load_wm2_min=result.evap_load_wm2_min,
-        )
-        print(result.t_re.round(1))  # 38.5
+    >>> # first simulation
+    >>> result = phs(
+    ...     tdb=40,
+    ...     tr=40,
+    ...     v=0.3,
+    ...     rh=50,
+    ...     met=2.5,
+    ...     clo=0.5,
+    ...     posture="standing",
+    ...     wme=0,
+    ...     round_output=False,
+    ...     duration=60,
+    ... )
+    >>> print(result.t_re.round(1))
+    37.8
+    >>> # second simulation - using previous results as initial values
+    >>> # NOTE: when chaining runs, prefer round_output=False to avoid rounding drift.
+    >>> result = phs(
+    ...     tdb=40,
+    ...     tr=40,
+    ...     v=0.3,
+    ...     rh=50,
+    ...     met=2.5,
+    ...     clo=0.5,
+    ...     posture="standing",
+    ...     wme=0,
+    ...     round_output=False,
+    ...     duration=60,
+    ...     t_sk=result.t_sk,
+    ...     t_cr=result.t_cr,
+    ...     t_re=result.t_re,
+    ...     t_cr_eq=result.t_cr_eq,
+    ...     t_sk_t_cr_wg=result.t_sk_t_cr_wg,
+    ...     sweat_rate_watt=result.sweat_rate_watt,
+    ...     evap_load_wm2_min=result.evap_load_wm2_min,
+    ... )
+    >>> print(result.t_re.round(1))
+    38.5
     """
     if model not in [Models.iso_7933_2004.value, Models.iso_7933_2023.value]:
         error_msg = (

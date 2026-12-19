@@ -50,15 +50,15 @@ def clo_tout(
 
     Examples
     --------
-    .. code-block:: python
+    >>> from pythermalcomfort.models import clo_tout
 
-        from pythermalcomfort.models import clo_tout
+    >>> result = clo_tout(tout=27)
+    >>> print(result.clo_tout)
+    0.46
 
-        result = clo_tout(tout=27)
-        print(result.clo_tout)  # 0.46
-
-        result = clo_tout(tout=[27, 25])
-        print(result.clo_tout)  # array([0.46, 0.47])
+    >>> result = clo_tout(tout=[27, 25])
+    >>> print(result.clo_tout)
+    [0.46 0.47]
     """
     # Validate inputs using the CloTOutInputs class
     CloTOutInputs(
