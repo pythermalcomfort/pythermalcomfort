@@ -44,15 +44,15 @@ def wci(
 
     Examples
     --------
-    .. code-block:: python
+    >>> from pythermalcomfort.models import wci
 
-        from pythermalcomfort.models import wci
+    >>> result = wci(tdb=-5, v=5.5)
+    >>> print(result.wci)
+    1255.2
 
-        result = wci(tdb=-5, v=5.5)
-        print(result.wci)  # 1255.2
-
-        result = wci(tdb=[-5, -10], v=[5.5, 10], round_output=True)
-        print(result.wci)  # [1255.2 1603.9]
+    >>> result = wci(tdb=[-5, -10], v=[5.5, 10], round_output=True)
+    >>> print(result.wci)
+    [1255.2 1603.9]
 
     """
     # Validate inputs using the WCIInputs class

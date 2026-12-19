@@ -56,15 +56,15 @@ def wbgt(
 
     Examples
     --------
-    .. code-block:: python
+    >>> from pythermalcomfort.models import wbgt
 
-        from pythermalcomfort.models import wbgt
+    >>> result = wbgt(twb=25, tg=32)
+    >>> print(result.wbgt)
+    27.1
 
-        result = wbgt(twb=25, tg=32)
-        print(result.wbgt)  # 27.1
-
-        result = wbgt(twb=25, tg=32, tdb=20, with_solar_load=True)
-        print(result.wbgt)  # 25.9
+    >>> result = wbgt(twb=25, tg=32, tdb=20, with_solar_load=True)
+    >>> print(result.wbgt)
+    25.9
     """
     # Validate inputs using the WBGTInputs class
     WBGTInputs(

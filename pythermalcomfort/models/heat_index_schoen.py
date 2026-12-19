@@ -43,13 +43,13 @@ def heat_index_schoen(
 
     Examples
     --------
-    .. code-block:: python
+    >>> from pythermalcomfort.models import heat_index_schoen
 
-        from pythermalcomfort.models import heat_index_schoen
-
-        result = heat_index_schoen(tdb=29, rh=50)
-        print(result.hi)  # 30.0
-        print(result.stress_category)  # caution
+    >>> result = heat_index_schoen(tdb=29, rh=50)
+    >>> print(result.hi)
+    30.0
+    >>> print(result.stress_category)
+    caution
     """
     # Validate inputs using the HIInputs class
     HIInputs(

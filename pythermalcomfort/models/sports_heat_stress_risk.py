@@ -230,56 +230,60 @@ def sports_heat_stress_risk(
 
     Examples
     --------
-    .. code-block:: python
+    >>> from pythermalcomfort.models.sports_heat_stress_risk import (
+    ...     sports_heat_stress_risk,
+    ...     Sports,
+    ... )
 
-        from pythermalcomfort.models.sports_heat_stress_risk import (
-            sports_heat_stress_risk,
-            Sports,
-        )
+    >>> # Example 1: Single condition for running
+    >>> result = sports_heat_stress_risk(
+    ...     tdb=35, tr=35, rh=40, vr=2.0, sport=Sports.RUNNING
+    ... )
+    >>> print(result.risk_level_interpolated)  # Medium risk
+    2.1
+    >>> print(result.t_medium)  # Temperature threshold for medium risk
+    34.5
+    >>> print(result.t_high)  # Temperature threshold for high risk
+    39.0
+    >>> print(result.t_extreme)  # Temperature threshold for extreme risk
+    41.6
+    >>> print(result.recommendation)
+    Increase frequency and/or duration of rest breaks
 
-        # Example 1: Single condition for running
-        result = sports_heat_stress_risk(
-            tdb=35, tr=35, rh=40, vr=2.0, sport=Sports.RUNNING
-        )
-        print(result.risk_level_interpolated)  # 2.1 (Medium risk)
-        print(result.t_medium)  # 34.5 (Temperature threshold for medium risk)
-        print(result.t_high)  # 39.0 (Temperature threshold for high risk)
-        print(result.t_extreme)  # 41.6 (Temperature threshold for extreme risk)
-        print(
-            result.recommendation
-        )  # "Increase frequency and/or duration of rest breaks"
+    >>> # Example 2: Array inputs for multiple conditions
+    >>> result = sports_heat_stress_risk(
+    ...     tdb=[30, 35, 40],
+    ...     tr=[30, 35, 40],
+    ...     rh=[50, 50, 50],
+    ...     vr=[1.0, 1.0, 1.5],
+    ...     sport=Sports.SOCCER,
+    ... )
+    >>> print(result.risk_level_interpolated)
+    [1.6 2.1 3.6]
 
-        # Example 2: Array inputs for multiple conditions
-        result = sports_heat_stress_risk(
-            tdb=[30, 35, 40],
-            tr=[30, 35, 40],
-            rh=[50, 50, 50],
-            vr=[1.0, 1.0, 1.5],
-            sport=Sports.SOCCER,
-        )
-        print(result.risk_level_interpolated)  # Array of risk levels
+    >>> # Example 3: vr clamping — input vr (0.5 m/s) is below Sports.RUNNING.vr
+    >>> # (2.0 m/s), so the calculation uses sport.vr=2.0 m/s as the effective wind speed.
+    >>> result_clamped = sports_heat_stress_risk(
+    ...     tdb=35, tr=35, rh=40, vr=0.5, sport=Sports.RUNNING
+    ... )
+    >>> # Because vr is clamped to 2.0 m/s (same as Example 1), the output matches:
+    >>> print(result_clamped.risk_level_interpolated)
+    2.1
+    >>> print(result_clamped.t_medium)
+    34.5
 
-        # Example 3: vr clamping — input vr (0.5 m/s) is below Sports.RUNNING.vr
-        # (2.0 m/s), so the calculation uses sport.vr=2.0 m/s as the effective wind speed.
-        result_clamped = sports_heat_stress_risk(
-            tdb=35, tr=35, rh=40, vr=0.5, sport=Sports.RUNNING
-        )
-        # Because vr is clamped to 2.0 m/s (same as Example 1), the output matches:
-        print(result_clamped.risk_level_interpolated)  # same as Example 1
-        print(result_clamped.t_medium)  # same as Example 1
+    >>> # Example 4: Different sports
+    >>> result_tennis = sports_heat_stress_risk(
+    ...     tdb=33, tr=70, rh=60, vr=0.75, sport=Sports.TENNIS
+    ... )
+    >>> result_cycling = sports_heat_stress_risk(
+    ...     tdb=33, tr=70, rh=60, vr=3.0, sport=Sports.CYCLING
+    ... )
 
-        # Example 4: Different sports
-        result_tennis = sports_heat_stress_risk(
-            tdb=33, tr=70, rh=60, vr=0.75, sport=Sports.TENNIS
-        )
-        result_cycling = sports_heat_stress_risk(
-            tdb=33, tr=70, rh=60, vr=3.0, sport=Sports.CYCLING
-        )
-
-        # Example 5: unrounded outputs, e.g. to draw the risk levels on a chart
-        result_unrounded = sports_heat_stress_risk(
-            tdb=35, tr=35, rh=40, vr=2.0, sport=Sports.RUNNING, round_output=False
-        )
+    >>> # Example 5: unrounded outputs, e.g. to draw the risk levels on a chart
+    >>> result_unrounded = sports_heat_stress_risk(
+    ...     tdb=35, tr=35, rh=40, vr=2.0, sport=Sports.RUNNING, round_output=False
+    ... )
     """
 
     # Validate inputs using the input dataclass

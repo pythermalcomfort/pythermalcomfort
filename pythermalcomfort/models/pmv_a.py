@@ -75,33 +75,34 @@ def pmv_a(
 
     Examples
     --------
-    .. code-block:: python
+    .. code-block:: pycon
         :emphasize-lines: 9,12,14
 
-        from pythermalcomfort.models import pmv_a
-        from pythermalcomfort.clothing import clo_dynamic_iso
-        from pythermalcomfort.environment import v_relative
+        >>> from pythermalcomfort.models import pmv_a
+        >>> from pythermalcomfort.clothing import clo_dynamic_iso
+        >>> from pythermalcomfort.environment import v_relative
 
-        v = 0.1
-        met = 1.4
-        clo = 0.5
+        >>> v = 0.1
+        >>> met = 1.4
+        >>> clo = 0.5
 
-        # Calculate relative air speed
-        v_r = v_relative(v=v, met=met)
+        >>> # Calculate relative air speed
+        >>> v_r = v_relative(v=v, met=met)
 
-        # Calculate dynamic clothing
-        clo_d = clo_dynamic_iso(clo=clo, met=met, v=v)
+        >>> # Calculate dynamic clothing
+        >>> clo_d = clo_dynamic_iso(clo=clo, met=met, v=v)
 
-        results = pmv_a(
-            tdb=28,
-            tr=28,
-            vr=v_r,
-            rh=50,
-            met=met,
-            clo=clo_d,
-            a_coefficient=0.293,
-        )
-        print(results.a_pmv)  # 0.71
+        >>> results = pmv_a(
+        ...     tdb=28,
+        ...     tr=28,
+        ...     vr=v_r,
+        ...     rh=50,
+        ...     met=met,
+        ...     clo=clo_d,
+        ...     a_coefficient=0.293,
+        ... )
+        >>> print(results.a_pmv)
+        0.71
     """
     # Validate inputs using the APMVInputs class
     APMVInputs(

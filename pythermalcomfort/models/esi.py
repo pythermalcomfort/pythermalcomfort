@@ -33,15 +33,15 @@ def esi(
 
     Examples
     --------
-    .. code-block:: python
+    >>> from pythermalcomfort.models import esi
 
-        from pythermalcomfort.models import esi
+    >>> result = esi(tdb=30.2, rh=42.2, sol_radiation_global=766)
+    >>> print(result.esi)
+    26.2
 
-        result = esi(tdb=30.2, rh=42.2, sol_radiation_global=766)
-        print(result.esi)  # 26.2
-
-        result = esi(tdb=[30.2, 27.0], rh=[42.2, 68.8], sol_radiation_global=[766, 289])
-        print(result.esi)  # [26.2, 25.6]
+    >>> result = esi(tdb=[30.2, 27.0], rh=[42.2, 68.8], sol_radiation_global=[766, 289])
+    >>> print(result.esi)
+    [26.2 25.6]
     """
     ESIInputs(
         tdb=tdb,

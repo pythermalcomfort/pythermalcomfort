@@ -54,18 +54,19 @@ def discomfort_index(
 
     Examples
     --------
-    .. code-block:: python
+    >>> from pythermalcomfort.models import discomfort_index
 
-        from pythermalcomfort.models import discomfort_index
+    >>> result = discomfort_index(tdb=25, rh=50)
+    >>> print(result.di)
+    22.1
+    >>> print(result.discomfort_condition)
+    Less than 50% feels discomfort
 
-        result = discomfort_index(tdb=25, rh=50)
-        print(result.di)  # 22.1
-        print(result.discomfort_condition)  # Less than 50% feels discomfort
-
-        result = discomfort_index(tdb=[25, 30], rh=[50, 60])
-        print(result.di)  # [22.1 26.6]
-        print(result.discomfort_condition)
-        # ['Less than 50% feels discomfort' 'More than 50% feels discomfort']
+    >>> result = discomfort_index(tdb=[25, 30], rh=[50, 60])
+    >>> print(result.di)
+    [22.1 26.6]
+    >>> print(result.discomfort_condition)
+    ['Less than 50% feels discomfort' 'More than 50% feels discomfort']
     """
     # Validate inputs using the DIInputs class
     DIInputs(

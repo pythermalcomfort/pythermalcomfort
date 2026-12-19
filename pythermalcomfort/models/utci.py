@@ -97,16 +97,17 @@ def utci(
 
     Examples
     --------
-    .. code-block:: python
+    >>> from pythermalcomfort.models import utci
 
-        from pythermalcomfort.models import utci
+    >>> result = utci(tdb=25, tr=25, v=1.0, rh=50)
+    >>> print(result.utci)
+    24.6
+    >>> print(result.stress_category)
+    no thermal stress
 
-        result = utci(tdb=25, tr=25, v=1.0, rh=50)
-        print(result.utci)  # 24.6
-        print(result.stress_category)  # "no thermal stress"
-
-        result = utci(tdb=[25, 40], tr=25, v=1.0, rh=50)
-        print(result.utci)  # [24.6, 40.4]
+    >>> result = utci(tdb=[25, 40], tr=25, v=1.0, rh=50)
+    >>> print(result.utci)
+    [24.6 40.4]
     """
     # Validate inputs using the UTCIInputs class
     UTCIInputs(

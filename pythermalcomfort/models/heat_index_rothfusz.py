@@ -51,13 +51,13 @@ def heat_index_rothfusz(
 
     Examples
     --------
-    .. code-block:: python
+    >>> from pythermalcomfort.models import heat_index_rothfusz
 
-        from pythermalcomfort.models import heat_index_rothfusz
-
-        result = heat_index_rothfusz(tdb=29, rh=50)
-        print(result.hi)  # 29.7
-        print(result.stress_category)  # "caution"
+    >>> result = heat_index_rothfusz(tdb=29, rh=50)
+    >>> print(result.hi)
+    29.7
+    >>> print(result.stress_category)
+    caution
     """
     # Validate inputs using the HIInputs class
     HIInputs(

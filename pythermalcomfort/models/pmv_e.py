@@ -89,26 +89,25 @@ def pmv_e(
 
     Examples
     --------
-    .. code-block:: python
+    >>> from pythermalcomfort.models import pmv_e
+    >>> from pythermalcomfort.clothing import clo_dynamic_iso
+    >>> from pythermalcomfort.environment import v_relative
 
-        from pythermalcomfort.models import pmv_e
-        from pythermalcomfort.clothing import clo_dynamic_iso
-        from pythermalcomfort.environment import v_relative
-
-        tdb = 28
-        tr = 28
-        rh = 50
-        v = 0.1
-        met = 1.4
-        clo = 0.5
-        # calculate relative air speed
-        v_r = v_relative(v=v, met=met)
-        # Calculate dynamic clothing
-        clo_d = clo_dynamic_iso(clo=clo, met=met, v=v)
-        results = pmv_e(
-            tdb=tdb, tr=tr, vr=v_r, rh=rh, met=met, clo=clo_d, e_coefficient=0.6
-        )
-        print(results.e_pmv)  # 0.48
+    >>> tdb = 28
+    >>> tr = 28
+    >>> rh = 50
+    >>> v = 0.1
+    >>> met = 1.4
+    >>> clo = 0.5
+    >>> # calculate relative air speed
+    >>> v_r = v_relative(v=v, met=met)
+    >>> # Calculate dynamic clothing
+    >>> clo_d = clo_dynamic_iso(clo=clo, met=met, v=v)
+    >>> results = pmv_e(
+    ...     tdb=tdb, tr=tr, vr=v_r, rh=rh, met=met, clo=clo_d, e_coefficient=0.6
+    ... )
+    >>> print(results.e_pmv)
+    0.48
     """
     # Validate inputs using the EPMVInputs class
     EPMVInputs(
