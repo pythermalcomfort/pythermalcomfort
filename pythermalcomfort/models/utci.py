@@ -45,11 +45,22 @@ def utci(
     temperature for the environment derived from a reference environment. It is defined
     as the air temperature of the reference environment which produces the same strain
     index value in comparison with the reference individual's response to the real
-    environment. It is regarded as one of the most comprehensive indices for calculating
-    heat stress in outdoor spaces. The parameters that are taken into account for
-    calculating UTCI involve dry bulb temperature, mean radiation temperature, the
-    pressure of water vapor or relative humidity, and wind speed (at the elevation of 10
-    m above the ground). [Zare2018]_
+    environment [Brode2012]_. It is regarded as one of the most comprehensive indices
+    for calculating heat stress in outdoor spaces [Zare2018]_. The parameters that are
+    taken into account for calculating UTCI involve dry bulb temperature, mean radiation
+    temperature, the pressure of water vapor or relative humidity, and wind speed (at
+    the elevation of 10 m above the ground).
+
+    This function implements the operational procedure of Bröde et al. (2012)
+    [Brode2012]_, a polynomial regression fitted to the output of the UTCI-Fiala
+    thermoregulation model.
+
+    .. note::
+        The person is fixed and is not an input. The UTCI always describes a reference
+        person walking at 4 km/h, and the model itself assigns the clothing insulation
+        as a function of air temperature [Brode2012]_. The function therefore has no
+        ``met`` and no ``clo`` argument, and its result cannot be adjusted for a person
+        at rest, for heavier work or for a given clothing ensemble.
 
     Parameters
     ----------

@@ -16,13 +16,19 @@ def at(
 ) -> AT:
     """Calculate the Apparent Temperature (AT).
 
-    The AT is defined as the temperature at the reference humidity level producing the same amount of discomfort as that
-    experienced under the current ambient temperature, humidity, and solar radiation
-    [Steadman1984]_. In other words, the AT is an adjustment to the dry bulb temperature
-    based on the relative humidity value. Absolute humidity with a dew point of 14°C is
-    chosen as a reference.
+    The AT is defined as the air temperature, at the reference humidity level, at which
+    the heat balance of a person requires the same thermal resistance as under the
+    current air temperature, humidity, wind and, optionally, radiation [Steadman1984]_.
+    The resistance is that of the clothing or, in the heat, of the skin. The AT is
+    therefore an equivalence of required thermal resistance, not of discomfort:
+    Steadman derived it from a heat-balance model and used no thermal sensation data.
+    Absolute humidity with a dew point of 14°C is chosen as a reference.
 
-    It includes the chilling effect of the wind at lower temperatures. [Blazejczyk2012]_
+    This function uses the two regression equations of Steadman (1994)
+    [Steadman1994]_. They adjust the dry bulb temperature for humidity (as water vapour
+    pressure), for wind speed and, if ``q`` is given, for the net radiation absorbed by
+    the body. The AT therefore includes the chilling effect of the wind at lower
+    temperatures. [Blazejczyk2012]_
 
     .. note::
         Two formulas for AT are in use by the Australian Bureau of Meteorology: one includes
