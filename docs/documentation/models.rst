@@ -338,6 +338,14 @@ Standard Effective Temperature (SET)
 .. autoclass:: pythermalcomfort.classes_return.SET
     :members:
 
+Stolwijk 25-node model
+----------------------
+
+.. autofunction:: pythermalcomfort.models.stolwijk.stolwijk
+
+.. autoclass:: pythermalcomfort.classes_return.Stolwijk
+    :members:
+
 Universal Thermal Climate Index (UTCI)
 --------------------------------------
 

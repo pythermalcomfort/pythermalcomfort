@@ -485,6 +485,47 @@ class SET(AutoStrMixin):
 
 
 @dataclass(frozen=True, repr=False)
+class Stolwijk(AutoStrMixin):
+    """Dataclass to represent the results of the Stolwijk 25-node model.
+
+    Every attribute holds one row per minute of the exposure, from minute 0 to the last
+    minute, so an exposure of 60 minutes gives 61 rows.
+
+    Attributes
+    ----------
+    time : numpy.ndarray
+        Time since the start of the exposure, [min].
+    t_core : numpy.ndarray
+        Temperature of the trunk core, [°C]. This is the temperature that
+        [Joshi2025]_ compare with measured rectal and core temperatures.
+    t_skin_mean : numpy.ndarray
+        Mean skin temperature, weighted by the surface area of each segment, [°C].
+    w : numpy.ndarray
+        Mean skin wettedness, weighted by the surface area of each segment, [-].
+    e_skin : numpy.ndarray
+        Evaporative heat loss from the skin, [W/m2].
+    q_sensible : numpy.ndarray
+        Convective and radiative heat loss from the skin, [W/m2].
+    q_res : numpy.ndarray
+        Heat loss by respiration, [W/m2].
+    t_nodes : numpy.ndarray
+        Temperature of each of the 25 nodes, [°C], with one row per minute and one
+        column per node. Columns 0 to 23 are the core, muscle, fat and skin of the
+        head, then of the trunk, arms, hands, legs and feet. Column 24 is the central
+        blood. For example, column 0 is the head core and column 7 is the trunk skin.
+    """
+
+    time: NDArray[np.int64]
+    t_core: NDArray[np.float64]
+    t_skin_mean: NDArray[np.float64]
+    w: NDArray[np.float64]
+    e_skin: NDArray[np.float64]
+    q_sensible: NDArray[np.float64]
+    q_res: NDArray[np.float64]
+    t_nodes: NDArray[np.float64]
+
+
+@dataclass(frozen=True, repr=False)
 class SolarGain(AutoStrMixin):
     """Dataclass to represent the solar gain to the human body.
 
