@@ -107,6 +107,8 @@ def two_nodes_gagge(
       returns core temperatures that no person would survive, for example 47.8 °C at
       ``tdb=50, tr=90, v=0.1, rh=90, met=4, clo=0.5``. Check `t_core` before
       interpreting SET or DISC in such conditions.
+    * SET and ET are found by iteration. If either has not converged after 150
+      iterations, every output is NaN for that point.
 
     Examples
     --------
@@ -226,6 +228,12 @@ def two_nodes_gagge(
             output[key] = np.around(output[key], 2)
 
     return GaggeTwoNodes(**output)
+
+
+# Cap for the SET and ET loops, which stop on convergence. A point that has not
+# converged after this many iterations returns NaN for every output (#552, #574).
+_MAX_ITERATIONS_SET_ET = 150
+_NAN_OUTPUTS = (math.nan,) * 18
 
 
 @jit(nopython=True, cache=True)
@@ -513,7 +521,11 @@ def _gagge_two_nodes_optimized(
     delta = 0.0001
     dx = 100.0
     set_old = round(t_skin - q_skin / h_d_s, 2)
+    n_iterations = 0
     while abs(dx) > 0.01:
+        n_iterations += 1
+        if n_iterations > _MAX_ITERATIONS_SET_ET:
+            return _NAN_OUTPUTS
         err_1 = (
             q_skin
             - h_d_s * (t_skin - set_old)
@@ -541,7 +553,11 @@ def _gagge_two_nodes_optimized(
     et_old = t_skin - q_skin / h_d
     delta = 0.0001
     dx = 100.0
+    n_iterations = 0
     while abs(dx) > 0.01:
+        n_iterations += 1
+        if n_iterations > _MAX_ITERATIONS_SET_ET:
+            return _NAN_OUTPUTS
         err_1 = (
             q_skin
             - h_d * (t_skin - et_old)
