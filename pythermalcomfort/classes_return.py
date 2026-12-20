@@ -364,7 +364,9 @@ class PHS(AutoStrMixin):
     Attributes
     ----------
     t_re : float or list of floats
-        Rectal temperature, [°C].
+        Rectal temperature, [°C]. It can rise when the air speed rises, which is a
+        property of the ISO 7933 model. Do not use it to compare air speeds; see the
+        Notes of :py:func:`~pythermalcomfort.models.phs.phs`.
     t_sk : float or list of floats
         Skin temperature, [°C].
     t_cr : float or list of floats
