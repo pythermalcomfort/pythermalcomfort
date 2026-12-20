@@ -49,6 +49,7 @@ class Urls(Enum):
     WIND_CHILL_TEMPERATURE = "ts_wind_chill_temperature.json"
     PET_STEADY = "ts_pet_steady.json"
     DISCOMFORT_INDEX = "ts_discomfort_index.json"
+    STOLWIJK = "ts_stolwijk.json"
 
 
 @pytest.fixture

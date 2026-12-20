@@ -63,6 +63,7 @@ class BaseInputs:
     f_svv: NumericInput = numeric_field()
     floor_reflectance: NumericInput = numeric_field()
     height: NumericInput = numeric_field()
+    i_clo: NumericInput = numeric_field()
     limit_inputs: bool = field(default=True, metadata={"is_bool": True})
     max_skin_blood_flow: NumericInput = numeric_field(80)
     max_sweating: NumericInput = numeric_field(500)
@@ -680,6 +681,124 @@ class SolarGainInputs(BaseInputs):
             posture=posture,
             floor_reflectance=floor_reflectance,
         )
+
+
+#: Postures the Stolwijk 25-node model has heat transfer coefficients for.
+STOLWIJK_POSTURES = (
+    Postures.standing.value,
+    Postures.sitting.value,
+    Postures.supine.value,
+)
+
+
+@dataclass
+class StolwijkInputs(BaseInputs):
+    """Input class for the Stolwijk 25-node model.
+
+    Each numeric input is one value, or one value per phase of the exposure. The class
+    checks the types, that every value is finite and physically possible, and that the
+    inputs that hold more than one value have the same length.
+    """
+
+    def __init__(
+        self,
+        tdb,
+        tr,
+        v,
+        rh,
+        met,
+        clo,
+        i_clo=0.38,
+        duration=60,
+        posture=Postures.standing.value,
+        round_output=True,
+    ):
+        # BaseInputs accepts an int or an array for duration, so a list becomes an array
+        if isinstance(duration, (list, tuple)):
+            duration = np.asarray(duration)
+        # Initialize with only required fields, setting others to None
+        super().__init__(
+            tdb=tdb,
+            tr=tr,
+            v=v,
+            rh=rh,
+            met=met,
+            clo=clo,
+            i_clo=i_clo,
+            duration=duration,
+            round_output=round_output,
+        )
+        # BaseInputs.posture allows other values than this model does, so check it here
+        if self._is_pandas_series(posture):
+            posture = posture.tolist()
+        if not isinstance(posture, (str, Postures, list, tuple, np.ndarray)):
+            raise TypeError("posture must be a string or a list of strings.")
+        self._validate_str_values(
+            name="posture", value=posture, allowed=list(STOLWIJK_POSTURES)
+        )
+        self.posture = posture
+        self._check_lengths()
+
+    def __post_init__(self):
+        super().__post_init__()
+
+        numeric = {
+            name: np.asarray(getattr(self, name), dtype=float)
+            for name in ("tdb", "tr", "v", "rh", "met", "clo", "i_clo")
+        }
+        for name, values in numeric.items():
+            if not np.all(np.isfinite(values)):
+                msg = f"{name} must be finite. The model runs through time, so it "
+                msg += "cannot skip a phase with a missing value."
+                raise ValueError(msg)
+        if np.any(numeric["rh"] < 0) or np.any(numeric["rh"] > 100):
+            raise ValueError("rh must be between 0 and 100 %.")
+        if np.any(numeric["v"] < 0):
+            raise ValueError("v must be 0 m/s or more.")
+        if np.any(numeric["met"] <= 0):
+            raise ValueError("met must be greater than 0.")
+        if np.any(numeric["clo"] < 0):
+            raise ValueError("clo must be 0 or more.")
+        if np.any(numeric["i_clo"] <= 0) or np.any(numeric["i_clo"] > 1):
+            raise ValueError("i_clo must be greater than 0 and at most 1.")
+
+        duration = np.asarray(self.duration)
+        if duration.dtype == bool or not np.issubdtype(duration.dtype, np.integer):
+            raise TypeError("duration must be a whole number of minutes.")
+        if np.any(duration < 1):
+            raise ValueError("duration must be 1 minute or more.")
+
+    def _check_lengths(self) -> None:
+        """Check that every input with more than one value has the same length."""
+        lengths = set()
+        for name in (
+            "tdb",
+            "tr",
+            "v",
+            "rh",
+            "met",
+            "clo",
+            "i_clo",
+            "duration",
+            "posture",
+        ):
+            value = getattr(self, name)
+            shape = (
+                () if isinstance(value, (str, Postures)) else np.asarray(value).shape
+            )
+            if len(shape) > 1:
+                msg = f"{name} must be one value or a one-dimensional list of values."
+                raise ValueError(msg)
+            if len(shape) == 1:
+                if shape[0] == 0:
+                    msg = f"{name} must hold at least one value."
+                    raise ValueError(msg)
+                if shape[0] > 1:
+                    lengths.add(shape[0])
+        if len(lengths) > 1:
+            msg = "Inputs with more than one value must have the same length, one "
+            msg += f"value per phase. Got lengths {sorted(lengths)}."
+            raise ValueError(msg)
 
 
 @dataclass

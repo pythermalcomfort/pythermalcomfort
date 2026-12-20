@@ -49,3 +49,5 @@ References
 .. [SportsHeatPolicy2025] Sports Medicine Australia. (2025). EXTREME HEAT RISK AND RESPONSE GUIDELINES AND WEBTOOL (2025). URL: https://sma.org.au/wp-content/uploads/2026/01/Extreme-Heat-Policy-2025_v1.pdf (accessed 2026-02-03)
 .. [SportsHeatTool] Sports Heat Tool. Sports Medicine Australia. URL: https://sma-heat-policy.sydney.edu.au/
 .. [WMO2024] World Meteorological Organization. (2024). Guide to Instruments and Methods of Observation (WMO-No. 8). Geneva, Switzerland.
+.. [Stolwijk1971] Stolwijk, J.A.J., 1971. A mathematical model of physiological temperature regulation in man. NASA Contractor Report CR-1855. National Aeronautics and Space Administration, Washington, D.C.
+.. [Joshi2025] Joshi, A., Twidwell, B., Park, M., Rykaczewski, K., 2025. Comparative analysis of thermoregulation models to assess heat strain in moderate to extreme heat. Journal of Thermal Biology 127, 104035. DOI: doi.org/10.1016/j.jtherbio.2024.104035
