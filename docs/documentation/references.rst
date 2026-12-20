@@ -23,6 +23,8 @@ References
 .. [Oke1987] Oke, T.R. (1987). Boundary Layer Climates (2nd ed.). Routledge. DOI: https://doi.org/10.4324/9780203407219
 .. [Sharples2023] Sharples, W., & Baron-Hay, S. (2023). Generating surface wind grids. Bureau Research Report No. 088. URL: https://www.bom.gov.au/research/publications/researchreports/BRR-088.pdf
 .. [Steadman1984] Steadman RG (1984) A universal scale of apparent temperature. J Appl Meteorol Climatol 23:1674–1687
+.. [Steadman1994] Steadman RG (1994) Norms of apparent temperature in Australia. Aust Meteorol Mag 43:1–16
+.. [Brode2012] Bröde, P., Fiala, D., Błażejczyk, K., Holmér, I., Jendritzky, G., Kampmann, B., Tinz, B., Havenith, G., 2012. Deriving the operational procedure for the Universal Thermal Climate Index (UTCI). Int. J. Biometeorol. 56, 481–494. DOI: doi.org/10.1007/s00484-011-0454-1
 .. [ashrae2017] ASHRAE, 2017. 2017 ASHRAE Handbook Fundamentals. Atlanta.
 .. [Hoppe1999] Höppe P. The physiological equivalent temperature - a universal index for the biometeorological assessment of the thermal environment. Int J Biometeorol. 1999 Oct;43(2):71-5. doi: 10.1007/s004840050118. PMID: 10552310.
 .. [Walther2018] Walther, E. and Goestchel, Q., 2018. The PET comfort index: Questioning the model. Building and Environment, 137, pp.1-10. DOI: doi.org/10.1016/j.buildenv.2018.03.054

@@ -52,7 +52,10 @@ def pet_steady(
     tr : float or list of floats
         Mean radiant temperature, [°C].
     v : float or list of floats
-        Wind speed, [m/s].
+        Air speed at the person, [m/s]. This is not the wind speed 10 m above ground
+        level that :py:func:`~pythermalcomfort.models.utci.utci` and
+        :py:func:`~pythermalcomfort.models.at.at` take, so do not pass the same value
+        to all three.
     rh : float or list of floats
         Relative humidity, [%].
     met : float or list of floats
