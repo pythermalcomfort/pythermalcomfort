@@ -134,6 +134,36 @@ def phs(
         A dataclass containing the Predicted Heat Strain. See :py:class:`~pythermalcomfort.classes_return.PHS` for more details.
         To access the individual attributes, use the corresponding attribute of the returned `PHS` instance, e.g., `result.t_re`.
 
+    Notes
+    -----
+    .. warning::
+        Do not use ``t_re`` to compare air speeds. The predicted rectal temperature
+        can rise when the air speed rises, including in conditions where more air
+        movement should cool the person. For example, at tdb = tr = 32 °C, rh = 70 %,
+        met = 2.5, clo = 0.5, standing, after 120 minutes and with
+        ``round_output=False``, ``t_re`` is 37.39 °C at v = 0.2 m/s and 37.53 °C at
+        v = 2.0 m/s, while ``sweat_loss_g`` falls from 1144 g to 658 g. It does not
+        rise in every condition.
+
+        This is a property of the ISO 7933 model, in both the 2004 and the 2023
+        version, and not of this implementation. It has two causes:
+
+        - The model does not solve a heat balance for the skin. It predicts the skin
+          temperature with a regression, formulae (A.3) and (A.4) of ISO 7933:2023
+          [7933ISO2023]_, which has a fixed air speed term (-0.348 * v for a nude
+          person, -0.25315 * v for a clothed person). Each extra 1 m/s therefore lowers
+          the skin temperature whatever the air temperature is. The model then splits
+          the stored heat between the core and the skin, so for the same stored heat a
+          cooler skin gives a warmer core.
+        - The predicted sweat rate follows the required sweat rate with a lag (a time
+          constant of 10 minutes). The heat stored while the sweat rate catches up
+          depends on the air speed.
+
+        To compare air speeds, for example to judge a fan or natural ventilation, read
+        ``sweat_loss_g`` instead, or use a model that solves the skin heat balance, such
+        as :py:func:`~pythermalcomfort.models.two_nodes_gagge.two_nodes_gagge` or
+        :py:class:`~pythermalcomfort.models.jos3.JOS3`.
+
     Examples
     --------
     .. code-block:: python
