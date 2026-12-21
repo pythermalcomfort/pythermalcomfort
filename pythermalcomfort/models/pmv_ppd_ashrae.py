@@ -50,6 +50,14 @@ def pmv_ppd_ashrae(
     this is then subtracted from both the air and mean radiant temperatures, and the
     differences are used as input to the PMV model, while the airspeed is set to 0.1m/s.
 
+    The ASHRAE Standard Use of the PMV model is limited to air speeds below 0.10 m/s (20
+    fpm). When air speeds exceed 0.10 m/s (20 fpm), the comfort zone boundaries are
+    adjusted based on the SET model. This change was introduced by the Addendum c to
+    Standard 55-2020, which changed the lower limit of average air speed of the Elevated
+    Air Speed Comfort Zone Method from 0.2 m/s to 0.1 m/s. This function therefore
+    applies the cooling effect only where `vr` is higher than 0.1 m/s. At 0.1 m/s or
+    below, it passes `tdb`, `tr` and `vr` to the PMV model unchanged.
+
     Parameters
     ----------
     tdb : float or list of floats
