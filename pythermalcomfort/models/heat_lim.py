@@ -358,46 +358,47 @@ def Dry_Heat_Loss_c_plus_r(
 # =============================================================================
 
 
-def Cres_from_M_Ta(M: float, tdb: float, ad: float) -> float:
-    """Estimate respiratory convective heat loss.
+def Cres_from_M_Ta(M:float,Ta_C:float,ad:float) -> float:
+    """Estimate respiratory convective heat loss using ANSI/ASHRAE Standard 55 PMV/PPD method.
 
-    Parameters
-    ----------
-    M : float
-         Rate of metabolic energy expenditure [W].
-    tdb : float
-        Dry-bulb air temperature [°C].
-    ad : float
-        Body surface area [m²].
+Parameters
+----------
+M : float
+     Rate of metabolic energy expenditure [W].
+Ta_C : float
+    Dry-bulb air temperature [°C].
+ad : float
+    Body surface area [m²].
 
-    Returns
-    -------
-    float
-        Respiratory convective heat loss [W].
-    """
-    Cres = 0.0014 * M * (34 - tdb) * ad
+Returns
+-------
+float
+    Respiratory convective heat loss [W].
+"""
+    M_m2 = M/ad #Metabolic rate per unit area [W·m⁻²]
+    Cres = 0.0014*M_m2*(34-Ta_C)*ad
     return Cres
 
+def Eres_from_M_Pa(M:float,Pa_kPa:float,ad:float) -> float:
+    """Estimate respiratory evaporative heat loss using ANSI/ASHRAE Standard 55 PMV/PPD method.
 
-def Eres_from_M_Pa(M: float, Pv_kPa: float, ad: float) -> float:
-    """Estimate respiratory evaporative heat loss.
+Parameters
+----------
+M : float
+     Rate of metabolic energy expenditure [W].
+Pa_kPa : float
+    Ambient vapour pressure [kPa].
+ad : float
+    Body surface area [m²].
 
-    Parameters
-    ----------
-    M : float
-         Rate of metabolic energy expenditure [W].
-    Pv_kPa : float
-        Ambient vapour pressure [kPa].
-    ad : float
-        Body surface area [m²].
-
-    Returns
-    -------
-    float
-        Respiratory evaporative heat loss [W].
-    """
-    Eres = 0.0173 * M * (5.86618428 - Pv_kPa) * ad
-
+Returns
+-------
+float
+    Respiratory evaporative heat loss [W].
+"""
+    M_m2 = M/ad #Metabolic rate per unit area [W·m⁻²]
+    Eres = 0.0173*M_m2*(5.86618428-Pa_kPa)*ad
+    
     return Eres
 
 
