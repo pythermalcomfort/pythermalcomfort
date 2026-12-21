@@ -81,6 +81,20 @@ def two_nodes_gagge(
         is the wettedness from skin diffusion alone, without sweating, so it is
         excluded. Defaults to False, which computes it from `v` and `clo`. False and 0
         both mean the value is computed; True and NaN are rejected.
+    calculate_ce : bool, optional
+        If True, the function returns only the SET, in the form the Cooling Effect
+        calculation of
+        :py:func:`~pythermalcomfort.models.cooling_effect.cooling_effect` uses.
+        Defaults to False. When True:
+
+        * the function returns a :py:class:`~pythermalcomfort.classes_return.SET`
+          instance, not a `GaggeTwoNodes` instance, and `set` is not rounded,
+          whatever `round_output` is;
+        * the person is modelled as standing, whatever `position` is;
+        * `max_skin_blood_flow`, `max_sweating` and `w_max` have no effect on the
+          result, which uses their default values (they are still validated);
+        * the convective heat transfer coefficient is not increased for activity
+          above 0.85 met, which the function otherwise does.
 
     Returns
     -------
@@ -88,6 +102,7 @@ def two_nodes_gagge(
         A dataclass containing the results of the two-node model of human temperature regulation.
         See :py:class:`~pythermalcomfort.classes_return.GaggeTwoNodes` for more details.
         To access the results, use the corresponding attributes of the returned `GaggeTwoNodes` instance, e.g., `result.e_skin`.
+        If `calculate_ce` is True, a :py:class:`~pythermalcomfort.classes_return.SET` instance is returned instead.
 
     Notes
     -----

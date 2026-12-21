@@ -54,6 +54,11 @@ def wbgt(
         `wbgt` value, use the `wbgt` attribute of the returned `WBGT` instance, e.g.,
         `result.wbgt`.
 
+    Raises
+    ------
+    ValueError
+        If `with_solar_load` is True and `tdb` is not given.
+
     Examples
     --------
     .. code-block:: python

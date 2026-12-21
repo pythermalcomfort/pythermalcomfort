@@ -252,7 +252,7 @@ class CE(AutoStrMixin):
     Attributes
     ----------
     ce : float or list of floats
-        Cooling Effect value.
+        Cooling Effect value, [°C] or [°F] if `units` = 'IP'.
     """
 
     ce: NumericInput
@@ -309,6 +309,8 @@ class HI(AutoStrMixin):
     ----------
     hi : float or list of floats
         Heat Index, [°C].
+    stress_category : str or list of str or None
+        Heat stress category of `hi`; None for `heat_index_lu`.
     """
 
     hi: npt.ArrayLike
