@@ -49,6 +49,7 @@ def adaptive_en(
 
     units : {'SI', 'IP'}
         Select the SI (International System of Units) or the IP (Imperial Units) system.
+        Defaults to 'SI'.
     limit_inputs : bool, default True
         If True, returns NaN for inputs outside the standard applicability limits.
         The applicability limits are 10 <= t_running_mean [°C] <= 30.

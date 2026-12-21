@@ -78,6 +78,7 @@ def ankle_draft(
 
     units : {'SI', 'IP'}
         Select the SI (International System of Units) or the IP (Imperial Units) system.
+        Defaults to 'SI'.
     limit_inputs : bool, optional
         By default, if the inputs are outside the standard applicability limits the
         function returns nan. If False, returns values even if input values are

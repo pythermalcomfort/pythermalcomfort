@@ -74,6 +74,16 @@ def set_tmp(
             <https://github.com/pythermalcomfort/pythermalcomfort/issues/580>`_).
     round_output : bool, optional
         If True, rounds output value. If False, it does not round it. Defaults to True.
+    calculate_ce : bool, optional
+        If True, the SET is calculated in the form the Cooling Effect calculation of
+        :py:func:`~pythermalcomfort.models.cooling_effect.cooling_effect` uses.
+        Defaults to False. When True:
+
+        * the person is modelled as standing, whatever `position` is;
+        * the convective heat transfer coefficient is not increased for activity
+          above 0.85 met, which the function otherwise does.
+
+        `round_output` still applies.
 
     Returns
     -------

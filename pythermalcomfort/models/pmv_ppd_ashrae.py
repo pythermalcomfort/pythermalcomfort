@@ -114,6 +114,7 @@ def pmv_ppd_ashrae(
         Standard.
     round_output : bool, optional
         If True, rounds output value. If False, it does not round it. Defaults to True.
+        `pmv` is rounded to 2 decimal places and `ppd` to 1.
 
     Returns
     -------

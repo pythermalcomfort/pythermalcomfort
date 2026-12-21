@@ -42,6 +42,12 @@ def humidex(
         A dataclass containing the Humidex value and its discomfort category. See :py:class:`~pythermalcomfort.classes_return.Humidex` for more details.
         To access the `humidex` and `discomfort` values, use the respective attributes of the returned `Humidex` instance, e.g., `result.humidex`.
 
+    Raises
+    ------
+    ValueError
+        If any value of `rh` is below 0 or above 100, or if `model` is not 'rana'
+        or 'masterson'.
+
     Examples
     --------
     .. code-block:: python
