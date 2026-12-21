@@ -86,6 +86,10 @@ def solar_gain(
     mean radiant temperature of the space should be increased if no solar radiation is
     present.
 
+    More information on the calculation procedure can be found in Normative Appendix C,
+    "Procedure for Calculating Comfort Impact of Solar Gain on Occupants", of ASHRAE 55
+    [55ASHRAE2023]_.
+
     Parameters
     ----------
     sol_altitude : float or list of floats
@@ -123,7 +127,9 @@ def solar_gain(
     asw : float or list of floats, optional
         The average short-wave absorptivity of the occupant. It will range widely,
         depending on the color of the skin of the occupant as well as the color and
-        amount of clothing covering the body. Defaults to 0.7.
+        amount of clothing covering the body. A value of 0.7 shall be used unless more
+        specific information about the clothing or skin color of the occupants is
+        available. Defaults to 0.7.
 
         .. note::
             Short-wave absorptivity typically ranges from 0.57 to 0.84, depending

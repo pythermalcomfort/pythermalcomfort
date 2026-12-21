@@ -13,10 +13,23 @@ def wind_chill_temperature(
 ) -> WCT:
     """Calculate the Wind Chill Temperature (`WCT`_).
 
+    The function uses Equation 3.1b of the report FCM-R19-2003 of the US Office of the
+    Federal Coordinator for Meteorology (OFCM), "Report on Wind Chill Temperature and
+    Extreme Heat Indices" (2003). This is the Wind Chill Temperature Index that the US
+    National Weather Service (NWS) implemented on November 1, 2001. According to the
+    `NWS`_, "The Wind Chill Temperature is defined only for temperatures at or below
+    50°F and wind speeds above 3 mph", which is about 10 °C and 4.8 km/h.
+
+    .. warning::
+        The function does not check that the inputs are inside this range, and it
+        also returns a value for inputs outside it. For example,
+        ``wind_chill_temperature(tdb=30, v=0).wct`` is 31.8.
+
     We validated the implementation of this model by comparing the results with the Wind Chill
     Temperature Calculator on `Calculator.net`_
 
     .. _WCT: https://en.wikipedia.org/wiki/Wind_chill#North_American_and_United_Kingdom_wind_chill_index
+    .. _NWS: https://www.weather.gov/safety/cold-wind-chill-chart
     .. _Calculator.net: https://www.calculator.net/wind-chill-calculator.html
 
     Parameters
