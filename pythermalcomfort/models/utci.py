@@ -83,6 +83,8 @@ def utci(
 
     Notes
     -----
+    The UTCI is intended to be valid in all climates and seasons [Blazejczyk2013]_.
+
     All four applicability limits applied when ``limit_inputs=True`` (air temperature,
     ``tr - tdb``, wind speed and humidity) are the input checks of the official UTCI
     program, ``UTCI_a002.f90`` (version a 0.002, October 2009), available at

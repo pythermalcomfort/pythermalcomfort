@@ -45,6 +45,9 @@ def pet_steady(
     PET calculation routine, and implementing a state-of-the-art vapour diffusion model.
     Walther and Goestchel (2018) model is therefore used to calculate the PET.
 
+    According to [Hoppe1999]_, the PET can be applied at any place, outdoors or
+    indoors, in hot and in cold conditions.
+
     Parameters
     ----------
     tdb : float or list of floats

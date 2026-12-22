@@ -34,6 +34,13 @@ def wind_chill_temperature(
         A dataclass containing the Wind Chill Temperature. See :py:class:`~pythermalcomfort.classes_return.WCT` for more details.
         To access the `wct` value, use the `wct` attribute of the returned `WCT` instance, e.g., `result.wct`.
 
+    Notes
+    -----
+    The function uses the North American wind chill formula of 2001, which Osczevski
+    and Bluestein (2005) [Osczevski2005]_ describe:
+    ``wct = 13.12 + 0.6215 * tdb - 11.37 * v**0.16 + 0.3965 * tdb * v**0.16``, with
+    `tdb` in °C and `v` in km/h, 10 m above ground level.
+
     Examples
     --------
     .. code-block:: python

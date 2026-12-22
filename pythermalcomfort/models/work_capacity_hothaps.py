@@ -14,7 +14,7 @@ def work_capacity_hothaps(
     wbgt: NumericInput,
     work_intensity: str = WorkIntensity.HEAVY.value,
 ) -> WorkCapacity:
-    """Estimate work capacity due to heat, based on [Kjellstrom2018]_.
+    """Estimate work capacity due to heat, based on [Kjellstrom2018]_ and [Brode2018]_.
 
     Estimates the amount of work that will be done at a given WBGT and
     intensity of work as a percent. 100% means work is unaffected by heat. 0%
@@ -33,11 +33,8 @@ def work_capacity_hothaps(
     Heavy intensity work is sometimes labelled as 400 W, moderate 300 W, light 200
     W, but this is only nominal.
 
-    The correction citation is: Bröde P, Fiala D, Lemke B, Kjellstrom T.
-    Estimated work ability in warm outdoor environments depends on the chosen
-    heat stress assessment metric. International Journal of Biometeorology.
-    2018 Mar;62(3):331-45.
-
+    The coefficients that this function uses, for example 34.64 and 22.72 for light
+    work, are those of Eq. 4 of Bröde et al. (2018) [Brode2018]_.
 
     The relevant definitions of the functions can be found most clearly in:
     Orlov A, Sillmann J, Aunan K, Kjellstrom T, Aaheim A. Economic costs of

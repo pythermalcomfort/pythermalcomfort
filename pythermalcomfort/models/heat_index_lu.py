@@ -20,6 +20,9 @@ def heat_index_lu(
     """Calculate the Heat Index (HI) in accordance with the Lu and Romps (2022) model
     [lu]_.
 
+    Lu and Romps extended the heat index so that it is defined for all combinations of
+    air temperature and relative humidity, not only for hot conditions.
+
     Parameters
     ----------
     tdb : float or list of floats

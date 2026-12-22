@@ -266,8 +266,10 @@ def ridge_regression_predict_t_re_t_sk(
 
     Notes
     -----
-    The model is applicable for adults aged between 60 and 100 years. The ranges for
-    the input parameters are:
+    [Forbes2025]_ developed the model for older adults, aged 60 years or over, during
+    prolonged heat exposure. The study sets no upper age: the 100-year limit below is
+    an input limit of this function, not of the study. The ranges for the input
+    parameters are:
 
     - **Age**: 60 to 100 years
     - **Height**: 1.30 to 2.30 m

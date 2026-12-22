@@ -24,6 +24,10 @@ def ankle_draft(
     """Calculate the percentage of thermally dissatisfied people with the ankle draft
     (0.1 m) above floor level [Liu2017]_.
 
+    [Liu2017]_ developed the model for the draft at the ankles that stratified air
+    distribution systems, such as underfloor air distribution and displacement
+    ventilation, can cause in buildings or vehicles.
+
     ASHRAE 55-2023 applies the ankle draft limit only in still air, with an average air
     speed of 0.1 m/s (20 fpm) or lower. Above 0.1 m/s the standard uses the elevated
     air speed method instead (Section 5.3.5.3, exception, and Normative Appendix D1).

@@ -45,6 +45,11 @@ def clo_tout(
         the outdoor air temperature at 6 a.m. [55ASHRAE2023]_.
 
     .. note::
+        [Schiavon2013]_ proposed the model for thermal comfort calculations, energy
+        simulation, HVAC sizing and building operation. They derived it from data
+        collected in buildings in Australia, California, Canada and Michigan.
+
+    .. note::
         Limitations:
         - This equation may not be accurate for extreme temperature ranges.
 
