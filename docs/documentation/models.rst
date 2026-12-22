@@ -137,8 +137,42 @@ Lu and Romps (2022) [lu]_ found that Steadman’s model produces unrealistic res
 For instance, at 80% relative humidity, the heat index is only valid within a temperature range of 288–304 K.
 To address this issue, Lu and Romps (2022) [lu]_ developed a new model that extends the range of validity of the heat index.
 
-pythermalcomfort therefore includes two equations to calculate the Heat Index. One in accordance with the new Lu and Romps (2022) model which is an extension of the first version of Steadman’s (1979) apparent temperature :py:class:`~pythermalcomfort.models.heat_index_lu.heat_index_lu`.
-The other is developed by Rothfusz (1990) and it is a simplified model derived by multiple regression analysis in temperature and relative humidity from the first version of Steadman’s (1979) apparent temperature (AT) [Rothfusz1990]_ :py:class:`~pythermalcomfort.models.heat_index_rothfusz.heat_index_rothfusz`.
+pythermalcomfort therefore includes more than one equation to calculate the Heat Index. One in accordance with the new Lu and Romps (2022) model which is an extension of the first version of Steadman’s (1979) apparent temperature :py:class:`~pythermalcomfort.models.heat_index_lu.heat_index_lu`.
+Another is developed by Rothfusz (1990) and it is a simplified model derived by multiple regression analysis in temperature and relative humidity from the first version of Steadman’s (1979) apparent temperature (AT) [Rothfusz1990]_ :py:class:`~pythermalcomfort.models.heat_index_rothfusz.heat_index_rothfusz`.
+
+A third function, :py:class:`~pythermalcomfort.models.heat_index_schoen.heat_index_schoen`, implements the empirical equation of Schoen (2005) [Schoen2005]_, which uses the air temperature and the dew point temperature.
+
+.. _heat-index-comparison:
+
+Comparison of the three Heat Index functions
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+The three functions take the same inputs, ``tdb`` and ``rh``, but they are different equations and they do not return the same value.
+They agree closely in moderate heat and differ widely in extreme heat, as the table shows.
+
+.. list-table::
+   :header-rows: 1
+
+   * - Inputs
+     - ``heat_index_rothfusz``
+     - ``heat_index_lu``
+     - ``heat_index_schoen``
+   * - ``tdb=30``, ``rh=50``
+     - 31.0 °C
+     - 31.4 °C
+     - 31.4 °C
+   * - ``tdb=38``, ``rh=60``
+     - 55.0 °C
+     - 64.6 °C
+     - 48.3 °C
+
+They also differ in what they check and return:
+
+- ``heat_index_rothfusz`` is a regression fitted to the apparent temperature table of Steadman (1979) [Steadman1979]_, so it extrapolates beyond that table. By default it returns NaN when ``tdb`` is below 27 °C. It does not apply the low- and high-humidity adjustments of the US National Weather Service, see the Notes of the function. It returns a ``stress_category``.
+- ``heat_index_lu`` extends Steadman's model so that the heat index is defined in the extreme conditions where the original model is not. It has no applicability limit, and its ``stress_category`` is ``None``.
+- ``heat_index_schoen`` has no applicability limit and returns a ``stress_category``.
+
+Report which function you used together with any Heat Index value, because in hot and humid conditions the choice changes the result by several degrees.
 
 Heat Index (HI) Lu and Romps (2022)
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
