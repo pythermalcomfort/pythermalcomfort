@@ -183,6 +183,10 @@ def sports_heat_stress_risk(
     with detailed guidelines [SportsHeatPolicy2025]_ and an online implementation available
     at the Sports Heat Tool [SportsHeatTool]_.
 
+    The policy [SportsHeatPolicy2025]_ applies to healthy adults in recreational and
+    community sport in hot weather. It does not cover people over 60 or under 18 years
+    of age.
+
     Parameters
     ----------
     tdb : float or list of float

@@ -27,6 +27,7 @@ def pmv_a(
     climate, social, psychological, and behavioral adaptations, which have an impact on
     the senses used to detect thermal comfort. This model uses an adaptive coefficient
     (λ) representing the adaptive factors that affect the sense of thermal comfort.
+    [Yao2009]_ developed the model for free-running buildings.
 
     Parameters
     ----------

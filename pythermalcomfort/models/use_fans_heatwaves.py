@@ -36,6 +36,9 @@ def use_fans_heatwaves(
     * w : Skin wettedness, adimensional. Ranges from 0 and 1.
     * m_bl : Skin blood flow [kg/h/m2]
 
+    The model is that of Tartarini et al. (2022), who developed it for healthy adults
+    using electric fans during heatwaves.
+
     Parameters
     ----------
     tdb : float or list of floats

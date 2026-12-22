@@ -28,9 +28,12 @@ def discomfort_index(
     """Calculate the Discomfort Index (DI).
 
     The index is essentially an
-    effective temperature based on air temperature and humidity. The discomfort
-    index is usually divided into 6 discomfort categories and it only applies to
-    warm environments: [Polydoros2015]_
+    effective temperature based on air temperature and humidity. It was originally
+    proposed by Thom (1959) [Thom1959]_. This function uses the Celsius form of the
+    equation, ``DI = tdb - 0.55 * (1 - 0.01 * rh) * (tdb - 14.5)``, which is Eq. 8 of
+    Stathopoulou et al. (2005) [Stathopoulou2005]_. The discomfort index is usually
+    divided into the 6 discomfort categories of Table 2 of [Stathopoulou2005]_, which
+    gives them for the summer, so the index only applies to warm environments:
 
     * class 1 - DI < 21 °C - No discomfort
     * class 2 - 21 <= DI < 24 °C - Less than 50% feels discomfort

@@ -11,8 +11,16 @@ def thi(
     rh: NumericInput,
     round_output: bool = True,
 ) -> THI:
-    """Calculate the Temperature-Humidity Index (THI) defined in [Yan2025]_, equivalent
-    to the definition in [Schlatter1987]_, but uses Celsius instead of Fahrenheit.
+    """Calculate the Temperature-Humidity Index (THI) defined in [Yan2025]_.
+
+    It is the Fahrenheit form of the discomfort index of Thom (1959) [Thom1959]_,
+    written for an air temperature in Celsius: `tdb` is in °C and the result is on the
+    Fahrenheit scale.
+
+    The Celsius form of the index is
+    :py:func:`~pythermalcomfort.models.discomfort_index.discomfort_index`. The two
+    agree to within rounding of one constant: this function uses 26 where converting
+    the Celsius form gives 1.8 * 14.5 = 26.1.
 
     Parameters
     ----------
