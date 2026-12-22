@@ -22,10 +22,16 @@ from pythermalcomfort.models.discomfort_index import (
 )
 from pythermalcomfort.models.heat_index_rothfusz import heat_index_rothfusz
 from pythermalcomfort.models.heat_index_schoen import heat_index_schoen
+from pythermalcomfort.models.humidex import STRESS_CATEGORIES as _HUMIDEX_STRESS
+from pythermalcomfort.models.humidex import humidex
 from pythermalcomfort.models.pmv_ppd_ashrae import TSV_CATEGORIES as _PMV_ASHRAE_TSV
 from pythermalcomfort.models.pmv_ppd_ashrae import pmv_ppd_ashrae
 from pythermalcomfort.models.pmv_ppd_iso import TSV_CATEGORIES as _PMV_ISO_TSV
 from pythermalcomfort.models.pmv_ppd_iso import pmv_ppd_iso
+from pythermalcomfort.models.sports_heat_stress_risk import (
+    RECOMMENDATION_CATEGORIES,
+    sports_heat_stress_risk,
+)
 from pythermalcomfort.models.utci import STRESS_CATEGORIES as _UTCI_STRESS
 from pythermalcomfort.models.utci import utci
 
@@ -81,6 +87,16 @@ _MODEL_REGIONS: Mapping[Callable[..., Any], _ModelRegions] = MappingProxyType(
             output="di",
             category_output="discomfort_condition",
             bins=DISCOMFORT_CATEGORIES,
+        ),
+        humidex: _ModelRegions(
+            output="humidex",
+            category_output="discomfort",
+            bins=_HUMIDEX_STRESS,
+        ),
+        sports_heat_stress_risk: _ModelRegions(
+            output="risk_level_interpolated",
+            category_output="recommendation",
+            bins=RECOMMENDATION_CATEGORIES,
         ),
     }
 )

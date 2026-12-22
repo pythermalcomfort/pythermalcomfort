@@ -9,8 +9,10 @@ from pythermalcomfort.models import phs
 from pythermalcomfort.models.sports_heat_stress_risk import (
     _PHS_IDX_SWEAT_LOSS_G,
     _PHS_IDX_T_CR,
+    RECOMMENDATION_CATEGORIES,
     Sports,
     _calc_risk_single_value,
+    _get_recommendation,
     _phs_scalar,
     sports_heat_stress_risk,
 )
@@ -1023,3 +1025,20 @@ def test_sports_heat_stress_risk_equal_clothing_and_radiant_temperatures():
             result.risk_level_interpolated,
         ]
     ).all()
+
+
+def test_recommendation_categories_match_the_risk_levels():
+    """Each recommendation starts at its risk level: [1, 2), [2, 3), [3, 4), [4, 4.9]."""
+    expected = {
+        1: "Increase hydration & modify clothing",
+        2: "Increase frequency and/or duration of rest breaks",
+        3: "Apply active cooling strategies",
+        4: "Consider suspending play",
+    }
+    assert RECOMMENDATION_CATEGORIES.right is False
+    assert RECOMMENDATION_CATEGORIES.thresholds == (2.0, 3.0, 4.0)
+    for level in np.round(np.arange(1.0, 5.0, 0.1), 1):
+        label = expected[int(level)]
+        assert RECOMMENDATION_CATEGORIES.map(level) == label
+        assert _get_recommendation(float(level)) == label
+        assert isinstance(_get_recommendation(float(level)), str)

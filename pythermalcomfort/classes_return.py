@@ -324,7 +324,8 @@ class Humidex(AutoStrMixin):
     humidex : float or list of floats
         Humidex value, [°C].
     discomfort : str or list of str
-        Degree of comfort or discomfort as defined in Havenith and Fiala (2016).
+        Degree of comfort or discomfort as defined in Havenith and Fiala (2016). NaN
+        where ``humidex`` is NaN or above 1000 °C.
     """
 
     humidex: NumericInput

@@ -7,7 +7,7 @@ from dataclasses import dataclass
 import numpy as np
 from scipy.optimize import brentq
 
-from pythermalcomfort._internal.validation import validate_type
+from pythermalcomfort._internal.validation import _CategoryBins, validate_type
 from pythermalcomfort.classes_input import NumericInput, SportsHeatStressInputs
 from pythermalcomfort.classes_return import SportsHeatStressRisk
 from pythermalcomfort.models.phs import (
@@ -16,6 +16,17 @@ from pythermalcomfort.models.phs import (
     _phs_optimized_scalar,
 )
 from pythermalcomfort.utilities import met_to_w_m2
+
+#: Recommendation of each risk level range. Bins include their lower edge.
+RECOMMENDATION_CATEGORIES = _CategoryBins(
+    edges={
+        2.0: "Increase hydration & modify clothing",
+        3.0: "Increase frequency and/or duration of rest breaks",
+        4.0: "Apply active cooling strategies",
+        5.0: "Consider suspending play",
+    },
+    right=False,
+)
 
 # Fixed PHS inputs used by the threshold solvers. These mirror the values that
 # ``phs()`` would use when called with ``posture="standing"``, ``acclimatized=100``,
@@ -494,11 +505,4 @@ def _get_recommendation(risk_level: float) -> str:
         Evidence-based recommendation text for managing heat stress at the given
         risk level.
     """
-    if risk_level < 2.0:
-        return "Increase hydration & modify clothing"
-    elif risk_level < 3.0:
-        return "Increase frequency and/or duration of rest breaks"
-    elif risk_level < 4.0:
-        return "Apply active cooling strategies"
-    else:
-        return "Consider suspending play"
+    return RECOMMENDATION_CATEGORIES.map(risk_level)
