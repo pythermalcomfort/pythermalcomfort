@@ -11,10 +11,14 @@ from pythermalcomfort.models import (
     discomfort_index,
     heat_index_rothfusz,
     heat_index_schoen,
+    humidex,
     pmv_ppd_ashrae,
     pmv_ppd_iso,
+    sports_heat_stress_risk,
     utci,
 )
+from pythermalcomfort.models.sports_heat_stress_risk import Sports
+from pythermalcomfort.plots.matplotlib import ThresholdPlot
 from pythermalcomfort.plots.matplotlib._model_regions import (
     _MODEL_REGIONS,
     _get_model_regions,
@@ -58,6 +62,16 @@ _MODEL_CALLS: dict[Callable[..., Any], dict[str, Any]] = {
     heat_index_rothfusz: dict(tdb=_TDB, rh=_RH, limit_inputs=False, round_output=False),
     heat_index_schoen: dict(tdb=_TDB, rh=_RH, round_output=False),
     discomfort_index: dict(tdb=_TDB, rh=_RH),
+    humidex: dict(tdb=_TDB, rh=_RH, round_output=False),
+    # one brentq solve per point, so fewer points than the other models
+    sports_heat_stress_risk: dict(
+        tdb=_TDB[:60] + 5,
+        tr=_TDB[:60] + 5,
+        rh=_RH[:60],
+        vr=1.0,
+        sport=Sports.SOCCER,
+        round_output=False,
+    ),
 }
 
 
@@ -97,6 +111,8 @@ def test_registry_reproduces_the_model_categories(model: Callable[..., Any]) -> 
         (heat_index_rothfusz, True),
         (heat_index_schoen, True),
         (discomfort_index, False),
+        (humidex, True),
+        (sports_heat_stress_risk, False),
     ],
     ids=lambda x: getattr(x, "__name__", str(x)),
 )
@@ -108,6 +124,20 @@ def test_values_on_an_edge_follow_the_model_closure(
     for i, edge in enumerate(bins.thresholds):
         expected = bins.labels[i] if right else bins.labels[i + 1]
         assert bins.map(edge) == expected
+
+
+@pytest.mark.parametrize("model", [humidex, sports_heat_stress_risk])
+def test_threshold_plot_labels_follow_the_model_closure(
+    model: Callable[..., Any],
+) -> None:
+    """A ThresholdPlot labels a boundary as the model classifies a value on it."""
+    regions = _get_model_regions(model)
+    plot = ThresholdPlot(model).set_regions(
+        output=regions.output, thresholds=list(regions.bins.thresholds)
+    )
+    first_label = plot._region_config.labels[0]
+    edge = regions.bins.thresholds[0]
+    assert first_label.endswith(f"{'≤' if regions.bins.right else '<'} {edge:g}")
 
 
 def test_category_bins_properties() -> None:

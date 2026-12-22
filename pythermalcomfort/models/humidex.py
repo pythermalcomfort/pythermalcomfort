@@ -2,9 +2,23 @@ from __future__ import annotations
 
 import numpy as np
 
+from pythermalcomfort._internal.validation import _CategoryBins
 from pythermalcomfort.classes_input import HumidexInputs, HumidexModels, NumericInput
 from pythermalcomfort.classes_return import Humidex
 from pythermalcomfort.psychrometrics import dew_point_tmp
+
+#: Discomfort category of each Humidex range, [°C]. Bins include their upper edge.
+STRESS_CATEGORIES = _CategoryBins(
+    edges={
+        30.0: "Little or no discomfort",
+        35.0: "Noticeable discomfort",
+        40.0: "Evident discomfort",
+        45.0: "Intense discomfort; avoid exertion",
+        54.0: "Dangerous discomfort",
+        1000.0: "Heat stroke probable",
+    },
+    right=True,
+)
 
 
 def humidex(
@@ -41,6 +55,7 @@ def humidex(
     Humidex
         A dataclass containing the Humidex value and its discomfort category. See :py:class:`~pythermalcomfort.classes_return.Humidex` for more details.
         To access the `humidex` and `discomfort` values, use the respective attributes of the returned `Humidex` instance, e.g., `result.humidex`.
+        `discomfort` is NaN where `humidex` is NaN or above 1000 °C.
 
     Examples
     --------
@@ -88,12 +103,7 @@ def humidex(
     if round_output:
         hi = np.around(hi, 1)
 
-    stress_category = np.full_like(hi, "Heat stroke probable", dtype=object)
-    stress_category[hi <= 30] = "Little or no discomfort"
-    stress_category[(hi > 30) & (hi <= 35)] = "Noticeable discomfort"
-    stress_category[(hi > 35) & (hi <= 40)] = "Evident discomfort"
-    stress_category[(hi > 40) & (hi <= 45)] = "Intense discomfort; avoid exertion"
-    stress_category[(hi > 45) & (hi <= 54)] = "Dangerous discomfort"
-    stress_category[np.isnan(hi)] = np.nan
+    # a scalar input keeps returning a 0-d object array, as before the bins were shared
+    discomfort = np.asarray(STRESS_CATEGORIES.map(hi), dtype=object)
 
-    return Humidex(humidex=hi, discomfort=stress_category)
+    return Humidex(humidex=hi, discomfort=discomfort)
