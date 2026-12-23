@@ -63,6 +63,17 @@ def phs(
         Select the model you want to use to calculate the PHS. The default option is
         "7933-2023", and the other option is "7933-2004".
 
+        .. note::
+            The two standards differ in the maximum water loss. The 2004 standard has
+            two limits, one for a mean worker and one for 95% of the working
+            population, so the outputs ``d_lim_loss_50`` and ``d_lim_loss_95`` are
+            calculated with different limits. The 2023 standard has a single limit.
+            With ``model="7933-2023"`` both outputs are calculated with that limit
+            and are always identical, so they do not describe two different groups
+            of workers. With ``model="7933-2004"`` they are also identical when
+            ``drink=0``, because the function then sets ``d_lim_loss_50`` to
+            ``d_lim_loss_95``.
+
     Other Parameters
     ----------------
     limit_inputs : bool, optional

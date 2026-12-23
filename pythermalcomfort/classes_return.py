@@ -375,10 +375,15 @@ class PHS(AutoStrMixin):
         Fraction of the body mass at the skin temperature.
     d_lim_loss_50 : float or list of floats
         Maximum allowable exposure time limited by cumulative sweat mass loss
-        for a mean worker (dehydration constraint), [minutes].
+        for a mean worker (dehydration constraint), [minutes]. With
+        ``model="7933-2023"`` it is always identical to ``d_lim_loss_95``, because the
+        2023 standard has a single water-loss limit.
     d_lim_loss_95 : float or list of floats
         Maximum allowable exposure time limited by cumulative sweat mass loss
-        for 95% of the working population (dehydration constraint), [minutes].
+        for 95% of the working population (dehydration constraint), [minutes]. With
+        ``model="7933-2023"`` it is always identical to ``d_lim_loss_50``, because the
+        2023 standard has a single water-loss limit, which is not specific to 95% of
+        the working population.
     d_lim_t_re : float or list of floats
         Maximum allowable exposure time for heat storage, [minutes].
     sweat_loss_g : float or list of floats
