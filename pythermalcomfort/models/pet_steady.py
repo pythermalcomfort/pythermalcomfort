@@ -34,8 +34,9 @@ def pet_steady(
     with the same core and skin temperature as under the complex outdoor conditions to be
     assessed [Hoppe1999]_.
     The following assumptions are made for the indoor reference climate: tdb = tr, v = 0.1
-    m/s, water vapour pressure = 12 hPa, clo = 0.9 clo, and met = 1.37 met + basic
-    metabolism.
+    m/s, water vapour pressure = 12 hPa, clo = 0.9 clo, and a fixed work metabolism of
+    80 W added to the basal metabolism. The reference climate does not use `met`. The
+    80 W are what `met` = 1.37 gives in the actual environment (see Notes).
     PET allows a layperson to compare the total effects of complex thermal circumstances
     outside with his or her own personal experience indoors in this way. This function
     solves the heat balances without accounting for heat storage in the human body.
@@ -56,7 +57,10 @@ def pet_steady(
     rh : float or list of floats
         Relative humidity, [%].
     met : float or list of floats
-        Metabolic rate, [met].
+        Work metabolism, in units of 58.2 W, which the function adds to the basal
+        metabolism of the person. This is not the metabolic rate in [met] (58.2 W/m²)
+        that the other models take. Use 1.37 for the 80 W of Höppe's reference
+        person. See Notes.
     clo : float or list of floats
         Clothing insulation, [clo].
     p_atm : float or list of floats, optional
@@ -79,6 +83,24 @@ def pet_steady(
     PETSteady
         A dataclass containing the Physiological Equivalent Temperature. See :py:class:`~pythermalcomfort.classes_return.PETSteady` for more details.
         To access the `pet` value, use the `pet` attribute of the returned `PETSteady` instance, e.g., `result.pet`.
+
+    Notes
+    -----
+    `met` does not have the meaning it has in the other models of this package. The
+    function multiplies it by 58.2 and reads the result as work (activity) metabolism
+    in W for the whole body, not in W/m². It then adds the basal metabolism, which it
+    calculates from `sex`, `age`, `weight` and `height`, and divides the sum by the body
+    surface area. The total metabolic rate in W/m² is therefore not `met` * 58.2.
+
+    For the default person (male, 23 years, 75 kg, 1.8 m) the basal metabolism is about
+    90 W and the body surface area is about 1.94 m². With `met` = 1.2 the work
+    metabolism is 1.2 * 58.2 = 70 W, and the total is (70 + 90) / 1.94 = 82 W/m², which
+    is about 1.4 met. A value of 1.2 met passed to
+    :py:func:`~pythermalcomfort.models.pmv_ppd_iso.pmv_ppd_iso` means a total of
+    70 W/m², so the same number describes a different activity here.
+
+    The work metabolism of the reference person of [Hoppe1999]_ is 80 W, which is
+    `met` = 80 / 58.2, about 1.37.
 
     Examples
     --------
@@ -249,7 +271,7 @@ def _pet_steady_vectorised(
         _rh : float, default 50 % for the reference environment
             relative humidity, [%]
         _met : float, default 80 W for the reference environment
-            metabolic rate, [W/m2]
+            work metabolism of the whole body, added to the basal metabolism, [W]
         _clo : float, default 0.9 clo for the reference environment
             clothing insulation, [clo]
         actual_environment : boolean
