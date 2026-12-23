@@ -1407,38 +1407,38 @@ class _HeatLimProfiles:
         if not isinstance(self.srmax, (int, float)):
             raise TypeError("srmax must be a number.")
 
-        if self.mass <= 0:
-            message = f"mass must be > 0, got {self.mass}"
+        if not np.isfinite(self.mass) or self.mass <= 0:
+            message = f"mass must be finite and > 0, got {self.mass}"
             raise ValueError(message)
 
-        if self.height <= 0:
-            message = f"height must be > 0, got {self.height}"
+        if not np.isfinite(self.height) or self.height <= 0:
+            message = f"height must be finite and > 0, got {self.height}"
             raise ValueError(message)
 
-        if not 0.5 < self.f_eff <= 0.95:
-            message = f"f_eff must be > 0.5 and <= 0.95, got {self.f_eff}"
+        if not np.isfinite(self.f_eff) or not 0.5 < self.f_eff <= 0.95:
+            message = f"f_eff must be finite and between 0.5 and 0.95, got {self.f_eff}"
             raise ValueError(message)
 
-        if not 0 <= self.Icl <= 1:
-            message = f"Icl must be between 0 and 1 clo, got {self.Icl}"
+        if not np.isfinite(self.Icl) or not 0 <= self.Icl <= 1:
+            message = f"Icl must be finite and between 0 and 1 clo, got {self.Icl}"
             raise ValueError(message)
 
-        if self.Re_cl < 0:
-            message = f"Re_cl must be a non-negative number, got {self.Re_cl}"
+        if not np.isfinite(self.Re_cl) or self.Re_cl < 0:
+            message = f"Re_cl must be finite and > 0, got {self.Re_cl}"
             raise ValueError(message)
 
-        if self.wmax <= 0:
-            message = f"wmax must be > 0, got {self.wmax}"
+        if not np.isfinite(self.wmax) or self.wmax <= 0:
+            message = f"wmax must be finite and > 0, got {self.wmax}"
             raise ValueError(message)
 
-        if self.srmax <= 0:
-            message = f"srmax must be > 0, got {self.srmax}"
+        if not np.isfinite(self.srmax) or self.srmax <= 0:
+            message = f"srmax must be finite and > 0, got {self.srmax}"
             raise ValueError(message)
 
 
 @dataclass
 class HeatLimInputs(BaseInputs):
-    """Inputs for :func:`pythermalcomfort.models.heat_lim.heat_survivability` and `ythermalcomfort.models.heat_lim.heat_livability`.
+    """Inputs for :func:`pythermalcomfort.models.heat_lim.heat_survivability` and `pythermalcomfort.models.heat_lim.heat_livability`.
 
     Parameters
     ----------
@@ -1515,11 +1515,8 @@ class HeatLimInputs(BaseInputs):
         }
 
         for name, values in environmental_inputs.items():
-            if np.any(~np.isfinite(values)):
-                message = (
-                    f"{name} must contain only finite values; "
-                    "NaN and infinity are not allowed."
-                )
+            if np.any(np.isinf(values)):
+                message = f"{name} must not contain infinity."
                 raise ValueError(message)
 
         # Check broadcasting compatibility.
