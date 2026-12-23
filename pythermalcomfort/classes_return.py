@@ -11,8 +11,9 @@ from numpy._typing import NDArray
 
 if TYPE_CHECKING:
     # Use TYPE_CHECKING to avoid circular import: utilities (where
-    # NumericInput is defined) imports PsychrometricValues from this module.
-    from pythermalcomfort.utilities import NumericInput
+    # NumericInput and CategoricalOutput are defined) imports PsychrometricValues
+    # from this module.
+    from pythermalcomfort.utilities import CategoricalOutput, NumericInput
 
 
 class AutoStrMixin:
@@ -271,7 +272,7 @@ class DI(AutoStrMixin):
     """
 
     di: NumericInput
-    discomfort_condition: str | list[str]
+    discomfort_condition: CategoricalOutput
 
 
 @dataclass(frozen=True, repr=False)
@@ -312,7 +313,7 @@ class HI(AutoStrMixin):
     """
 
     hi: npt.ArrayLike
-    stress_category: str | list[str] | None = None
+    stress_category: CategoricalOutput | None = None
 
 
 @dataclass(frozen=True, repr=False)
@@ -328,7 +329,7 @@ class Humidex(AutoStrMixin):
     """
 
     humidex: NumericInput
-    discomfort: str | list[str]
+    discomfort: CategoricalOutput
 
 
 @dataclass(frozen=True, repr=False)
@@ -436,7 +437,7 @@ class PMVPPD(AutoStrMixin):
 
     pmv: NumericInput
     ppd: NumericInput
-    tsv: NumericInput
+    tsv: CategoricalOutput
 
 
 @dataclass(frozen=True, repr=False)
@@ -710,7 +711,7 @@ class UTCI(AutoStrMixin):
     """
 
     utci: NumericInput
-    stress_category: str | list[str]
+    stress_category: CategoricalOutput
 
 
 @dataclass(frozen=True, repr=False)
@@ -1107,7 +1108,7 @@ class SportsHeatStressRisk(AutoStrMixin):
     t_medium: NumericInput
     t_high: NumericInput
     t_extreme: NumericInput
-    recommendation: str | list[str]
+    recommendation: CategoricalOutput
 
 
 @dataclass(frozen=True, repr=False)

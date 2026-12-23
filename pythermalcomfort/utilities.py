@@ -10,6 +10,14 @@ import numpy as np
 
 NumericInput = float | int | np.ndarray | list
 
+# Categorical model output, e.g. ``UTCI.stress_category`` or ``PMVPPD.tsv``. For array
+# inputs it is a NumPy array of labels (dtype ``object``), with NaN where no label
+# applies. For scalar inputs it is one label as a ``str``, or a ``float`` NaN where no
+# label applies; ``humidex`` and ``sports_heat_stress_risk`` return a 0-d array instead.
+# ``list[str]`` is kept so that code annotated with the previous ``str | list[str]``
+# type still type-checks.
+CategoricalOutput = str | float | list[str] | np.ndarray
+
 c_to_k = 273.15
 cp_vapour = 1805.0
 cp_water = 4186
