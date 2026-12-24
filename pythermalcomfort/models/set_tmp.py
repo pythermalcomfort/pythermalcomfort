@@ -100,6 +100,17 @@ def set_tmp(
       :py:func:`pythermalcomfort.models.two_nodes_gagge.two_nodes_gagge` before
       interpreting SET in such conditions.
 
+    This exposure time is fixed, indoors and outdoors alike. The model advances the
+    heat balance of the skin and of the core in one-minute time steps up to minute 60
+    (the step counter starts at 1, so the temperatures are updated 59 times), and
+    calculates SET at the end of that 1-hour exposure. It does not check that the
+    result has converged, so SET is not a steady-state value unless the body reaches a
+    steady state within the hour (`#179
+    <https://github.com/pythermalcomfort/pythermalcomfort/issues/179>`_). For example,
+    ``set_tmp(tdb=45, tr=45, v=1.1, rh=20, met=3, clo=0.2)`` gives a SET of 34.8 °C,
+    while the core temperature of the simulated person is still rising from one step
+    to the next.
+
     Examples
     --------
     .. code-block:: python

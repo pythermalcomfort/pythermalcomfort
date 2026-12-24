@@ -108,6 +108,17 @@ def two_nodes_gagge(
       ``tdb=50, tr=90, v=0.1, rh=90, met=4, clo=0.5``. Check `t_core` before
       interpreting SET or DISC in such conditions.
 
+    This exposure time is fixed, indoors and outdoors alike. The model advances the
+    heat balance of the skin and of the core in one-minute time steps up to minute 60
+    (the step counter starts at 1, so the temperatures are updated 59 times), and
+    calculates every output at the end of that 1-hour exposure. It does not check that
+    the outputs have converged, so they are not steady-state values unless the body
+    reaches a steady state within the hour (`#179
+    <https://github.com/pythermalcomfort/pythermalcomfort/issues/179>`_). For example,
+    ``two_nodes_gagge(tdb=45, tr=45, v=1.1, rh=20, clo=0.2, met=3)`` returns
+    ``t_core`` = 38.15 °C, ``m_rsw`` = 329.25 mL/h/m2 and ``set`` = 34.76 °C, while the
+    core temperature and the sweat rate are still rising from one step to the next.
+
     Examples
     --------
     .. code-block:: python
