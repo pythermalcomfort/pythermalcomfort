@@ -34,6 +34,19 @@ def heat_index_lu(
     HI
         A dataclass containing the Heat Index. See :py:class:`~pythermalcomfort.classes_return.HI` for more details.
         To access the `hi` value, use the `hi` attribute of the returned `HI` instance, e.g., `result.hi`.
+        `stress_category` is always None for this function, see the Notes.
+
+    Notes
+    -----
+    This function does not return a heat stress category: the `stress_category`
+    attribute of the returned `HI` instance is always None, for scalar and for array
+    inputs. None here does not mean that the inputs or the result are outside a valid
+    range. The risk categories that
+    :py:func:`~pythermalcomfort.models.heat_index_rothfusz.heat_index_rothfusz` and
+    :py:func:`~pythermalcomfort.models.heat_index_schoen.heat_index_schoen` return are
+    based on those of the US National Weather Service (NWS). The NWS defined its
+    categories for its own heat index, not for the Lu and Romps model, so
+    pythermalcomfort does not apply them to the output of this function.
 
     Examples
     --------
@@ -43,6 +56,7 @@ def heat_index_lu(
 
         result = heat_index_lu(tdb=25, rh=50)
         print(result.hi)  # 25.0
+        print(result.stress_category)  # None
     """
     # Validate inputs using the HIInputs class
     HIInputs(

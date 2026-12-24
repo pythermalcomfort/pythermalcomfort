@@ -309,6 +309,13 @@ class HI(AutoStrMixin):
     ----------
     hi : float or list of floats
         Heat Index, [°C].
+    stress_category : str or list of str or None
+        Heat stress category of `hi`, based on the US National Weather Service (NWS)
+        classification. It is None for
+        :py:func:`~pythermalcomfort.models.heat_index_lu.heat_index_lu`: the NWS
+        defined these categories for its own heat index, not for the Lu and Romps
+        model, so they are not applied to it. None does not mean that the value is
+        out of range.
     """
 
     hi: npt.ArrayLike
