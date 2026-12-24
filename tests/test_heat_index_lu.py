@@ -97,3 +97,9 @@ def test_heat_index_lu_regression_values() -> None:
     for tdb, rh, expected in cases:
         hi = heat_index_lu(tdb=tdb, rh=rh, round_output=False).hi
         assert np.isclose(hi, expected, atol=1e-6), (tdb, rh, hi, expected)
+
+
+def test_heat_index_lu_has_no_stress_category() -> None:
+    """The NWS categories are not applied to the Lu and Romps model (#314)."""
+    assert heat_index_lu(tdb=25, rh=50).stress_category is None
+    assert heat_index_lu(tdb=[20, 40], rh=50).stress_category is None
