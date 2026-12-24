@@ -86,7 +86,9 @@ def phs(
         Static moisture permeability index, [dimensionless]. Defaults to 0.38. Must be
         above 0.
     a_p : float, optional
-        Fraction of the body surface covered by the reflective clothing, [dimensionless]. Defaults to 0.54.
+        Fraction of the body surface covered by the reflective clothing, [dimensionless].
+        Defaults to 0.54. Pass ``a_p=0`` for clothing that is not reflective. See the
+        note under ``f_r`` for what this default assumes in each standard.
     drink : int, optional
         1 if workers can drink freely, 0 otherwise. Defaults to 1.
     weight : float, optional
@@ -102,8 +104,41 @@ def phs(
     duration : int, optional
         Duration of the work sequence, [minutes]. Defaults to 480.
     f_r : float, optional
-        Emissivity of the reflective clothing, [dimensionless]. Defaults to 0.97 in the 2004 standard and
-        0.42 in the 2023 standard.
+        Radiative property of the reflective clothing, [dimensionless]. Its meaning
+        depends on ``model``. In the 2004 model it is the emissivity of the reflective
+        clothing and defaults to 0.97. In the 2023 model it enters the calculation as
+        ``1 - f_r``, so it acts as the fraction of thermal radiation that the reflective
+        clothing reflects, and defaults to 0.42.
+
+        .. note::
+            ``a_p`` and ``f_r`` only act together, through the factor that scales the
+            radiative heat transfer coefficient between the clothing and the
+            surroundings:
+
+            - 2023 model: ``f_cl_r = (1 - a_p) * 0.97 + a_p * (1 - f_r)``
+            - 2004 model: ``f_cl_r = (1 - a_p) * 0.97 + a_p * f_r``
+
+            Here 0.97 is the emissivity of ordinary clothing, which covers the rest of
+            the body.
+
+            With the 2023 defaults (``a_p=0.54``, ``f_r=0.42``) the function assumes
+            that reflective clothing covers 54 % of the body: ``f_cl_r`` is
+            0.46 * 0.97 + 0.54 * 0.58 = 0.76, a radiative heat transfer coefficient about
+            a fifth lower than with ordinary clothing (0.97). With the 2004 defaults
+            (``a_p=0.54``, ``f_r=0.97``) ``f_cl_r`` is 0.97 whatever ``a_p`` is, so the
+            function assumes ordinary clothing.
+
+            To model ordinary, non-reflective clothing with the 2023 model, pass
+            ``a_p=0`` (``f_r`` then has no effect). The difference is largest where the
+            mean radiant temperature is well above the air temperature, for example in
+            the sun. For ``tdb=35, tr=70, v=0.5, rh=50, met=3, clo=0.55,
+            posture="standing"`` the 2023 model returns, after the default 8 h,
+            ``t_re`` = 37.8 °C and ``d_lim_t_re`` = 480 min with the defaults, and
+            ``t_re`` = 39.5 °C and ``d_lim_t_re`` = 65 min with ``a_p=0``.
+
+            Because ``f_r`` enters the two models in opposite ways, do not carry a
+            value from one model to the other: ``f_r=0.97`` means ordinary clothing in
+            the 2004 model and an almost perfect reflector in the 2023 model.
     t_sk : float, optional
         Mean skin temperature when worker starts working, [°C]. Defaults to 34.1.
     t_cr : float, optional
