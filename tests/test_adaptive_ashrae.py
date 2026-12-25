@@ -228,3 +228,73 @@ def test_acceptability_nan_for_nan_input(nan_input: str) -> None:
     result = adaptive_ashrae(**inputs, limit_inputs=False)
     np.testing.assert_array_equal(result.acceptability_80, [1.0, np.nan])
     np.testing.assert_array_equal(result.acceptability_90, [1.0, np.nan])
+
+
+def test_cooling_effect_needs_band_upper_limit_of_25_or_more() -> None:
+    """The issue's example: a 25.5 °C room at t_running_mean=11 gets no cooling effect.
+
+    Both base upper limits (24.7 and 23.7 °C) are below 25 °C (#486).
+    """
+    result = adaptive_ashrae(tdb=25.5, tr=25.5, t_running_mean=11, v=0.6)
+    assert result.tmp_cmf_80_up == 24.7
+    assert result.tmp_cmf_90_up == 23.7
+    assert result.acceptability_80 == 0.0
+    assert result.acceptability_90 == 0.0
+
+
+def test_cooling_effect_is_applied_per_band() -> None:
+    """Between the two steps only the 80 % band is raised (#486)."""
+    # t_running_mean=13: base upper limits are 25.33 (80 %) and 24.33 °C (90 %)
+    result = adaptive_ashrae(
+        tdb=26, tr=26, t_running_mean=13, v=0.6, round_output=False
+    )
+    assert np.isclose(result.tmp_cmf_80_up, 0.31 * 13 + 17.8 + 3.5 + 1.2)
+    assert np.isclose(result.tmp_cmf_90_up, 0.31 * 13 + 17.8 + 2.5)
+    assert result.acceptability_80 == 1.0
+    assert result.acceptability_90 == 0.0
+
+
+@pytest.mark.parametrize(
+    ("offset", "field"), [(3.5, "tmp_cmf_80_up"), (2.5, "tmp_cmf_90_up")]
+)
+@pytest.mark.parametrize(("v", "ce"), [(0.6, 1.2), (0.9, 1.8), (1.2, 2.2)])
+def test_cooling_effect_steps_where_band_upper_limit_crosses_25(
+    offset: float, field: str, v: float, ce: float
+) -> None:
+    """The 80 % band steps at 3.7 / 0.31 = 11.94 °C, the 90 % band at 15.16 °C."""
+    t_step = (25.0 - 17.8 - offset) / 0.31
+    t_rm = np.array([t_step - 0.01, t_step + 0.01])
+    result = adaptive_ashrae(
+        tdb=26, tr=26, t_running_mean=t_rm, v=v, round_output=False
+    )
+    base = 0.31 * t_rm + 17.8 + offset
+    np.testing.assert_allclose(getattr(result, field), base + [0.0, ce])
+
+
+def test_cooling_effect_keeps_the_room_gate() -> None:
+    """A room below 25 °C gets no cooling effect even where the bands are above it."""
+    result = adaptive_ashrae(
+        tdb=[24.9, 25.0], tr=[24.9, 25.0], t_running_mean=20, v=0.9
+    )
+    np.testing.assert_allclose(result.tmp_cmf_80_up, [27.5, 29.3])
+    np.testing.assert_allclose(result.tmp_cmf_90_up, [26.5, 28.3])
+
+
+def test_cooling_effect_gate_uses_si_limits_for_ip_inputs() -> None:
+    """The 25 °C gate is applied before the conversion back to °F (#486)."""
+    si = adaptive_ashrae(tdb=25.5, tr=25.5, t_running_mean=[11, 13, 20], v=0.6)
+    ip = adaptive_ashrae(
+        tdb=77.9,
+        tr=77.9,
+        t_running_mean=np.array([11, 13, 20]) * 1.8 + 32,
+        v=2.0,  # 0.61 m/s
+        units="IP",
+    )
+    np.testing.assert_allclose(
+        ip.tmp_cmf_80_up, np.around(np.array([24.71, 26.53, 28.7]) * 1.8 + 32, 1)
+    )
+    np.testing.assert_allclose(
+        ip.tmp_cmf_90_up, np.around(np.array([23.71, 24.33, 27.7]) * 1.8 + 32, 1)
+    )
+    np.testing.assert_array_equal(ip.acceptability_80, si.acceptability_80)
+    np.testing.assert_array_equal(ip.acceptability_90, si.acceptability_90)
