@@ -148,3 +148,17 @@ def test_repr_matches_str() -> None:
     """With repr=False, AutoStrMixin's aligned table is used for repr() too (#533)."""
     result = adaptive_en(tdb=25, tr=25, t_running_mean=20, v=0.1)
     assert repr(result) == str(result)
+
+
+@pytest.mark.parametrize("limit_inputs", [True, False])
+@pytest.mark.parametrize("v", [-0.5, [0.1, -0.5]])
+def test_negative_v_raises(v, limit_inputs: bool) -> None:
+    """A negative air speed raises with a message that names v (#525)."""
+    with pytest.raises(ValueError, match="'v' is the air speed and cannot be negative"):
+        adaptive_en(tdb=25, tr=25, t_running_mean=20, v=v, limit_inputs=limit_inputs)
+
+
+def test_negative_v_raises_ip_units() -> None:
+    """A negative air speed raises in IP units too (#525)."""
+    with pytest.raises(ValueError, match="cannot be negative"):
+        adaptive_en(tdb=77, tr=77, t_running_mean=68, v=-1.0, units="IP")

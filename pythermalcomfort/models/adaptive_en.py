@@ -63,6 +63,12 @@ def adaptive_en(
     AdaptiveEN
         A dataclass containing the results. See :py:class:`~pythermalcomfort.classes_return.AdaptiveEN` for more details.
 
+    Raises
+    ------
+    ValueError
+        If any value of `v` is negative, whatever `limit_inputs` is. A NaN in `v` does
+        not raise: the acceptabilities of that point are NaN.
+
 
     Examples
     --------

@@ -304,3 +304,46 @@ def test_legacy_scale_wind_speed_log_shims(module_path: str) -> None:
         legacy = legacy_scale(5.0, 2.0, round_output=False)
 
     assert legacy.v_z2 == pytest.approx(3.83504999)
+
+
+@pytest.mark.parametrize("standard", ["ISO", "ASHRAE", "iso", "ashrae"])
+@pytest.mark.parametrize("v", [-0.5, -1e-9, [0.1, -0.5], [np.nan, -0.5]])
+def test_operative_tmp_raises_for_negative_v(standard: str, v) -> None:
+    """A negative air speed raises under both standards (#525)."""
+    with pytest.raises(ValueError, match="'v' is the air speed and cannot be negative"):
+        operative_tmp(tdb=25, tr=30, v=v, standard=standard)
+
+
+def test_operative_tmp_accepts_zero_v() -> None:
+    """Zero is a valid air speed and does not raise (#525)."""
+    assert operative_tmp(tdb=20, tr=30, v=0, standard="ISO") == 30
+    assert operative_tmp(tdb=20, tr=30, v=0, standard="ASHRAE") == 25
+    assert operative_tmp(tdb=20, tr=30, v=-0.0, standard="ISO") == 30
+
+
+def test_operative_tmp_nan_v_does_not_raise() -> None:
+    """A NaN air speed does not raise, and gives NaN under ISO (#525)."""
+    result = operative_tmp(tdb=[25, 25], tr=[30, 30], v=[0.1, np.nan], standard="ISO")
+    assert np.isfinite(result[0])
+    assert np.isnan(result[1])
+    # must not raise; the ASHRAE value for a NaN air speed is not pinned here
+    operative_tmp(tdb=25, tr=30, v=np.nan, standard="ASHRAE")
+
+
+def test_operative_tmp_raises_for_negative_v_array_like() -> None:
+    """A negative air speed in a numpy array or a pandas Series raises (#525)."""
+    pd = pytest.importorskip("pandas")
+    for v in (np.array([0.1, -0.5]), pd.Series([0.1, -0.5])):
+        with pytest.raises(ValueError, match="cannot be negative"):
+            operative_tmp(tdb=25, tr=30, v=v)
+
+
+def test_legacy_operative_tmp_raises_for_negative_v() -> None:
+    """The deprecated utilities.operative_tmp wrapper raises as well (#525)."""
+    from pythermalcomfort import utilities
+
+    with (
+        pytest.warns(DeprecationWarning),
+        pytest.raises(ValueError, match="cannot be negative"),
+    ):
+        utilities.operative_tmp(tdb=25, tr=30, v=-0.5)
