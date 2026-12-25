@@ -228,3 +228,20 @@ def test_acceptability_nan_for_nan_input(nan_input: str) -> None:
     result = adaptive_ashrae(**inputs, limit_inputs=False)
     np.testing.assert_array_equal(result.acceptability_80, [1.0, np.nan])
     np.testing.assert_array_equal(result.acceptability_90, [1.0, np.nan])
+
+
+def test_negative_v_still_warns_and_returns_nan() -> None:
+    """operative_tmp raising for v < 0 (#525) leaves adaptive_ashrae unchanged."""
+    with pytest.warns(UserWarning, match="'v' has value -0.5 outside"):
+        result = adaptive_ashrae(tdb=25, tr=30, t_running_mean=20, v=-0.5)
+    assert np.isnan(result.tmp_cmf)
+    assert np.isnan(result.acceptability_80)
+    assert np.isnan(result.acceptability_90)
+
+
+def test_negative_v_does_not_raise_without_limit_inputs() -> None:
+    """With limit_inputs=False a negative v still does not raise (#525)."""
+    result = adaptive_ashrae(
+        tdb=25, tr=30, t_running_mean=20, v=-0.5, limit_inputs=False
+    )
+    assert result.tmp_cmf == 24.0

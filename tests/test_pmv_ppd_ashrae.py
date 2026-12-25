@@ -278,3 +278,19 @@ class TestPmvPpd:
                 model=Models.ashrae_55_2023.value,
                 airspeed_control=False,
             )
+
+
+def test_negative_vr_without_airspeed_control_still_returns_nan() -> None:
+    """operative_tmp raising for v < 0 (#525) leaves the ASHRAE 55 check unchanged."""
+    with pytest.warns(UserWarning, match="'vr' has value -0.5 outside"):
+        result = pmv_ppd_ashrae(
+            tdb=25,
+            tr=25,
+            vr=-0.5,
+            rh=50,
+            met=1.2,
+            clo=0.5,
+            airspeed_control=False,
+        )
+    assert np.isnan(result.pmv)
+    assert np.isnan(result.ppd)

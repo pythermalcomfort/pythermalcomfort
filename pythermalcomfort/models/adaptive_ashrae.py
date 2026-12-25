@@ -7,7 +7,7 @@ from pythermalcomfort._internal.ashrae55 import _check_ashrae55_compliance
 from pythermalcomfort._internal.validation import _as_flag, _valid_range
 from pythermalcomfort.classes_input import ASHRAEInputs, NumericInput
 from pythermalcomfort.classes_return import AdaptiveASHRAE
-from pythermalcomfort.environment import operative_tmp
+from pythermalcomfort.environment.operative_tmp import _operative_tmp_unchecked
 from pythermalcomfort.utilities import Units, units_converter
 
 SLOPE: float = 0.31
@@ -136,7 +136,8 @@ def adaptive_ashrae(
             v=v,
         )
 
-    to = operative_tmp(tdb=tdb, tr=tr, v=v, standard=standard)
+    # a negative v returns NaN with a warning under limit_inputs, it does not raise
+    to = _operative_tmp_unchecked(tdb=tdb, tr=tr, v=v, standard=standard)
 
     ce = adaptive_cooling_effect(v, to)
 

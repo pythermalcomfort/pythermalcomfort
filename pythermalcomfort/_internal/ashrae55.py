@@ -5,7 +5,7 @@ import warnings
 import numpy as np
 
 from pythermalcomfort._internal.validation import _format_violation_detail, _valid_range
-from pythermalcomfort.environment import operative_tmp
+from pythermalcomfort.environment.operative_tmp import _operative_tmp_unchecked
 from pythermalcomfort.environment.v_relative import v_relative
 
 
@@ -60,7 +60,8 @@ def _check_ashrae55_compliance(**kwargs):
             )
         v_valid = np.where(cond1, np.nan, v_valid)
 
-        to = operative_tmp(tdb=params["tdb"], tr=params["tr"], v=params["v"])
+        # a negative v is already set to NaN, with a warning, by _valid_range above
+        to = _operative_tmp_unchecked(tdb=params["tdb"], tr=params["tr"], v=params["v"])
         v_limit = 50.49 - 4.4047 * to + 0.096425 * to * to
 
         cond2 = (
