@@ -73,6 +73,22 @@ def adaptive_ashrae(
     AdaptiveASHRAE
         A dataclass containing the results. See :py:class:`~pythermalcomfort.classes_return.AdaptiveASHRAE` for more details.
 
+    Notes
+    -----
+    At elevated air speed the upper limits are raised by a cooling effect of 1.2 °C
+    for 0.6 <= v < 0.9 m/s, 1.8 °C for 0.9 <= v < 1.2 m/s and 2.2 °C for v >= 1.2 m/s.
+    The cooling effect is added to a band's upper limit only where both of the
+    following hold:
+
+    * the operative temperature of the room is 25 °C or more, and
+    * that band's upper limit without the cooling effect (``tmp_cmf + 3.5`` for the
+      80 % band, ``tmp_cmf + 2.5`` for the 90 % band) is 25 °C or more.
+
+    The 80 % upper limit therefore steps up at a running mean temperature of
+    3.7 / 0.31 = 11.9 °C and the 90 % upper limit at 4.7 / 0.31 = 15.2 °C, which is
+    where :py:class:`~pythermalcomfort.plots.matplotlib.AdaptivePlot` draws the
+    steps. Between those two temperatures only the 80 % upper limit is raised.
+
     Examples
     --------
     .. code-block:: python
@@ -111,6 +127,13 @@ def adaptive_ashrae(
         # nan nan
         # The adaptive thermal comfort model can only be used if the running mean
         # temperature is between 10 °C and 33.5 °C.
+
+        # At elevated air speed the cooling effect raises only the upper limits that
+        # are 25 °C or more without it: here the 80 % limit (25.3 °C), not the 90 %
+        # limit (24.3 °C).
+        results = adaptive_ashrae(tdb=26, tr=26, t_running_mean=13, v=0.6)
+        print(results.tmp_cmf_80_up, results.tmp_cmf_90_up)
+        # 26.5 24.3
     """
     # Validate inputs using the ASHRAEInputs class
     ASHRAEInputs(
@@ -159,8 +182,13 @@ def adaptive_ashrae(
 
     tmp_cmf_80_low = t_cmf - 3.5
     tmp_cmf_90_low = t_cmf - 2.5
-    tmp_cmf_80_up = t_cmf + 3.5 + ce
-    tmp_cmf_90_up = t_cmf + 2.5 + ce
+    # The cooling effect raises a band's upper limit only where that band's own base
+    # upper limit is 25 °C or more, on top of the room gate (to >= 25 °C) that
+    # adaptive_cooling_effect applies. This is where AdaptivePlot draws the step (#486).
+    tmp_cmf_80_up = t_cmf + 3.5
+    tmp_cmf_90_up = t_cmf + 2.5
+    tmp_cmf_80_up = tmp_cmf_80_up + np.where(tmp_cmf_80_up >= 25.0, ce, 0.0)
+    tmp_cmf_90_up = tmp_cmf_90_up + np.where(tmp_cmf_90_up >= 25.0, ce, 0.0)
 
     # NaN where the inputs are outside the applicability limits (t_cmf is NaN) or
     # where an input is NaN. The cooling effect treats a NaN v as still air, so v is
