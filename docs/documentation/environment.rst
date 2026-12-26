@@ -6,6 +6,14 @@ Mean radiant temperature
 
 .. autofunction:: pythermalcomfort.environment.mean_radiant_tmp
 
+Mean radiant temperature from surface temperatures
+--------------------------------------------------
+
+.. autofunction:: pythermalcomfort.environment.mean_radiant_tmp_surfaces
+
+.. autoclass:: pythermalcomfort.classes_return.MeanRadiantTmpSurfaces
+    :members:
+
 Operative temperature
 ---------------------
 
