@@ -332,6 +332,20 @@ class Humidex(AutoStrMixin):
 
 
 @dataclass(frozen=True, repr=False)
+class MeanRadiantTmpSurfaces(AutoStrMixin):
+    """Dataclass to represent the mean radiant temperature calculated from the
+    temperatures of the surrounding surfaces and their view factors.
+
+    Attributes
+    ----------
+    tr : float or list of floats
+        Mean radiant temperature, [°C] in [°F] if `units` = 'IP'.
+    """
+
+    tr: NumericInput
+
+
+@dataclass(frozen=True, repr=False)
 class NET(AutoStrMixin):
     """Dataclass to represent the Normal Effective Temperature (NET).
 

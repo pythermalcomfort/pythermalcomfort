@@ -86,6 +86,7 @@ class BaseInputs:
     t_re: NumericInput = numeric_field()
     t_running_mean: NumericInput = numeric_field()
     t_sk: NumericInput = numeric_field()
+    t_surfaces: NumericInput = numeric_field()
     tdb: NumericInput = numeric_field()
     tg: NumericInput = numeric_field()
     thickness_quilt: NumericInput = numeric_field()
@@ -98,6 +99,7 @@ class BaseInputs:
     v_z1: NumericInput = numeric_field()
     vapor_pressure: NumericInput = numeric_field()
     vertical_tmp_grad: NumericInput = numeric_field()
+    view_factors: NumericInput = numeric_field()
     vr: NumericInput = numeric_field()
     w_max: NumericInput = numeric_field()
     wbgt: NumericInput = numeric_field()
@@ -494,6 +496,105 @@ class NETInputs(BaseInputs):
             v=v,
             round_output=round_output,
         )
+
+
+#: Largest accepted difference between 1 and the sum of the view factors of one point.
+VIEW_FACTORS_SUM_TOLERANCE = 1e-3
+
+
+@dataclass
+class MeanRadiantTmpSurfacesInputs(BaseInputs):
+    """Input class for mean_radiant_tmp_surfaces.
+
+    Validates types and physical constraints. The last axis of ``t_surfaces`` and
+    ``view_factors`` runs over the surfaces:
+
+    - both inputs need at least one dimension, the same number of surfaces, and
+      shapes that broadcast against each other
+    - no value may be infinite
+    - every surface temperature must be above absolute zero
+    - every view factor must be between 0 and 1
+    - the view factors of each point must sum to 1, within
+      ``VIEW_FACTORS_SUM_TOLERANCE``
+
+    A NaN is not an error. The function returns NaN for the point that contains it.
+    """
+
+    def __init__(
+        self,
+        t_surfaces,
+        view_factors,
+        units=Units.SI.value,
+        round_output=True,
+    ):
+        # Initialize with only required fields, setting others to None
+        super().__init__(
+            t_surfaces=t_surfaces,
+            view_factors=view_factors,
+            units=units,
+            round_output=round_output,
+        )
+
+    def __post_init__(self):
+        super().__post_init__()
+
+        msg = (
+            "t_surfaces and view_factors must contain only numbers, with the "
+            "same number of surfaces for every point."
+        )
+        try:
+            raw = [np.asarray(self.t_surfaces), np.asarray(self.view_factors)]
+        except (TypeError, ValueError) as err:
+            raise TypeError(msg) from err
+        # strings and booleans would convert to float without an error
+        if any(a.dtype.kind not in "iuf" for a in raw):
+            raise TypeError(msg)
+        t_surfaces, view_factors = (a.astype(float) for a in raw)
+
+        if t_surfaces.ndim == 0 or view_factors.ndim == 0:
+            msg = (
+                "t_surfaces and view_factors must be sequences with one value per "
+                "surface, not single numbers."
+            )
+            raise ValueError(msg)
+
+        if t_surfaces.shape[-1] != view_factors.shape[-1]:
+            msg = (
+                "t_surfaces and view_factors must have the same number of surfaces: "
+                f"t_surfaces.shape={t_surfaces.shape}, "
+                f"view_factors.shape={view_factors.shape}"
+            )
+            raise ValueError(msg)
+
+        try:
+            np.broadcast_shapes(t_surfaces.shape, view_factors.shape)
+        except ValueError as err:
+            msg = (
+                "Input shapes are incompatible for broadcasting: "
+                f"t_surfaces.shape={t_surfaces.shape}, "
+                f"view_factors.shape={view_factors.shape}"
+            )
+            raise ValueError(msg) from err
+
+        if np.any(np.isinf(t_surfaces)) or np.any(np.isinf(view_factors)):
+            raise ValueError("t_surfaces and view_factors must not be infinite.")
+
+        absolute_zero = -459.67 if self.units == Units.IP.value else -273.15
+        if np.any(t_surfaces <= absolute_zero):
+            raise ValueError("Surface temperatures must be above absolute zero.")
+
+        if np.any(view_factors < 0) or np.any(view_factors > 1):
+            raise ValueError("View factors must be between 0 and 1.")
+
+        # a point with a NaN view factor has a NaN sum and is not checked
+        total = np.sum(view_factors, axis=-1)
+        # 1e-9 keeps a sum such as 0.333 * 3 inside the tolerance despite float noise
+        if np.any(np.abs(total - 1) > VIEW_FACTORS_SUM_TOLERANCE + 1e-9):
+            msg = (
+                "The view factors of each point must sum to 1 (tolerance "
+                f"{VIEW_FACTORS_SUM_TOLERANCE}). Got sums of {total}."
+            )
+            raise ValueError(msg)
 
 
 @dataclass
