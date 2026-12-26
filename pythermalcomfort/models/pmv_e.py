@@ -137,6 +137,9 @@ def pmv_e(
         **default_kwargs,
     ).pmv
     met = np.where(_pmv > 0, met * (1 + _pmv * (-0.067)), met)
+    # Above a PMV of about 14.9 the reduced metabolic rate is zero or negative, which
+    # pmv_ppd_iso rejects as impossible (#574). Such a point returns NaN.
+    met = np.where(met > 0, met, np.nan)
     _pmv = pmv_ppd_iso(
         tdb=tdb,
         tr=tr,

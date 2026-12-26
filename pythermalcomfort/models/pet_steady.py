@@ -151,6 +151,11 @@ def _pet_steady_vectorised(
     height,
     wme,
 ) -> npt.ArrayLike:
+    # A NaN input gives NaN (#574). Without this, the solver returns its first guess
+    # or another plausible number.
+    if np.isnan(tdb + tr + v + rh + met + clo + p_atm + age + weight + height + wme):
+        return np.nan
+
     met_factor = 58.2  # met conversion factor
     met = met * met_factor  # metabolic rate
 

@@ -208,12 +208,21 @@ def test_invalid_sex():
         )
 
 
-@pytest.mark.parametrize("bad", [np.nan, np.inf, -np.inf])
+@pytest.mark.parametrize("bad", [np.inf, -np.inf])
 def test_non_finite_inputs(bad):
     with pytest.raises(ValueError):
         ridge_regression_predict_t_re_t_sk(
             sex=Sex.male, age=70, height=1.8, weight=75, tdb=bad, rh=60, duration=60
         )
+
+
+def test_nan_input_returns_nan():
+    """A NaN input returns NaN, it does not raise (#574)."""
+    result = ridge_regression_predict_t_re_t_sk(
+        sex=Sex.male, age=70, height=1.8, weight=75, tdb=np.nan, rh=60, duration=60
+    )
+    assert np.isnan(result.t_re).all()
+    assert np.isnan(result.t_sk).all()
 
 
 @pytest.mark.parametrize("bad_dur", [0, -5])

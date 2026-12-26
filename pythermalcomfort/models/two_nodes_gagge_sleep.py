@@ -235,6 +235,24 @@ def _two_nodes_gagge_sleep_optimized(
     state_skin_blood_flow = skin_blood_flow
 
     for i in range(duration):
+        # Each step starts from the state the previous one left, so a NaN input makes
+        # this step and every later one NaN (#574). A NaN wme or p_atm applies to
+        # every step.
+        if math.isnan(
+            tdb[i] + tr[i] + v[i] + rh[i] + clo[i] + thickness_quilt[i] + wme + p_atm
+        ):
+            out_set[i:] = np.nan
+            out_t_core[i:] = np.nan
+            out_t_skin[i:] = np.nan
+            out_wet[i:] = np.nan
+            out_t_sens[i:] = np.nan
+            out_disc[i:] = np.nan
+            out_e_skin[i:] = np.nan
+            out_met_shivering[i:] = np.nan
+            out_alfa[i:] = np.nan
+            out_skin_blood_flow[i:] = np.nan
+            break
+
         hour = (i - 1) / 60
         met = (
             -0.000000000000575 * hour**5

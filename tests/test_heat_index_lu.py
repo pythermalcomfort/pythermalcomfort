@@ -1,4 +1,5 @@
 import numpy as np
+import pytest
 
 from pythermalcomfort.models import heat_index_lu
 
@@ -84,7 +85,6 @@ def test_heat_index_lu_regression_values() -> None:
     absolute zero).
     """
     cases = [
-        (-273.15, 50, -273.15),
         (-40, 0, -40.03628046540541),
         (-40, 100, -39.999999998230464),
         (0, 0, -1.835038354014955),
@@ -97,3 +97,8 @@ def test_heat_index_lu_regression_values() -> None:
     for tdb, rh, expected in cases:
         hi = heat_index_lu(tdb=tdb, rh=rh, round_output=False).hi
         assert np.isclose(hi, expected, atol=1e-6), (tdb, rh, hi, expected)
+
+    # absolute zero was in the list above until an air temperature below -100 °C
+    # became an error (#574)
+    with pytest.raises(ValueError, match="between -100 and 100 °C"):
+        heat_index_lu(tdb=-273.15, rh=50, round_output=False)

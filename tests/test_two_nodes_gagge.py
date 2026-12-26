@@ -47,6 +47,11 @@ def test_two_nodes_returns_nan_for_non_finite_inputs(name, bad) -> None:
     """A non-finite value gives NaN for that point only, instead of StopIteration."""
     inputs = {"tdb": [30, 30], "tr": [30, 30], "v": [0.2, 0.2], "rh": [50, 50]}
     inputs[name] = [inputs[name][0], bad]
+    if np.isinf(bad):
+        # an infinite value raises (#574)
+        with pytest.raises(ValueError, match="must not be infinite"):
+            two_nodes_gagge(met=1.2, clo=0.5, **inputs)
+        return
     result = two_nodes_gagge(met=1.2, clo=0.5, **inputs)
     reference = two_nodes_gagge(tdb=30, tr=30, v=0.2, rh=50, met=1.2, clo=0.5)
 

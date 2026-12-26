@@ -79,8 +79,8 @@ def ireq(
         If an input has an unsupported type, or if ``limit_inputs`` or
         ``round_output`` are not booleans.
     ValueError
-        If inputs are not broadcastable to a common shape, contain non-finite
-        values, or fail physical validation. The physical validation rejects
+        If inputs are not broadcastable to a common shape, contain infinite
+        values, or fail physical validation. A NaN input returns NaN for that point. The physical validation rejects
         ``met <= 0``, ``wme < 0``, ``p <= 0``, ``vr < 0``, ``walk_sp < 0``,
         relative humidity outside 0 to 100 %, and ``clo < 0``.
 
@@ -143,6 +143,10 @@ def ireq(
         walk_sp=walk_sp,
     )
 
+    # A NaN input gives NaN for every output of that point, also when limit_inputs
+    # is False (#574). Not every output depends on every input.
+    nan_input = np.isnan(tdb + tr + vr + rh + met + clo + p + walk_sp + wme)
+
     clo_m2c_w = clo * 0.155
     results = {}
 
@@ -176,6 +180,10 @@ def ireq(
             icl_out = np.round(icl_out, 1)
 
         dle_out = _format_dle(dle=dle, round_output=round_output)
+
+        ireq_out[nan_input] = np.nan
+        icl_out[nan_input] = np.nan
+        dle_out[nan_input] = np.nan
 
         if limit_inputs:
             ireq_out[non_physical] = np.nan

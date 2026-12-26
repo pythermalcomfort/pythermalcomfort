@@ -10,6 +10,7 @@ if TYPE_CHECKING:
 
 import numpy as np
 
+from pythermalcomfort._internal.input_bounds import _bounds_for, _check_bounds
 from pythermalcomfort._internal.validation import validate_type
 from pythermalcomfort.utilities import NumericInput, Postures, Sex, Units
 
@@ -158,6 +159,18 @@ class BaseInputs:
                 setattr(self, f.name, value)
                 continue
 
+        # Reject infinite and physically impossible values (#574). NaN passes. This
+        # runs after the loop above, so that a wrong type is reported first.
+        class_name = type(self).__name__
+        for f in dataclass_fields(self):
+            value = getattr(self, f.name)
+            bounds = _bounds_for(class_name=class_name, name=f.name)
+            if value is None or bounds is None:
+                continue
+            _check_bounds(
+                name=f.name, value=value, bounds=bounds.in_units(units=self.units)
+            )
+
     # ----- helper methods -----
     @staticmethod
     def _is_pandas_series(obj: Any) -> bool:
@@ -295,7 +308,7 @@ class ATInputs(BaseInputs):
         # Initialize with only required fields, setting others to None
         super().__init__(
             tdb=tdb,
-            vr=v,
+            v=v,
             rh=rh,
             q=q,
             round_output=round_output,
@@ -312,6 +325,7 @@ class ATHBInputs(BaseInputs):
         rh,
         met,
         t_running_mean,
+        clo=None,
     ):
         super().__init__(
             tdb=tdb,
@@ -320,6 +334,7 @@ class ATHBInputs(BaseInputs):
             rh=rh,
             met=met,
             t_running_mean=t_running_mean,
+            clo=clo,
         )
 
 
@@ -834,15 +849,6 @@ class RidgeRegressionInputs(BaseInputs):
             round_output=round_output,
         )
 
-    def _validate_finite(self, param_name):
-        """Validate that a numeric input is finite."""
-        value = getattr(self, param_name)
-        if value is not None:
-            arr = np.asarray(value)
-            if not np.all(np.isfinite(arr)):
-                message = f"{param_name} must contain only finite values."
-                raise ValueError(message)
-
     def __post_init__(self):
         super().__post_init__()
 
@@ -856,17 +862,8 @@ class RidgeRegressionInputs(BaseInputs):
         ):
             raise ValueError("Duration must be a positive integer.")
 
-        # Validate that all numeric inputs are finite
-        for param_name in [
-            "age",
-            "height",
-            "weight",
-            "tdb",
-            "rh",
-            "t_re",
-            "t_sk",
-        ]:
-            self._validate_finite(param_name)
+        # BaseInputs has already rejected infinite values. A NaN passes, and the
+        # model returns NaN for that point (#574).
 
         # Validate that all array-like inputs are broadcastable
         try:
@@ -1357,10 +1354,9 @@ class IREQInputs(BaseInputs):
                 "IREQ inputs are not broadcastable to a common shape."
             ) from err
 
+        # BaseInputs has already rejected infinite values. A NaN passes, and the
+        # model returns NaN for that point (#574).
         for name, value in zip(arrays.keys(), broadcasted, strict=True):
-            if np.any(~np.isfinite(value)):
-                msg = f"{name} must contain finite values."
-                raise ValueError(msg)
             setattr(self, name, value.astype(float))
 
         if np.any(self.met <= 0):

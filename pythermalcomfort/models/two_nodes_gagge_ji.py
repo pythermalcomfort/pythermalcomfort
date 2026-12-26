@@ -238,6 +238,15 @@ def _two_nodes_ji_optimized_scalar(
     Returns one core-temperature array and one skin-temperature array, each with
     ``length_time_simulation`` values.
     """
+    # A NaN input gives NaN for the whole simulation of that point (#574). Without
+    # this the clothing loop never converges and raises, and the parallel loop of
+    # the array version drops that error and returns uninitialised memory (#523).
+    if math.isnan(
+        tdb + tr + v + met + clo + vapor_pressure + wme + body_surface_area + p_atm
+    ):
+        nan_hist = np.full(length_time_simulation, np.nan, dtype=np.float64)
+        return nan_hist, nan_hist.copy()
+
     # Initial variables as defined in the ASHRAE 55-2020
     air_speed = max(v, 0.1)
     met_factor = 58.2  # met conversion factor

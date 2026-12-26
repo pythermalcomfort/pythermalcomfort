@@ -45,12 +45,13 @@ def test_utci_rejects_excess_vapour_pressure(tdb, rh, units) -> None:
 
 
 @pytest.mark.parametrize("rh", [-1, 101])
-def test_utci_rejects_relative_humidity_outside_physical_range(rh) -> None:
-    with pytest.warns(UserWarning) as records:
-        result = utci(tdb=25, tr=25, v=1, rh=rh)
-    assert any("'rh'" in str(record.message) for record in records)
-    assert np.isnan(result.utci)
-    assert np.isnan(result.stress_category)
+@pytest.mark.parametrize("limit_inputs", [True, False])
+def test_utci_rejects_relative_humidity_outside_physical_range(
+    rh, limit_inputs
+) -> None:
+    # it returned NaN with a warning until an impossible value became an error (#574)
+    with pytest.raises(ValueError, match=r"Relative humidity \(rh\)"):
+        utci(tdb=25, tr=25, v=1, rh=rh, limit_inputs=limit_inputs)
 
 
 @pytest.mark.parametrize("rh", [0, 100])
@@ -83,11 +84,13 @@ def test_utci_humidity_guard_broadcasts_without_masking_valid_neighbors(units) -
     if units == "IP":
         temperature = temperature * 1.8 + 32
     wind = 1 if units == "SI" else 3.281
-    inputs = dict(tdb=temperature, tr=temperature, v=wind, rh=[0, 50, 101], units=units)
+    # the last column was rh=101 until a humidity above 100 % became an error (#574),
+    # so the first row no longer has a point outside the limits
+    inputs = dict(tdb=temperature, tr=temperature, v=wind, rh=[0, 50, 100], units=units)
     with pytest.warns(UserWarning):
         limited = utci(**inputs)
     unlimited = utci(**inputs, limit_inputs=False)
-    invalid = np.array([[False, False, True], [False, True, True]])
+    invalid = np.array([[False, False, False], [False, True, True]])
     np.testing.assert_array_equal(np.isnan(limited.utci), invalid)
     np.testing.assert_array_equal(limited.utci[~invalid], unlimited.utci[~invalid])
     np.testing.assert_array_equal(
@@ -162,14 +165,15 @@ def test_utci_ip_stress_category_uses_unrounded_si_value_when_not_rounding() -> 
 
 def test_utci_ip_out_of_range_stress_category_is_nan() -> None:
     """Test that out-of-range IP inputs produce NaN stress categories."""
-    result = utci(tdb=1000, tr=1000, v=3.28084, rh=50, units="IP")
+    # 200 °F is 93 °C. The test used 1000 °F until that became an error (#574).
+    result = utci(tdb=200, tr=200, v=3.28084, rh=50, units="IP")
 
     assert np.isnan(result.utci).item()
     assert np.isnan(result.stress_category).item()
 
     vector_result = utci(
-        tdb=[77, 1000],
-        tr=[77, 1000],
+        tdb=[77, 200],
+        tr=[77, 200],
         v=[3.28084, 3.28084],
         rh=[50, 50],
         units="IP",

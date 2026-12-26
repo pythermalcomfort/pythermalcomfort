@@ -425,6 +425,9 @@ def _find_t(eq_var_code, eq_var):
     ),
 )
 def _lu_heat_index_optimized(tdb: float, rh: float) -> float:
+    # a NaN input never converges in the root solver, which would raise (#574)
+    if math.isnan(tdb) or math.isnan(rh):
+        return math.nan
     # combining the two functions find_eq_var and find_t
     eq_var_code, phi, rf, rs, d_tc_dt = _find_eq_var(tdb, rh)
     if eq_var_code == _EQ_PHI:
