@@ -99,6 +99,11 @@ gh issue create --type Bug --label "area: models" --label "priority: high" \
 gh issue edit 410 --type Bug --add-label "priority: high"
 ```
 
+Before starting work on an issue, check whether a PR already addresses it, open or
+recently closed (`gh pr list --state all --search "<n>"`, plus the PRs linked in the
+issue's timeline). If one exists, build on it and keep the contributor's commits rather
+than opening a new PR. #595 duplicated #538 and #544 because nobody checked.
+
 Before closing an issue as fixed, check the fix is merged (`gh pr view <n>`) and still
 holds on `development`. A "Closes #n" in a commit only auto-closes once it reaches
 `master`, so issues fixed on `development` are closed by hand with a link to the commit.

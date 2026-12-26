@@ -223,6 +223,34 @@ git push origin development
 
 **Gate:** `git log origin/development -1` includes the bump commit.
 
+## 10. Remind the maintainer about conda-forge
+
+pythermalcomfort is also on conda-forge, but a PyPI release does not reach it by
+itself. Some hours after the release reaches PyPI, `regro-cf-autotick-bot` opens a PR
+in
+[conda-forge/pythermalcomfort-feedstock](https://github.com/conda-forge/pythermalcomfort-feedstock/pulls)
+that bumps the version. It took about 2.5 hours for 4.9.0 and about 4.5 hours for
+4.8.1. Until a maintainer merges that PR, conda users stay on the old version. The
+session that releases usually ends before the PR appears, so this step is a reminder,
+not a merge.
+
+1. Check whether the bot's PR for the new version is already open:
+
+   ```bash
+   gh pr list -R conda-forge/pythermalcomfort-feedstock --state open
+   ```
+
+2. If it is open and its checks pass, ask the maintainer whether to merge it. Close
+   any older open version PR without merging, because the new version contains it.
+3. If it is not open yet, tell the maintainer to merge it once it appears, and help
+   them set a reminder for the next day in whatever task tool they use.
+4. If no PR has appeared after a day, edit the open bot PR, or the recipe on a
+   branch, to the new version. Set `version` and the `sha256` of the PyPI source
+   distribution in `recipe/recipe.yaml`, then open or update the PR.
+
+**Gate:** the maintainer knows the conda-forge PR is due and has a reminder, or the
+PR is merged.
+
 ## Quick reference
 
 | Stage | Branch | Tag | Publishes to | Branch checked by CI |

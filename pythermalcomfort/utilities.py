@@ -117,7 +117,7 @@ def body_surface_area(
 
 
 def units_converter(from_units=Units.IP.value, **kwargs) -> list[float]:
-    """Convert IP values to SI units.
+    """Convert IP values to SI units, or SI values to IP units.
 
     Parameters
     ----------
@@ -127,7 +127,7 @@ def units_converter(from_units=Units.IP.value, **kwargs) -> list[float]:
 
     Returns
     -------
-    converted values in SI units
+    converted values in SI units, or in IP units if `from_units` is 'SI'
     """
     results = []
     from_units = from_units.upper()
@@ -263,6 +263,94 @@ clo_individual_garments = {
     "Single-breasted coat (thick)": 0.44,
     "Double-breasted coat (thin)": 0.42,
     "Double-breasted coat (thick)": 0.48,
+    "Sweater vest (thin)": 0.13,
+    "Sweater vest (thick)": 0.22,
+    "Sandals/thongs": 0.02,
+    "Net chair": 0.0,
+    "Wooden side arm chair": 0.0,
+}
+
+#: Keys of ``clo_individual_garments`` grouped as in the ASHRAE 55 garment table.
+clo_individual_garment_groups = {
+    "Underwear": (
+        "Bra",
+        "Women's underwear",
+        "Men's underwear",
+        "T-shirt",
+        "Half slip",
+        "Long underwear bottoms",
+        "Full slip",
+        "Long underwear top",
+    ),
+    "Footwear": (
+        "Ankle socks",
+        "Panty hose",
+        "Sandals/thongs",
+        "Shoes or sandals",
+        "Slippers",
+        "Calf length socks",
+        "Knee socks (thick)",
+        "Boots",
+    ),
+    "Shirts and Blouses": (
+        "Sleeveless scoop-neck blouse",
+        "Short-sleeve knit shirt",
+        "Short-sleeve dress shirt",
+        "Long-sleeve dress shirt",
+        "Long-sleeve flannel shirt",
+        "Long-sleeve sweat shirt",
+    ),
+    "Trousers and Coveralls": (
+        "Short shorts",
+        "Walking shorts",
+        "Thin trousers",
+        "Thick trousers",
+        "Sweatpants",
+        "Overalls",
+        "Coveralls",
+    ),
+    "Dress and Skirts": (
+        "Thin skirt",
+        "Thick skirt",
+        "Sleeveless, scoop-neck shirt (thin)",
+        "Sleeveless, scoop-neck shirt (thick)",
+        "Short-sleeve shirt dress",
+        "Long-sleeve shirt dress (thin)",
+        "Long-sleeve shirt dress (thick)",
+    ),
+    "Sweaters": (
+        "Sweater vest (thin)",
+        "Sweater vest (thick)",
+        "Long sleeve shirt (thin)",
+        "Long sleeve shirt (thick)",
+    ),
+    "Suit Jackets and Vests": (
+        "Sleeveless vest (thin)",
+        "Sleeveless vest (thick)",
+        "Single-breasted coat (thin)",
+        "Single-breasted coat (thick)",
+        "Double-breasted coat (thin)",
+        "Double-breasted coat (thick)",
+    ),
+    "Sleepwear and Robes": (
+        "Sleeveless short gown (thin)",
+        "Sleeveless long gown (thin)",
+        "Short-sleeve hospital gown",
+        "Short-sleeve short robe (thin)",
+        "Short-sleeve pajamas",
+        "Long-sleeve long gown",
+        "Long-sleeve short wrap robe (thick)",
+        "Long-sleeve pajamas (thick)",
+        "Long-sleeve long wrap robe (thick)",
+    ),
+    "Chairs": (
+        "Net chair",
+        "Metal chair",
+        "Wooden side arm chair",
+        "Wooden stool",
+        "Standard office chair",
+        "Executive chair",
+    ),
 }
 
 #: This dictionary contains the reflection coefficients, Fr, for different

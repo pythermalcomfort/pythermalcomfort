@@ -15,7 +15,7 @@ def humidex(
 ) -> Humidex:
     """Calculate the humidex (short for "humidity index"). It has been developed by the
     Canadian Meteorological service. It was introduced in 1965 and then it was revised
-    by Masterson and Richardson (1979) [Masterson1979]_. It aims to describe how hot,
+    by Masterton and Richardson (1979) [Masterson1979]_. It aims to describe how hot,
     humid weather is felt by the average person. The Humidex differs from the heat index
     in being related to the dew point rather than relative humidity [Havenith2016]_.
 
@@ -30,7 +30,7 @@ def humidex(
 
         .. note::
             The 'rana' model is the Humidex model proposed by `Rana et al. (2013)`_.
-            The 'masterson' model is the Humidex model proposed by Masterson and Richardson (1979) [Masterson1979]_.
+            The 'masterson' model is the Humidex model proposed by Masterton and Richardson (1979) [Masterson1979]_.
 
             .. _Rana et al. (2013): https://doi.org/10.1016/j.enbuild.2013.04.019
     round_output : bool, optional
@@ -52,10 +52,10 @@ def humidex(
         print(result.humidex)  # 28.2
         print(result.discomfort)  # Little or no discomfort
 
-        result = humidex(tdb=[25, 30], rh=[50, 60], round_output=False)
-        print(result.humidex)  # [28.2, 39.1]
+        result = humidex(tdb=[25, 30], rh=[50, 60])
+        print(result.humidex)  # [28.2 38.6]
         print(result.discomfort)
-        # ['Little or no discomfort', 'Evident discomfort']
+        # ['Little or no discomfort' 'Evident discomfort']
     """
     # Validate inputs using the HumidexInputs class
     HumidexInputs(
@@ -94,5 +94,6 @@ def humidex(
     stress_category[(hi > 35) & (hi <= 40)] = "Evident discomfort"
     stress_category[(hi > 40) & (hi <= 45)] = "Intense discomfort; avoid exertion"
     stress_category[(hi > 45) & (hi <= 54)] = "Dangerous discomfort"
+    stress_category[np.isnan(hi)] = np.nan
 
     return Humidex(humidex=hi, discomfort=stress_category)

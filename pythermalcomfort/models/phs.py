@@ -50,7 +50,7 @@ def phs(
     rh : float or list of floats
         Relative humidity, [%].
     met : float or list of floats
-        Metabolic rate, [met].
+        Metabolic rate, [met]. Must be above 0.
     clo : float or list of floats
         Clothing insulation, [clo].
     posture: string or list of strings
@@ -73,13 +73,18 @@ def phs(
             function returns nan. If False returns values even if input values are
             outside the applicability limits of the model.
 
-            The 7933 limits are 15 < tdb [°C] < 50, 0 < (tr - tdb) [°C] < 60,
-            0 < vr [m/s] < 3, and 0.1 < clo [clo] < 1. The metabolic rate limit is
-            standard-specific: 1.7 < met [met] < 7.5 (100-450 W/m2) in the 2004
-            standard, and 0.96 < met [met] < 4.3 (56-250 W/m2) in the 2023 standard.
+            The 7933 limits are 15 <= tdb [°C] <= 50, 0 <= (tr - tdb) [°C] <= 60,
+            0 <= v [m/s] <= 3, and 0.1 <= clo [clo] <= 1. The metabolic rate limit is
+            standard-specific: 100 <= met [W/m2] <= 450 (about 1.72 to 7.74 met) in the
+            2004 standard, and 56 <= met [W/m2] <= 250 (about 0.96 to 4.30 met) in the
+            2023 standard. The function converts met to W/m2 with 1 met = 58.15 W/m2.
+            The water vapour partial pressure limit is also standard-specific:
+            0 <= p_a [kPa] <= 4.5 in the 2004 standard, and 0.5 <= p_a [kPa] <= 4.5 in
+            the 2023 standard.
 
     i_mst : float, optional
-        Static moisture permeability index, [dimensionless]. Defaults to 0.38.
+        Static moisture permeability index, [dimensionless]. Defaults to 0.38. Must be
+        above 0.
     a_p : float, optional
         Fraction of the body surface covered by the reflective clothing, [dimensionless]. Defaults to 0.54.
     drink : int, optional
@@ -87,7 +92,7 @@ def phs(
     weight : float, optional
         Body weight, [kg]. Defaults to 75.
     height : float, optional
-        Height, [m]. Defaults to 1.8.
+        Height, [m]. Defaults to 1.8. Must be above 0.
     walk_sp : float, optional
         Walking speed, [m/s]. Defaults to 0.
     theta : float, optional
@@ -104,11 +109,13 @@ def phs(
     t_cr : float, optional
         Mean core temperature when worker starts working, [°C]. Defaults to 36.8.
     t_re : float, optional
-        Mean rectal temperature when worker starts working, [°C]. If False in the 2004 standard,
-        then t_re = t_cr, whereas in the 2023 standard t_re = 36.8 °C
+        Mean rectal temperature when worker starts working, [°C]. If omitted, it is
+        t_cr in the 2004 standard and 36.8 °C in the 2023 standard. Passing None
+        explicitly sets it to t_cr in both standards.
     t_cr_eq : float, optional
-        Mean core temperature as a function of met when worker starts working, [°C]. If False in the 2004
-        standard, then t_cr_eq = t_cr, whereas in the 2023 standard t_cr_eq = 36.8 °C.
+        Mean core temperature as a function of met when worker starts working, [°C]. If
+        omitted, it is t_cr in the 2004 standard and 36.8 °C in the 2023 standard.
+        Passing None explicitly sets it to t_cr in both standards.
     t_sk_t_cr_wg : float, optional
         Initial weighting fraction for skin/core temperature coupling, dimensionless.
     sweat_rate_watt : float, optional
@@ -175,7 +182,7 @@ def phs(
             round_output=False,
             duration=60,
         )
-        print(result.t_re)  # 37.8
+        print(result.t_re.round(1))  # 37.8
         # second simulation - using previous results as initial values
         # NOTE: when chaining runs, prefer round_output=False to avoid rounding drift.
         result = phs(
@@ -197,7 +204,7 @@ def phs(
             sweat_rate_watt=result.sweat_rate_watt,
             evap_load_wm2_min=result.evap_load_wm2_min,
         )
-        print(result.t_re)  # 38.5
+        print(result.t_re.round(1))  # 38.5
     """
     if model not in [Models.iso_7933_2004.value, Models.iso_7933_2023.value]:
         error_msg = (
@@ -308,6 +315,15 @@ def phs(
         raise ValueError(
             "The weight of the person should be in kg and it cannot exceed 1000",
         )
+
+    if height <= 0:
+        raise ValueError("The height of the person should be in m and above 0")
+
+    if i_mst <= 0:
+        raise ValueError("i_mst should be above 0")
+
+    if np.any(met <= 0):
+        raise ValueError("met should be above 0")
 
     # Use explicit None sentinel for missing t_re and t_cr_eq
     if t_re is None:
@@ -465,6 +481,13 @@ _MODEL_2023 = 1
 _POSTURE_STANDING = 0
 _POSTURE_SITTING = 1
 _POSTURE_CROUCHING = 2
+_MAX_ITERATIONS = 1000
+
+
+@jit(nopython=True, cache=True)
+def _phs_nan_outputs() -> tuple[float, ...]:
+    nan = math.nan
+    return nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan
 
 
 def _posture_to_code(posture: np.ndarray | str) -> np.ndarray | int:
@@ -554,6 +577,31 @@ def _phs_optimized_scalar(
     sweat_rate_watt,
     model_code,
 ):
+    if not (
+        math.isfinite(tdb)
+        and math.isfinite(tr)
+        and math.isfinite(v)
+        and math.isfinite(p_a)
+        and math.isfinite(met)
+        and math.isfinite(clo)
+        and math.isfinite(weight)
+        and math.isfinite(wme)
+        and math.isfinite(i_mst)
+        and math.isfinite(a_p)
+        and math.isfinite(height)
+        and math.isfinite(walk_sp)
+        and math.isfinite(theta)
+        and math.isfinite(f_r)
+        and math.isfinite(t_sk)
+        and math.isfinite(t_cr)
+        and math.isfinite(t_re)
+        and math.isfinite(t_cr_eq)
+        and math.isfinite(t_sk_t_cr_wg)
+        and math.isfinite(evap_load_wm2_min)
+        and math.isfinite(sweat_rate_watt)
+    ):
+        return _phs_nan_outputs()
+
     # DuBois body surface area [m2]
     a_dubois = 0.202 * (weight**0.425) * (height**0.725)
     # specific heat of the body [J/kg/C/min]
@@ -721,15 +769,25 @@ def _phs_optimized_scalar(
         # Saturated water vapour pressure at the surface of the skin
         p_sk = 0.6105 * math.exp(17.27 * t_sk / (t_sk + 237.3))
         t_cl = tr + 0.1  # clothing surface temperature
+        n_iterations = 0
         while True:
             # radiative heat transfer coefficient
-            h_r = f_cl_r * aux_r * ((t_cl + 273) ** 4 - (tr + 273) ** 4) / (t_cl - tr)
-            t_cl_new = (fcl * (hc_dyn * tdb + h_r * tr) + t_sk / i_cl_dyn) / (
-                fcl * (hc_dyn + h_r) + 1 / i_cl_dyn
-            )
+            # Factor the difference of fourth powers to handle t_cl == tr.
+            t_cl_k = t_cl + 273
+            tr_k = tr + 273
+            h_r = f_cl_r * aux_r * (t_cl_k**2 + tr_k**2) * (t_cl_k + tr_k)
+            if i_cl_dyn == 0:
+                t_cl_new = t_sk
+            else:
+                t_cl_new = (fcl * (hc_dyn * tdb + h_r * tr) + t_sk / i_cl_dyn) / (
+                    fcl * (hc_dyn + h_r) + 1 / i_cl_dyn
+                )
             if abs(t_cl - t_cl_new) <= 0.001:
                 break
             t_cl = (t_cl + t_cl_new) / 2
+            n_iterations += 1
+            if n_iterations > _MAX_ITERATIONS:
+                return _phs_nan_outputs()
 
         convection = fcl * hc_dyn * (t_cl - tdb)
         radiation = fcl * h_r * (t_cl - tr)
@@ -776,6 +834,7 @@ def _phs_optimized_scalar(
         # body heat storage rate [W/m2]
         d_storage = e_req - e_p + d_stored_eq
         t_cr_new = t_cr0
+        n_iterations = 0
         while True:
             t_sk_t_cr_wg = 0.3 - 0.09 * (t_cr_new - 36.8)
             t_sk_t_cr_wg = min(t_sk_t_cr_wg, 0.3)
@@ -789,6 +848,9 @@ def _phs_optimized_scalar(
             if abs(t_cr - t_cr_new) <= 0.001:
                 break
             t_cr_new = (t_cr_new + t_cr) / 2
+            n_iterations += 1
+            if n_iterations > _MAX_ITERATIONS:
+                return _phs_nan_outputs()
 
         t_re = t_re0 + (2 * t_cr - 1.962 * t_re0 - 1.31) / 9
         if d_lim_t_re == 0 and t_re >= 38:

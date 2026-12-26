@@ -402,6 +402,32 @@ this manual run once the workflow file is on ``master``:
 
     gh workflow run js-sync.yml -f mode=merge -f pr_number=514 -f dry_run=true
 
+Since 2 December 2026 GitHub blocks the ``pull_request_target`` event in public
+repositories unless an Actions policy allows it, so the merge runs need the
+repository policy "Allow js-sync triggers" (Settings, Actions, Policies). It
+applies only to ``js-sync.yml`` and allows ``pull_request_target``, ``push`` and
+``workflow_dispatch``. The rule is an allowlist, so a trigger added to the workflow
+must also be added to the policy, or its runs will be blocked. A blocked run ends in
+"Startup failure" with no jobs and no logs, and the Policy insights page under
+Settings, Actions lists it. GitHub cannot re-run a startup failure, so after fixing
+the policy, add each missed PR with a manual run. That run also adds other missed
+PRs, but it only looks at the 50 most recently updated closed PRs on ``development``,
+so after a long outage run it once for each older missed PR.
+
+Dispatch these runs one at a time. Every js-sync run shares one concurrency group,
+and GitHub keeps only one run waiting in that group, so a run dispatched while
+another is still waiting cancels the waiting one, and its PR never reaches the
+tracking issue. After each dispatch, wait for the run to finish and check that it
+succeeded rather than being cancelled before you dispatch the next one.
+``gh workflow run`` prints the URL of the run it created, and the run ID is the
+number at the end of that URL. Watch that run rather than picking one from
+``gh run list``, because the list also shows runs started by merged PRs and tags:
+
+.. code-block:: bash
+
+    gh workflow run js-sync.yml -f mode=merge -f pr_number=541 -f dry_run=false
+    gh run watch <run-id> --exit-status   # non-zero exit if cancelled or failed
+
 8) Formatting, linting and tests locally
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 

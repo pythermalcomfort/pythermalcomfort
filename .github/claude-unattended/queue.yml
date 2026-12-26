@@ -1,0 +1,170 @@
+# Queue for the unattended Claude runs of 21 Dec 2026 to 3 Jan 2027.
+# Federico approved every item here on 18 Dec 2026. A run works on nothing that is
+# not listed, and takes the items in this order. To add or remove an item, change
+# this file through a pull request that Federico merges.
+#
+# The runs use three lists: "fix" (issues to fix), "update" (Federico's drafts to
+# bring up to date) and "review" (open pull requests to review).
+#
+# kind: docs   no number that a model returns may change
+# kind: code   behaviour changes only as "scope" says
+# kind: new    a new function, added with the /add-model checklist
+
+fix:
+
+    -   issue: 554
+        kind: docs
+        scope: All five items.
+
+    -   issue: 552
+        kind: code
+        scope: >
+            Give the SET loop and the ET loop of two_nodes_gagge an iteration cap that
+            returns NaN for that point, as #574 decided ("Also part of the rule", point 2).
+            Do not add input bounds. Rejecting a negative clo belongs to #574.
+            Open pull requests #539 and #518 edit the same file, so keep the diff small.
+
+    -   issue: 561
+        kind: docs
+        scope: >
+            The items for at, utci and pet_steady. The phs item is already fixed on
+            development. Add a reference to references.rst only if it is not there yet.
+
+    -   issue: 557
+        kind: docs
+        scope: The note that the issue's "Done when" describes, in the phs docstring and the PHS docs section.
+
+    -   issue: 556
+        kind: docs
+        scope: All three items. Restore the sentences the issue quotes.
+
+    -   issue: 555
+        kind: docs
+        scope: Items 1 to 6 only. Items 7 and 8 belong to pull request #576.
+
+    -   issue: 550
+        kind: docs
+        scope: >
+            Every reference change for which the issue names the source, and the scope
+            sentences in its table. For thi, cite Thom (1959), as Federico's comment says.
+            Where the issue asks where a limit comes from, or for a clause number, and the
+            answer is not in this repository, do not write one. List it under "Questions
+            for Federico" in the pull request.
+
+    -   issue: 560
+        kind: docs
+        scope: >
+            Docstring and docs only. Say that the tdb check is a simplification of the
+            NWS rule, that the two NWS humidity adjustments are not applied, and what the
+            regression was fitted to. Add the short comparison of the three heat index
+            functions. Do not change the validity check or add the adjustments.
+
+    -   issue: 553
+        kind: code
+        scope: >
+            As the issue proposes, including the one change it states: humidex returns a
+            NaN category, not "Heat stroke probable", when the Humidex is NaN or above 1000.
+
+    -   issue: 392
+        kind: code
+        scope: A shared type alias for categorical outputs. Typing only. Runtime behaviour must not change.
+
+    -   issue: 579
+        kind: docs
+        scope: >
+            Option 1 of the issue. The phs docstring and the PHS return class say that
+            under 7933-2023 both water-loss limits use the standard's single limit and
+            are always equal. No output changes.
+
+    -   issue: 559
+        kind: docs
+        scope: >
+            Option 1 of the issue. Document met in pet_steady as work metabolism in units
+            of 58.2 W added to basal metabolism, give 1.37 as the value for Höppe's 80 W,
+            and correct the "[W/m2]" label. No output changes. Open pull request #427
+            edits the same file, so touch only the docstring lines.
+
+    -   issue: 314
+        kind: docs
+        scope: >
+            Say in the heat_index_lu docstring and in the HI return class that
+            stress_category is None for heat_index_lu, because the US National Weather
+            Service categories were defined for its own heat index and not for the Lu and
+            Romps model (Stefano Schiavon's comment in the issue). Do not add categories.
+
+    -   issue: 179
+        kind: docs
+        scope: >
+            Say in the two_nodes_gagge and set_tmp docstrings that the model runs 60
+            one-minute steps, so its outputs describe a 1-hour exposure, and that it does
+            not check for convergence. Give the issue's first example. No code changes.
+
+    -   issue: 570
+        kind: docs
+        scope: >
+            Item 2 of the issue only. Explain in the phs docstring what a_p and f_r mean
+            for the 2023 model, that f_r enters as 1 - f_r there, and what the defaults
+            assume. Do not change any default.
+
+    -   issue: 486
+        kind: code
+        scope: >
+            Federico said yes on 18 Dec 2026. adaptive_ashrae adds the cooling effect to a
+            band's upper limit only where that band's base upper limit is 25 °C or more
+            (">= 25"), and keeps the room gate, as the issue's "Expected behavior" says.
+            This changes outputs, so update the tests that pin the old values and list
+            each one in the pull request.
+
+    -   issue: 525
+        kind: code
+        scope: >
+            Federico agreed on 18 Dec 2026. operative_tmp raises ValueError for v < 0
+            under both standards, because #574 decided that a physically impossible value
+            raises. A NaN in v still returns NaN. Say in the pull request that adaptive_en
+            now raises for a negative v.
+
+    -   issue: 574
+        kind: code
+        scope: >
+            Federico decided on 18 Dec 2026 to add wide sanity bounds. Give every
+            numeric input bounds in BaseInputs. A value outside them, or an infinite
+            value, raises ValueError whatever limit_inputs is. A NaN still returns NaN
+            for that point. For air temperature he set -100 to 100 °C, so that a value
+            passed in kelvin raises while the coldest weather on Earth, about -89 °C,
+            is still accepted. Propose the bounds of every other input as one table in
+            the pull request, for him to approve. Keep the table in one place, so it
+            can move to the shared limits file of #383 later. Add the shared test that
+            runs every public model with NaN in each input. List every model whose
+            behaviour changes.
+
+    -   issue: 465
+        kind: new
+        scope: >
+            A function in pythermalcomfort/environment/ that computes mean radiant
+            temperature from surface temperatures and view factors, as the issue's "Done
+            when" says. Look at the branch mrt/issue-246-Moving-In-from-forked first. If
+            you reuse code from it, say so and credit its author in the pull request.
+
+# Federico's own draft pull requests. A run brings one up to date with development
+# and gets its checks green, without changing what it does.
+update:
+
+    -   pr: 543
+    -   pr: 545
+
+review:
+
+    -   pr: 592
+        focus: >
+            A new model that Federico has not read. Check it against every row of the
+            checklist in .claude/skills/add-model/SKILL.md, and against CLAUDE.md:
+            NumPy docstrings with units and runnable examples, the package's variable
+            names (tdb, tr, v, vr, rh, met, clo), keyword calls, an input class and a
+            frozen return dataclass, scalar and array inputs, exports, tests, docs and
+            references.
+    -   pr: 518
+    -   pr: 539
+    -   pr: 535
+    -   pr: 427
+    -   pr: 576
+    -   pr: 274

@@ -142,7 +142,7 @@ class AdaptiveASHRAE(AutoStrMixin):
     acceptability_90: NumericInput
 
 
-@dataclass
+@dataclass(frozen=True, repr=False)
 class AdaptiveEN(AutoStrMixin):
     """Dataclass to store the results of the adaptive thermal comfort calculation based
     on EN 16798-1 2019.
@@ -308,7 +308,7 @@ class HI(AutoStrMixin):
     Attributes
     ----------
     hi : float or list of floats
-        Heat Index, [°C] or [°F] depending on the units.
+        Heat Index, [°C].
     """
 
     hi: npt.ArrayLike
@@ -1099,7 +1099,8 @@ class SportsHeatStressRisk(AutoStrMixin):
     t_extreme : float or list of floats
         Temperature threshold for extreme risk level, [°C].
     recommendation : str or list of str
-        Heat stress management recommendations for the calculated risk level.
+        Heat stress management recommendations for the calculated risk level. NaN
+        where an input is NaN.
     """
 
     risk_level_interpolated: NumericInput
