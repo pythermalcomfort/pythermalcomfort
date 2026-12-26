@@ -1221,11 +1221,14 @@ class SportsHeatStressInputs(BaseInputs):
     sport : _SportsValues
         Sport-specific parameters. Use one of the entries from
         :class:`pythermalcomfort.models.sports_heat_stress_risk.Sports` (e.g. ``Sports.RUNNING``).
+    round_output : bool, optional
+        Whether the outputs are rounded. Defaults to True.
 
     Raises
     ------
     TypeError
-        If ``sport`` is not a ``_SportsValues`` instance.
+        If ``sport`` is not a ``_SportsValues`` instance, or ``round_output`` is not a
+        boolean.
     ValueError
         If ``rh`` contains values outside [0, 100], ``vr`` contains negative values,
         or the input arrays are not broadcastable to a common shape.
@@ -1244,6 +1247,7 @@ class SportsHeatStressInputs(BaseInputs):
         rh: NumericInput,
         vr: NumericInput,
         sport: _SportsValues,
+        round_output: bool = True,
     ):
         # Store sport before calling super().__init__() as it's not a BaseInputs field
         self.sport = sport
@@ -1253,6 +1257,7 @@ class SportsHeatStressInputs(BaseInputs):
             tr=tr,
             rh=rh,
             vr=vr,
+            round_output=round_output,
         )
 
     def __post_init__(self):

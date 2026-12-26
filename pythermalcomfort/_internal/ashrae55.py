@@ -6,15 +6,21 @@ import numpy as np
 
 from pythermalcomfort._internal.validation import _format_violation_detail, _valid_range
 from pythermalcomfort.environment import operative_tmp
+from pythermalcomfort.environment.v_relative import v_relative
 
 
 def _check_ashrae55_compliance(**kwargs):
     """ASHRAE 55-2023 input applicability check.
 
-    Implements the Table 7.3.4 single-variable limits and the §7.2.1.2
-    ``airspeed_control`` cross-variable rules. Single-use compliance checks for other
-    standards (ISO 7730, ISO 7933, fan_heatwaves) live inline in the respective model
-    files.
+    Implements single-variable limits and the §5.3.4.2 ``airspeed_control`` rules, which
+    combine several variables. The ``tdb`` and ``tr`` ranges and the 2 m/s ``v`` limit
+    are the sensor measurement ranges of Table 7-1 (which §7.3.4 refers to), not model
+    applicability limits stated by the standard. Table 7-1 starts air speed at 0.05 m/s,
+    but the check starts at 0. ``met`` <= 4 and ``clo`` <= 1.5 are the scope of the
+    standard (§5.2.1.4 and §5.2.2.3). ``met`` >= 1 comes from the 2020 edition
+    (§5.3.1.1), which the 2023 edition removed. ``set_tmp`` no longer uses this check
+    (#580). Single-use compliance checks for other standards (ISO 7730, ISO 7933,
+    fan_heatwaves) live inline in the respective model files.
 
     ``v_param_name`` (default ``"v"``) controls how the airspeed variable is rendered in
     UserWarnings emitted by this function. Callers whose signature names the airspeed
@@ -102,7 +108,25 @@ def _check_ashrae55_compliance(**kwargs):
         values_to_return["clo"] = clo_valid
 
     if "v_limited" in params:
-        valid = _valid_range(params["v_limited"], (0.0, 0.2), param_name="v_limited")
-        values_to_return["v_limited"] = valid
+        # Still-air limit (§5.3.5.3 and §5.3.5.4 exceptions, Appendix D1). It is on the
+        # average air speed Va <= 0.1 m/s, which is vr <= v_relative(0.1, met). vr is
+        # rounded to 3 decimals, as v_relative rounds, before the comparison. Broadcast
+        # so a single vr checked against several met values stays aligned.
+        vr_arr = np.asarray(params["v_limited"], dtype=np.float64)
+        vr_arr, vr_max = np.broadcast_arrays(
+            vr_arr, v_relative(v=0.1, met=params["met"])
+        )
+        out_of_range = (vr_arr < 0) | (np.around(vr_arr, 3) > vr_max)
+        if np.any(out_of_range):
+            detail = _format_violation_detail(vr_arr, out_of_range)
+            warnings.warn(
+                f"'{v_param_name}' has {detail} outside the still-air limit and will "
+                f"be set to NaN. The limit needs {v_param_name} >= 0 and an average air "
+                f"speed of 0.1 m/s or lower, which is {v_param_name} minus the "
+                f"activity-generated air speed that v_relative adds.",
+                UserWarning,
+                stacklevel=2,
+            )
+        values_to_return["v_limited"] = np.where(out_of_range, np.nan, vr_arr)
 
     return values_to_return.values()

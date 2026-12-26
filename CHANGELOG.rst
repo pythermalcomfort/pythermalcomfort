@@ -12,6 +12,129 @@ Unreleased
   is not prevented
   (`#534 <https://github.com/pythermalcomfort/pythermalcomfort/issues/534>`_).
 
+* ``AdaptiveEN``, the result of ``adaptive_en``, is now a frozen dataclass like every
+  other result class, so assigning to one of its fields raises
+  ``dataclasses.FrozenInstanceError``. Code that changed a field of the result in
+  place must now build a new value instead, for example with
+  ``dataclasses.replace``. ``repr()`` of the result now shows the same aligned
+  table as ``print()``, as it does for the other results. The examples in the
+  ``adaptive_en``, ``adaptive_ashrae`` and ``ankle_draft`` docstrings showed a
+  ``print()`` output these functions never give, and now show the real output. The
+  ``adaptive_ashrae`` example also gave its running mean temperature limit as only
+  "higher than 10 °C", and now gives the range the code checks, 10 °C to 33.5 °C.
+  Thanks to `lucas-santos-f <https://github.com/lucas-santos-f>`_, who first
+  proposed this fix in
+  `#538 <https://github.com/pythermalcomfort/pythermalcomfort/pull/538>`_
+  (`#533 <https://github.com/pythermalcomfort/pythermalcomfort/issues/533>`_).
+
+4.9.1 (2026-12-16)
+------------------
+
+* With the default ``limit_inputs=True``, ``ankle_draft`` and ``vertical_tmp_grad_ppd``
+  now return NaN when the average air speed is above 0.1 m/s (20 fpm), instead of
+  when ``vr`` is above 0.2 m/s (40 fpm), and ``ankle_draft`` raises ``ValueError``
+  when every value is above it. With ``limit_inputs=False`` they skip this check.
+  ASHRAE 55-2023 applies the ankle draft and vertical gradient limits only in still
+  air, because above an average air speed of 0.1 m/s it uses the elevated air speed
+  method (Sections 5.3.5.3 and 5.3.5.4, exceptions, and Normative Appendix D1).
+  0.2 m/s was the 2020 threshold. The functions take the relative air speed ``vr``,
+  so they compare ``vr``, rounded to 3 decimals as ``v_relative`` rounds, with
+  ``v_relative(v=0.1, met=met)``. At 1.2 met they accept ``vr`` up to 0.16 m/s.
+  ``ankle_draft`` also returned a value for a ``vr`` above the limit when another
+  element of the same array was within it, and now returns NaN for that element. The
+  warning for such values now names ``vr`` instead of the internal name ``v_limited``
+  (`#588 <https://github.com/pythermalcomfort/pythermalcomfort/issues/588>`_).
+
+* Docstring fixes found while reviewing the release. ``phs`` now gives its metabolic
+  rate limits in W/m2 with correctly rounded met values (for example 0.96, not 0.97,
+  met for 56 W/m2), and says that passing ``t_re=None`` or ``t_cr_eq=None`` gives
+  ``t_cr`` in both standards, while omitting them gives 36.8 °C in the 2023 standard.
+  ``pmv_e`` now says it checks the ISO 7730 limits again after lowering ``met``, so
+  a ``met`` within the limits can still give NaN
+  (`#591 <https://github.com/pythermalcomfort/pythermalcomfort/pull/591>`_).
+
+* Corrected docstrings and code comments: class names that do not exist, applicability
+  limits written as open intervals although both bounds are included, examples whose
+  shown outputs differ from what the calls return, and wrong units, defaults and
+  wording. The limit notes of ``adaptive_ashrae``, ``pmv_ppd_ashrae``,
+  ``ankle_draft`` and ``vertical_tmp_grad_ppd`` now say which edition and section of
+  ASHRAE 55 each limit comes from. Most come from the 2023 edition, but the 1 met
+  lower limit is from the 2020 edition.
+  No code changed
+  (`#528 <https://github.com/pythermalcomfort/pythermalcomfort/issues/528>`_,
+  `#529 <https://github.com/pythermalcomfort/pythermalcomfort/issues/529>`_,
+  `#530 <https://github.com/pythermalcomfort/pythermalcomfort/issues/530>`_,
+  `#531 <https://github.com/pythermalcomfort/pythermalcomfort/issues/531>`_,
+  `#532 <https://github.com/pythermalcomfort/pythermalcomfort/issues/532>`_).
+
+4.9.0 (2026-12-15)
+------------------
+
+* ``set_tmp`` no longer returns NaN outside 10-40 °C for ``tdb`` and ``tr``, above
+  2 m/s for ``v``, or outside 1-4 met and 0-1.5 clo. These ranges are the sensor
+  measurement ranges of ASHRAE 55-2023 Table 7-1 and the scope of that standard, not
+  limits of the SET model, and they made SET NaN outdoors in the sun. ``set_tmp`` now
+  returns the same SET as ``two_nodes_gagge``. Its ``limit_inputs`` argument is
+  deprecated, has no effect, and emits a ``DeprecationWarning`` when passed. It will
+  be removed in version 4.11 or 5.0, whichever is released first
+  (`#582 <https://github.com/pythermalcomfort/pythermalcomfort/issues/582>`_). The
+  ``set_tmp`` and ``two_nodes_gagge`` docstrings now explain outdoor use
+  (`#580 <https://github.com/pythermalcomfort/pythermalcomfort/issues/580>`_).
+
+* Added a ``round_output`` argument to ``sports_heat_stress_risk``. It defaults to
+  ``True``, which leaves results unchanged. With ``False`` the thresholds, the risk
+  level and the temperature where the extreme level starts are not rounded
+  (`#568 <https://github.com/pythermalcomfort/pythermalcomfort/issues/568>`_).
+
+* Avoid division by zero in the PHS radiative heat transfer coefficient when
+  clothing and radiant temperatures are equal. This also fixes threshold searches
+  in ``sports_heat_stress_risk``
+  (`#563 <https://github.com/pythermalcomfort/pythermalcomfort/issues/563>`_).
+
+* Tests for ``at``, ``esi``, ``pmv_ppd_iso`` and ``vertical_tmp_grad_ppd`` now assert
+  their comparisons. Before, six checks discarded the result and passed whatever the
+  model returned. Corrected the expected values of ``test_at_q`` and
+  ``test_esi_boundary_conditions``, which were wrong
+  (`#527 <https://github.com/pythermalcomfort/pythermalcomfort/issues/527>`_).
+* Added tests of ``use_fans_heatwaves`` with ``limit_inputs=False``, for scalar and
+  array inputs inside and outside the applicability limits
+  (`#526 <https://github.com/pythermalcomfort/pythermalcomfort/issues/526>`_).
+* ``ridge_regression_predict_t_re_t_sk`` with scalar inputs and ``duration=1`` now
+  returns ``t_re`` and ``t_sk`` of shape ``(1,)``, as documented. Before, they were
+  0-d arrays
+  (`#521 <https://github.com/pythermalcomfort/pythermalcomfort/issues/521>`_).
+* ``clo_tout`` now returns NaN for a NaN ``tout``, and ``humidex`` returns a NaN
+  ``discomfort`` where ``humidex`` is NaN. Before, a NaN input fell through to the
+  last branch and gave a plausible result: ``clo_tout`` returned 0.46 and ``humidex``
+  returned "Heat stroke probable"
+  (`#522 <https://github.com/pythermalcomfort/pythermalcomfort/issues/522>`_).
+* Added ``clo_individual_garment_groups``, which lists the keys of
+  ``clo_individual_garments`` under the headings of the ASHRAE 55 garment table, in
+  table order, with the chairs as a last group. Added the five rows the dictionary
+  lacked: ``"Sweater vest (thin)"`` 0.13, ``"Sweater vest (thick)"`` 0.22,
+  ``"Sandals/thongs"`` 0.02, ``"Net chair"`` 0.0 and ``"Wooden side arm chair"`` 0.0.
+  Existing keys and values are unchanged
+  (`#478 <https://github.com/pythermalcomfort/pythermalcomfort/issues/478>`_).
+* ``phs`` now returns NaN for a point where any input is NaN or infinite, and for
+  inputs whose temperature loops do not converge, such as ``weight=1e-300``. Inputs
+  that fail the existing range checks, such as ``weight=np.inf``, still raise
+  ``ValueError``. Before,
+  the call never returned, and in an array call one such point stopped every point
+  from returning
+  (`#524 <https://github.com/pythermalcomfort/pythermalcomfort/issues/524>`_).
+* ``sports_heat_stress_risk`` now returns NaN for every output, ``recommendation``
+  included, at a point where ``tdb``, ``tr``, ``rh`` or ``vr`` is NaN.
+  The other points of an array are still calculated. Before, a NaN ``tr``, ``rh`` or
+  ``vr`` never returned, and a NaN ``tdb`` raised "Risk level could not be determined
+  due to NaN thresholds". ``recommendation`` is now an object array rather than a
+  string array, so it can hold NaN
+  (`#524 <https://github.com/pythermalcomfort/pythermalcomfort/issues/524>`_).
+* ``phs`` now raises ``ValueError`` when ``height``, ``i_mst`` or ``met`` is 0 or
+  below, and with ``limit_inputs=False`` returns a value for ``clo=0``. Before, a
+  negative ``met`` such as -1000 never returned, and the other inputs divided by zero
+  inside the kernel and returned uninitialised memory, for example ``t_re=4.6e-310``
+  (`#523 <https://github.com/pythermalcomfort/pythermalcomfort/issues/523>`_).
+
 4.8.1 (2026-11-05)
 ------------------
 
