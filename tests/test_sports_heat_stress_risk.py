@@ -179,7 +179,7 @@ def test_sports_heat_stress_risk_invalid_inputs():
         sports_heat_stress_risk(tdb=30, tr=30, rh=-10, vr=0.5, sport=Sports.RUNNING)
 
     # Test invalid air speed (negative)
-    with pytest.raises(ValueError, match="Relative air speed.*must be non-negative"):
+    with pytest.raises(ValueError, match="Relative air speed.*must be between 0 and"):
         sports_heat_stress_risk(tdb=30, tr=30, rh=50, vr=-1, sport=Sports.RUNNING)
 
     # Test invalid sport type
@@ -515,10 +515,10 @@ def test_sports_heat_stress_risk_boundary_values(tdb, tr, rh, vr, sport):
 
 def test_sports_heat_stress_risk_extreme_negative_wind_speed():
     """Test that extreme negative wind speeds raise ValueError."""
-    with pytest.raises(ValueError, match="Relative air speed.*must be non-negative"):
+    with pytest.raises(ValueError, match="Relative air speed.*must be between 0 and"):
         sports_heat_stress_risk(tdb=30, tr=30, rh=50, vr=-10.5, sport=Sports.RUNNING)
 
-    with pytest.raises(ValueError, match="Relative air speed.*must be non-negative"):
+    with pytest.raises(ValueError, match="Relative air speed.*must be between 0 and"):
         sports_heat_stress_risk(tdb=30, tr=30, rh=50, vr=-0.001, sport=Sports.SOCCER)
 
 
@@ -725,7 +725,7 @@ def test_sports_heat_stress_risk_negative_radiant_temperature():
 
 def test_sports_heat_stress_risk_array_with_negative_wind_speeds():
     """Test that arrays containing negative wind speeds raise ValueError."""
-    with pytest.raises(ValueError, match="Relative air speed.*must be non-negative"):
+    with pytest.raises(ValueError, match="Relative air speed.*must be between 0 and"):
         sports_heat_stress_risk(
             tdb=[30, 35, 40],
             tr=[30, 35, 40],
@@ -734,7 +734,7 @@ def test_sports_heat_stress_risk_array_with_negative_wind_speeds():
             sport=Sports.RUNNING,
         )
 
-    with pytest.raises(ValueError, match="Relative air speed.*must be non-negative"):
+    with pytest.raises(ValueError, match="Relative air speed.*must be between 0 and"):
         sports_heat_stress_risk(
             tdb=[25, 30],
             tr=[25, 30],
@@ -802,12 +802,10 @@ _VALID_POINT = dict(tdb=30.5, tr=30.5, rh=28.9, vr=4.38)
 
 @pytest.mark.parametrize(
     ("name", "bad"),
-    [(name, np.nan) for name in ["tdb", "tr", "rh", "vr"]]
-    + [("tdb", np.inf), ("tdb", -np.inf), ("tr", np.inf), ("tr", -np.inf)]
-    + [("vr", np.inf)],
+    [(name, np.nan) for name in ["tdb", "tr", "rh", "vr"]],
 )
 def test_sports_heat_stress_risk_returns_nan_for_non_finite_input(name, bad):
-    """A NaN or infinite input returns NaN for every output (#524)."""
+    """A NaN input returns NaN for every output (#524)."""
     with warnings.catch_warnings():
         warnings.simplefilter("error")
         result = sports_heat_stress_risk(
@@ -816,6 +814,17 @@ def test_sports_heat_stress_risk_returns_nan_for_non_finite_input(name, bad):
 
     for output in _SPORTS_OUTPUTS:
         assert np.isnan(np.asarray(getattr(result, output)).item())
+
+
+@pytest.mark.parametrize(
+    ("name", "bad"),
+    [("tdb", np.inf), ("tdb", -np.inf), ("tr", np.inf), ("tr", -np.inf)]
+    + [("vr", np.inf)],
+)
+def test_sports_heat_stress_risk_raises_for_infinite_input(name, bad):
+    """An infinite input raises (#574). It returned NaN before."""
+    with pytest.raises(ValueError, match="must not be infinite"):
+        sports_heat_stress_risk(**{**_VALID_POINT, name: bad}, sport=Sports.WALKING)
 
 
 @pytest.mark.parametrize("name", ["tdb", "tr", "rh", "vr"])

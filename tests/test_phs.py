@@ -399,6 +399,11 @@ def test_phs_returns_nan_for_non_finite_point_inputs(name, bad, model) -> None:
     }
     inputs = {**PHS_BASE, name: [PHS_BASE.get(name, default.get(name)), bad]}
     inputs["posture"] = ["standing", "standing"]
+    if np.isinf(bad) and name in ["tdb", "tr", "v", "rh", "met", "clo", "wme"]:
+        # an infinite value in an input that PHSInputs checks raises (#574)
+        with pytest.raises(ValueError, match="must not be infinite"):
+            phs(**inputs, model=model, limit_inputs=False, round_output=False)
+        return
     result = phs(**inputs, model=model, limit_inputs=False, round_output=False)
     scalar = phs(
         **{**PHS_BASE, name: bad}, model=model, limit_inputs=False, round_output=False

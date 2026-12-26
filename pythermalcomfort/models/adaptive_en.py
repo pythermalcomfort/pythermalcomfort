@@ -128,6 +128,12 @@ def adaptive_en(
 
     t_cmf = SLOPE * t_running_mean + INTERCEPT
 
+    # A NaN in tdb, tr or v gives NaN for every output of that point (#574). The
+    # cooling effect reads a NaN v as still air, so v is checked directly.
+    nan_input = np.isnan(to) | np.isnan(v)
+    if np.any(nan_input):
+        t_cmf = np.where(nan_input, np.nan, t_cmf)
+
     if limit_inputs:
         trm_valid = _valid_range(t_running_mean, (10.0, 30.0))
         all_valid = ~(np.isnan(trm_valid))

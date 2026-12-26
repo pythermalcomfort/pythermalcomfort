@@ -142,6 +142,12 @@ def adaptive_ashrae(
 
     t_cmf = SLOPE * t_running_mean + INTERCEPT
 
+    # A NaN in tdb, tr or v gives NaN for every output of that point, also when
+    # limit_inputs is False (#574).
+    nan_input = np.isnan(to) | np.isnan(v)
+    if np.any(nan_input):
+        t_cmf = np.where(nan_input, np.nan, t_cmf)
+
     if limit_inputs:
         tdb_valid, tr_valid, v_valid = _check_ashrae55_compliance(
             tdb=tdb,

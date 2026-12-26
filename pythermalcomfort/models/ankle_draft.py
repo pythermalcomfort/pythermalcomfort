@@ -163,7 +163,8 @@ def ankle_draft(
             )
         )
 
-        if np.all(np.isnan(v_limited)):
+        # a NaN vr is a missing value, which gives NaN below, not an error (#574)
+        if np.all(np.isnan(v_limited)) and not np.all(np.isnan(vr)):
             raise ValueError(
                 "This equation is only applicable for an average air speed of 0.1 m/s (20 fpm) or lower. "
                 "The average air speed is vr minus the activity-generated air speed.",

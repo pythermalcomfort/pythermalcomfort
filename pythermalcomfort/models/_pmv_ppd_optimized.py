@@ -19,6 +19,11 @@ from pythermalcomfort.utilities import met_to_w_m2
     cache=True,
 )
 def _pmv_ppd_optimized(tdb, tr, vr, rh, met, clo, wme):
+    # max(hcn, hcf) below drops a NaN hcf, so a NaN air speed would be read as still
+    # air and give a plausible PMV. The other inputs propagate NaN on their own (#574).
+    if np.isnan(vr):
+        return np.nan
+
     pa = rh * 10 * np.exp(16.6536 - 4030.183 / (tdb + 235))
 
     icl = 0.155 * clo  # thermal insulation of the clothing in M2K/W

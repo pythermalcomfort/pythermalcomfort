@@ -7,6 +7,28 @@ Each model is accompanied by detailed descriptions, usage examples, and referenc
 This documentation aims to provide a comprehensive understanding of how to use these models to evaluate thermal comfort in various scenarios.
 Please note that models are shown in alphabetical order and are not sorted based on their accuracy.
 
+Missing, infinite and impossible inputs
+---------------------------------------
+
+Every model function treats these three kinds of input in the same way:
+
+* **A NaN input returns NaN for that point.** The other points of an array are still calculated, so gridded data that marks missing cells with NaN can be passed as it is.
+* **An infinite input raises** ``ValueError``. It usually comes from a bug upstream, such as a division by zero.
+* **A value that no real measurement can have raises** ``ValueError``, **whatever** ``limit_inputs`` **is.** Examples are a relative humidity outside 0 to 100 %, a negative air speed or clothing insulation, a metabolic rate of zero, and an air temperature outside -100 to 100 °C (-148 to 212 °F), which catches a value passed in kelvin. The error message gives the accepted range. These sanity bounds are much wider than the applicability limits of any model.
+
+A value that is possible but outside the applicability limits of a model is not an error: the model returns NaN for that point when ``limit_inputs=True`` and calculates it when ``limit_inputs=False``.
+
+.. code-block:: python
+
+    from pythermalcomfort.models import utci
+
+    print(utci(tdb=[25, float("nan"), 60], tr=25, v=1, rh=50).utci)
+    # [24.6  nan  nan]  the second point is missing, the third is outside the UTCI limits
+    utci(tdb=298.15, tr=25, v=1, rh=50)
+    # ValueError: Dry bulb air temperature (tdb) must be between -100 and 100 °C, got 298.15. ...
+
+Some optional inputs of :py:func:`~pythermalcomfort.models.phs.phs`, :py:func:`~pythermalcomfort.models.two_nodes_gagge.two_nodes_gagge`, :py:func:`~pythermalcomfort.models.cooling_effect.cooling_effect` and :py:class:`~pythermalcomfort.models.jos3.JOS3` do not follow these rules yet.
+
 Adaptive Model
 --------------
 

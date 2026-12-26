@@ -83,7 +83,15 @@ def pmv_athb(
         print(results.athb_pmv)
     """
     # Validate inputs using the ATHBInputs class
-    ATHBInputs(tdb=tdb, tr=tr, vr=vr, rh=rh, met=met, t_running_mean=t_running_mean)
+    ATHBInputs(
+        tdb=tdb,
+        tr=tr,
+        vr=vr,
+        rh=rh,
+        met=met,
+        t_running_mean=t_running_mean,
+        clo=None if clo is False else clo,
+    )
 
     tdb = np.asarray(tdb)
     tr = np.asarray(tr)

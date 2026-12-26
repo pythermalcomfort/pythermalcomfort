@@ -15,6 +15,9 @@ Before opening a PR, confirm:
 - [ ] Return dataclass added/updated in ``classes_return.py``
 - [ ] NumPy-style docstring with units, examples, and applicability limits
 - [ ] Tests added: scalars, arrays, broadcasting, invalid inputs
+- [ ] A row added to ``MODEL_CASES`` in ``tests/test_nan_inf_inputs.py``, and
+  bounds added to ``pythermalcomfort/_internal/input_bounds.py`` for any new
+  numeric input
 - [ ] ``autofunction`` entry added in the relevant ``docs/`` RST file
 - [ ] CHANGELOG and AUTHORS updated (if applicable)
 - [ ] All tests pass; formatting and linting applied
@@ -193,6 +196,22 @@ PR description should include:
 Validation rules common to most functions
 ==========================================
 
+* **NaN, infinite and impossible inputs** — every model follows the same three
+  rules, and ``tests/test_nan_inf_inputs.py`` checks them for each model:
+
+  * A NaN input returns NaN for that point, and the other points of an array are
+    still calculated. A closed-form model gets this from NumPy. A model with a
+    loop that stops on convergence, a root solver or a ``max(...)`` over an input
+    needs an explicit check, because a NaN can make the loop run forever, raise,
+    or be silently dropped.
+  * An infinite input raises ``ValueError``.
+  * A physically impossible value raises ``ValueError`` whatever
+    ``limit_inputs`` is. ``BaseInputs`` does both checks from the table in
+    ``pythermalcomfort/_internal/input_bounds.py``, so a new numeric input only
+    needs a row there. Do not repeat those checks in the model.
+
+  Every loop that stops on convergence has an iteration cap that returns NaN for
+  that point. It must not raise, because numba's parallel loops drop the error.
 * **Non-negativity** — validate physical quantities that must be ≥ 0.
 * **Domain checks** — avoid logs/roots of non-positive numbers.
 * **Shape/broadcasting** — verify array shapes are compatible when multiple
